@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e16">
+<title>El tren de Sainte-Lyre</title>
+<link rel="icon" href="./cecilia.webp">
+</head>
+<body>
+<div id="gift" style="position:fixed;inset:0;background-color:#071322;z-index:10">
+  <button id="openGift" aria-label="Para Thendo. Presiona aquí para abrir" disabled>
+    <span class="envelope">
+      <span class="lining"></span><span class="letterEdge"></span><span class="fold"></span>
+      <span class="flap"></span>
+      <span class="wax"><img src="./sandia.svg" alt=""></span>
+      <span class="address">Para Thendo</span>
+    </span>
+    <span class="invitation">Presiona aquí para abrir</span>
+  </button>
+</div>
+<main id="cover" inert>
+  <section>
+    <h1>El tren de<br>Sainte-Lyre</h1>
+    <p class="subtitle">Un cuento de Nochebuena para Thendo</p>
+    <div id="departure" hidden>
+      <p>El tren sale el <time datetime="2026-12-20T00:00:00+01:00">20 de diciembre de 2026</time></p>
+      <p class="departureZone">00:00 · Hora de Madrid</p>
+      <div role="timer" aria-label="Tiempo para la salida">
+        <span><strong>00</strong>días</span>
+        <span><strong>00</strong>horas</span>
+        <span><strong>00</strong>minutos</span>
+        <span><strong>00</strong>segundos</span>
+      </div>
+    </div>
+    <button id="board" class="ticket" hidden disabled>Subir al tren <span>⟶</span></button>
+    
+    <button id="restart" hidden disabled>↺ Empezar de cero</button>
+    <button id="gallery">El viaje</button>
+    <button id="listen" hidden disabled>♫ Banda sonora</button>
+    <p id="problem" role="alert"></p>
+  </section>
+  <footer><button id="coverSong" hidden disabled aria-pressed="false">♫ Música</button></footer>
+</main>
+<section id="ride" hidden>
+  <canvas aria-label="Vista en primera persona del coche de primera clase"></canvas>
+  <div id="view"></div>
+  <div id="periphery" aria-hidden="true"></div>
+  <header><button id="pause">Ⅱ Menú</button><span id="phase"></span><button id="book">✦ Cuaderno</button></header>
+  <section id="world"></section>
+  <section id="story" hidden aria-live="polite"></section>
+</section>
+<dialog id="music" aria-label="Banda sonora">
+  <header><span>NOCTURNO 026 · OST</span><button>Cerrar ×</button></header>
+  <h2>El tren de Sainte-Lyre</h2>
+  <ol></ol>
+  <audio controls preload="none"></audio>
+</dialog>
+<dialog id="menu"></dialog>
+<audio id="opening" src="./ost/viaducto.mp3?v=tren2" loop preload="auto"></audio>
+<script type="module" src="./src/main.js"></script>
+</body></html>

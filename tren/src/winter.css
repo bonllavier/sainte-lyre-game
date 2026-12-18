@@ -1,0 +1,121 @@
+.spots{flex-wrap:wrap;justify-content:space-around}
+#story:has(.board35,.thanks35,.phone35,.clues){touch-action:pan-y}
+.clues{display:flex;gap:6px}
+.clues button{flex:1;min-height:22vh;background:#5b2325;border:3px double #d59853;color:#ffe3b2}
+.clues .turned{background:#f3dfb7;color:#422c23;animation:flip35 .48s}
+@keyframes flip35{from{transform:rotateY(90deg)}}
+#view.valley,#view.knock{background-size:100% 100%;overflow:hidden}
+#view.knock{background-size:cover;background-position:50% 30%}
+.iron{position:absolute;inset:76% 0 0;background:linear-gradient(#778198,#202639 4px,#070e19 16px,transparent 17px),repeating-linear-gradient(90deg,#101929 0 12px,transparent 12px 14%);transform:skewY(-3deg)}
+.iron:before{content:'';position:absolute;left:7%;bottom:98%;width:6vh;height:9vh;border:5px double #30221d;border-radius:36% 36% 16% 16%;color:#ff3d14;background:radial-gradient(#ffefa8,currentColor,#46221d);box-shadow:0 0 6vh currentColor,0 6px 0 #241819,0 -9px 0 #221916;animation:glow35 2s ease-in-out infinite alternate}
+.beacon,.north{position:absolute;translate:-50% -50%;color:#ffe5a2;font:italic clamp(14px,1.3vw,21px) Georgia;letter-spacing:0;text-transform:none;white-space:nowrap;box-shadow:0 0 30px #fabe609c;border-radius:30px;animation:glow35 2.4s infinite alternate}
+.beacon[data-light=papa]{color:#a4deff;box-shadow:0 0 32px #559eff}
+.beacon:disabled{opacity:.45;animation:none}
+.beacon.lit,.north{font-size:34px;box-shadow:none;text-shadow:0 0 14px currentColor}
+.north{left:58%;top:20%;color:white}
+@keyframes glow35{to{filter:brightness(1.48)}}
+.upload,.receipt,.callWindow{position:absolute;top:14%;right:5%;background:#081120e8;border:1px solid #e7cc9f66;border-radius:15px;padding:16px;box-shadow:0 4px 26px #06111a88;font:15px monospace}
+.upload i{display:block;height:3px;background:#8ddabc;margin-top:9px}
+.dropped{animation:drop35 .5s forwards}
+@keyframes drop35{to{transform:translateY(90vh) rotate(42deg)}}
+.callWindow,.receipt{right:50%;translate:50%;text-align:center}
+.callWindow{
+  height:min(45vh,73vw);width:min(64vw,38vh);border:6px solid #101721;overflow:hidden;
+  padding:0;line-height:min(6vh,10vw);transition:right .45s ease,scale .45s ease;
+}
+.callFeed{position:absolute;inset:min(6vh,10vw) 0 0;overflow:hidden}
+.phoneCamera{position:absolute;inset:-7%;animation:handheldCall 9s ease-in-out infinite alternate}
+.phoneCamera img,.phoneCamera canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phoneCamera canvas{image-rendering:pixelated;opacity:0;animation:signalDrop 8.6s steps(1) infinite}
+@keyframes handheldCall{
+  0%{transform:translate(-1%,1%) rotate(-1.2deg)}
+  16%{transform:translate(1.8%,-1.6%) rotate(1.1deg)}
+  23%{transform:translate(1%,-1%) rotate(.5deg)}
+  46%{transform:translate(-2%,-.5%) rotate(-1.6deg)}
+  65%{transform:translate(.6%,2%) rotate(.7deg)}
+  78%{transform:translate(1.5%,.8%) rotate(1.4deg)}
+  100%{transform:translate(-1.2%,-1.9%) rotate(-.5deg)}
+}
+@keyframes signalDrop{
+  0%,53%,98%{opacity:0}
+  49%,96%{opacity:.82}
+  51%{opacity:.38}
+}
+.weakSignal .phoneCamera canvas{animation:weakCall 2.4s steps(1) infinite}
+@keyframes weakCall{
+  0%,42%{opacity:.95}
+  18%,56%{opacity:.45}
+  24%,74%{opacity:0}
+}
+.frozen .phoneCamera{animation-play-state:paused;filter:saturate(.72)}
+.frozen .phoneCamera canvas{animation:none;opacity:.85}
+.callWindow.greeting{right:76%;scale:.68;transform-origin:top center}
+@media(prefers-reduced-motion:reduce){.callWindow{transition:none}.phoneCamera,.phoneCamera canvas{animation:none}}
+
+.latch{position:absolute;inset:0 25% 0 0;background:linear-gradient(100deg,#302115,#533621);border-right:20px ridge #372311}
+.latch:after{content:'';position:absolute;right:0;top:28%;width:130px;height:16px;background:linear-gradient(#a06c27,#ffe5ae,#764929)}
+.pushed{translate:-12px;transition:translate .95s}
+.openingDoor{animation:door35 1s both!important}
+@keyframes door35{to{transform:perspective(1000px) rotateY(23deg);transform-origin:left}}
+.blurred{filter:blur(7px)}
+.tremble{animation:shake35 .1s 8.3s infinite alternate!important}
+@keyframes shake35{to{transform:translateX(2px)}}
+.phone35,.thanks35,.board35{align-self:center;max-height:77dvh}
+.phone35{border:6px solid #05080c;border-radius:30px;width:min(460px,95%);padding:20px}
+.feed35{overflow:auto;max-height:49dvh}
+.feed35 div{margin:10px 0;padding:10px;background:#203646;border-radius:12px;animation:show .34s}
+.feed35 small{color:#ffcf9a}
+.feed35 p{font-size:18px;margin:3px}
+.melonRain{position:absolute;inset:0;pointer-events:none}
+.melonRain img{position:absolute;top:-12%;width:34px;animation:fall35 3s ease-in forwards}
+@keyframes fall35{to{transform:translateY(120vh) rotate(290deg)}}
+.creditSnow{background:#010204}
+.creditSnow:before{animation-duration:22s}
+.thanks35{background:#020509b8;scroll-behavior:smooth;border:none;box-shadow:none;text-align:center}
+.thanks35 p,.board35 div{animation:show 1.2s}
+.board35{width:min(1150px,97%);display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:18px;background:repeating-radial-gradient(#9e683e,#8a562e 2px,#ab754e 3px);background-size:6px 7px;border:9px ridge #693b26}
+.board35 div{color:#462d21;background:#f6dea4;rotate:-2deg;padding:12px;box-shadow:3px 4px 13px #22110877}
+.board35 div:nth-child(even){rotate:2deg;background:#f9eccd}
+.board35 div:before{content:'●';display:block;text-align:center;color:#ae2622}
+.board35 p{font:italic 18px/1.33 Georgia}
+.ending summary{cursor:pointer;padding:14px}
+@media(max-width:720px){
+ .clues{flex-direction:column}
+ .clues button{min-height:56px}
+ .beacon{padding:7px}
+ #view.valley{background-size:100% 76%;background-position:top}
+ .beacon[data-light=llorar]{top:56%!important}
+ .beacon[data-light=pasitos]{top:47%!important}
+ .beacon[data-light=comunidad]{top:33%!important}
+ .beacon[data-light=montana]{top:26%!important}
+ .upload{font-size:12px;padding:9px;top:11%}
+ .receipt{width:80%}
+}
+.pan35{position:absolute;inset:0;background:center/100% 100% no-repeat;transition:transform 3.2s ease-out}
+.valley:before{z-index:1}
+.valleyHint{padding:12px 18px}
+.valleyHint p{font-size:17px}
+.incoming{animation:buzz35 .15s 4 alternate}
+@keyframes buzz35{to{translate:4px}}
+.board35 small{color:#892921}
+.board35 small:before{content:'♥  '}
+@media(max-width:720px){.pan35{background-size:100% 76%;background-position:top}}
+@media(max-height:560px){
+ .valleyHint{display:flex;align-items:center;justify-content:space-evenly;gap:6px}
+ .valleyHint b{display:none}
+ .valleyHint button{margin:0;padding:6px}
+ .upload{padding:6px;top:17%;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.pan35{transition:none}.incoming,.beacon{animation:none}}
+.memory .melonRain img{border:none;box-shadow:none;animation-duration:1.3s}
+.voice .advance{float:none}
+.valleyLights{position:absolute;inset:0;pointer-events:none}
+.valleyLights .beacon{font-size:clamp(14px,1.04vw,18px);padding:6px 12px;min-height:38px;transform:translateY(-58%);border:1px solid #fad69499;box-shadow:0 5px 14px #040b1877}
+.valleyLights .beacon:after{content:'';position:absolute;top:100%;left:50%;height:14px;border-left:1px solid currentColor}
+@media(max-aspect-ratio:5/4),(max-width:760px){
+ .valleyLights{inset:14% 4% auto;display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+ .valleyLights .beacon{position:static;translate:none;transform:none}
+ .valleyLights .beacon:after{display:none}
+ .valleyLights .beacon{padding:6px 9px}
+ #view:has(+header+#world+#story .valleyLights) .upload{top:auto;bottom:28%}
+}

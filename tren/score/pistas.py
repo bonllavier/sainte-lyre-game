@@ -1,0 +1,370 @@
+"""The eight tracks heard inside the train. Run: python3 score/pistas.py [slug ...] [--stems dir]
+
+One idea ties them together. Cecilia's song breaks off on the word 'tren', a semitone
+below home. The pieces quote it and stop on that same note (in 'Una silla mas' it is the
+letter that breaks off), and the note A stays in all of them with a different meaning. 'Sainte-Lyre' and 'Lo que estaba ahi'
+are the only two that finish it.
+
+Each function declares its form, its tunes, and then its layers.
+"""
+import sys
+
+from orquesta import Song
+
+# Cecilia's song, an octave above her voice. WALTZ keeps her rhythm, SONG is in 4/4.
+WALTZ = [
+    'F#5:1 A4:.5 G5:1 A4:.5|E5:.5 A5:1.5~ F#5:1', 'F#5:.5 E5:.5 D5:.5 F#5:1 E5:.25 D5:.25|B4:2~ A4:1',
+    'D5:.5 E5:.5 F#5:.5 C#6:1.5~|D6:.5 B5:.5 A5:1 F#5:1', 'E5:.25 F#5:.25 G5:.5 F#5:.5 E5:1 D5:.5|E5:2~ C#5:1',
+    'F#5:1 A4:.5 G5:1 A4:.5|E5:.5 A5:1.5~ F#5:1', 'D5:.5 E5:.5 F#5:.5 E5:.5 A5:.5 F#5:.5|B5:2~ A5:1',
+    'D5:.25 E5:.25 F#5:.5 A5:.5 C#6:1.5~|D6:1 B5:1 A5:1']
+STOP = 'D5:.5 E5:.5 F#5:.5 C#6:1.5~'
+SONG = ['F#5:1.5 A4:.5 G5:1.5 A4:.5|E5:.5 A5:2.5~ F#5:1', 'F#5:.5 E5:.5 D5:1 F#5:1 E5:.5 D5:.5|B4:2.5~ A4:1.5',
+        'D5:.5 E5:.5 F#5:1 C#6:2~', 'D5:.5 E5:.5 F#5:.5 E5:.5 A5:1 F#5:1|B5:2.5~ A5:1.5']
+GROOVE = {38: '5242533252425232', 39: '....5.......5...', 44: '....4.......4...', 36: '6.....4.....3...'}
+
+
+def tune(s, bar, text, up=0, clear=True, beat=0.):
+    """A tune with its bar lines checked."""
+    for k, part in enumerate(text.split('|')):
+        total = sum(float(x.split(':')[1].rstrip('dhs~<')) for x in part.split())
+        assert beat or abs(total - s.meters[bar - 1 + k]) < 1e-6, (s.slug, bar + k, part, total)
+    return s.line(bar, text, beat, up, clear)
+
+
+def anden():
+    """Two strangers and a ring of keys. The question is asked alone, the train answers."""
+    verse = 'Gmaj9|D/F#|Em9|Bm7|Cmaj9|G/B|Am9|D9sus'
+    s = Song('anden', 'Correo de Zúrich', 1, '|'.join([
+        'Gmaj9|Em9|Cmaj9|D9sus', verse, verse, 'Ebmaj9|F69|Dm9|Bbmaj9|Ebmaj9|F69|Am9|D9sus', verse,
+        'G5|D/F#|Cmaj7#11|D9sus']), 88,
+        [(1, 0, .84), (4, 0, .86), (5, 0, 1), (20, 0, 1), (21, 0, .97), (29, 0, 1.02), (36, 0, 1), (38, 0, .94), (40, 0, .8), (40, 4, .84)])
+    ask = tune(s, 1, 'r:1 D4:.5 G4:.5h B4:2~|A4:3~ r:1|r:1 E4:.5 G4:.5h B4:1 D5:1|A4:3~ r:1')
+    a = tune(s, 5, 'B4:1.5d A4:.5h G4:1 D5:1|D5:1 A4:2~ G4:.5 A4:.5h|B4:1.5 A4:.5h G4:1 E5:1|D5:3~ r:1|'
+                   'E5:1.5d D5:.5h B4:1 G4:1|D5:2.5~ r:.5 B4:.5 C5:.5h|C5:1.5 B4:.5h A4:1 E5:1|D5:1 A4:2.5~ r:.5')
+    a2 = tune(s, 13, 'B4:1.5d A4:.5h G4:1 D5:1|F#5:2.5~ E5:.5 D5:1|G5:1.5 F#5:.5h E5:1 B4:1|D5:3~ r:1|'
+                     'E5:1.5d D5:.5h B4:1 G5:1|D5:2~ B4:1 D5:1|E5:1.5 D5:.5h C5:1 B4:1|A4:3.5~ r:.5')
+    b = tune(s, 21, 'G4:1 Bb4:1 D5:2~|C5:1 A4:3~|F4:1 A4:1 E5:2~|D5:1 C5:1 A4:2~|'
+                    'G4:1 Bb4:1 F5:2~|D5:1 C5:1 A4:2~|C5:1 E5:1 G5:2~|E5:1.5 D5:.5 A4:2~')
+    c = tune(s, 29, 'B4:1.5d A4:.5h G4:1 D5:1|F#5:2.5~ E5:.5 D5:1|G5:1.5 F#5:.5h E5:1 B5:1|A5:3~ r:1|'
+                    'G5:1.5d F#5:.5h E5:1 B5:1|D5:2~ B4:1 D5:1|E5:1.5 D5:.5h C5:1 B4:1|A4:3.5~ r:.5')
+    song = tune(s, 37, SONG[0] + '|' + SONG[2], -7)
+    s.voice(52, 70)
+    s.guitar('nylon', ask + a + a2, 'nilon', -17.5, lift=lambda bar: -.06 if bar < 5 else 0)
+    s.play('piano lead', 'piano', b, -18)
+    s.play('violins', 'violins', [n for n in b if n[1] >= 2], -24, ring=1)
+    s.guitar('electric', c, 'electrica', -16.5, lift=.06)
+    s.play('music box', 'musicbox', [(p, d, n + 12, m) for p, d, n, m in song], -20)
+    s.guitar('nylon', song, 'nilon', -21, lift=-.1)
+    s.pad([(1, 40)], -28, curve=[(1, 0, .6), (5, 0, .9), (21, 0, 1.2), (36, 0, 1), (40, 4, .55)])
+    s.arpeggio('twelve', [(5, 20), (29, 37)], '0 2 1 3 0 2 3 1', sound='acustica', db=-26, twelve=True, accents=(0, 3, 6))
+    s.arpeggio('piano', [(21, 28)], '0 1 2 3 2 1 2 3', sound='piano', db=-26)
+    s.roll('piano', 'piano', [(b, 0) for b in (13, 15, 17, 19, 29, 31, 33, 35)], -26)
+    s.chords('strings', 'strings', [(17, 36)], -25, curve=[(17, 0, .4), (21, 0, 1), (28, 4, .9), (29, 0, 1.2), (36, 4, .7)])
+    s.chords('voices', 'ooh', [(29, 36)], -26, up=12, top=79)
+    s.low([(5, 20), (29, 36)], 'r:1.5 r:1.5 o:.5 a:.5', -21)
+    s.low([(21, 28)], 'r:3 f:1', -23)
+    s.drums([(5, 20), (29, 36)], GROOVE, -29)
+    s.drums([(21, 28)], {51: '5.3.4.3.', 44: '..4...4.'}, -33)
+    s.swell([(27, 2, 29, 0)], -34)
+    return s, dict(master=[(1, 0, .85), (5, 0, .95), (21, 0, .92), (29, 0, 1.08), (36, 4, 1), (40, 4, .85)],
+                   sections=[(1, 'pregunta'), (5, 'A'), (13, "A'"), (21, 'B'), (29, 'tutti'), (37, 'coda')])
+
+
+def gira():
+    """A spinning top: it wobbles, sings while it turns, remembers, and falls."""
+    v1 = 'A5|Aopen/G#|F#m7|E9sus|Dmaj7#11|A/C#|Bm7|C#7sus C#7'
+    v2 = 'F#m7|E9sus|Dmaj9|E9sus|Dmaj7#11|A/C#|Bm7|E9sus'
+    dance = 'F#m7|Dmaj9|A/E|E|F#m7|Dmaj9|Bm7|E9sus'
+    s = Song('gira', 'Para que baile', 3, '|'.join([
+        'M3 A69|A69|F#m7|F#m7|Dmaj9|Dmaj9|E9sus|E9sus', v1, dance, v2, dance,
+        'Dmaj9|Dmin6|A/C#|F#m7|Bm9|E9sus|A69|A69|Dmaj9|Dmin6|A/E|F#m7|Fmaj7#11|G69|A/E|E9sus', v1, v2,
+        'A5|Aopen/G#|Dmaj7#11|Dmaj7#11|E9sus|E9sus']), 138,
+        [(1, 0, .72), (8, 0, 1), (39, 0, 1), (41, 0, .7), (54, 0, .68), (57, 0, .94), (72, 0, 1.12), (74, 0, .9), (76, 0, .66), (78, 3, .7)], .008)
+    up = -5
+    v = tune(s, 9, '|'.join(WALTZ[:4]), up)
+    d1 = tune(s, 17, 'F#5:.5 E5:.5 C#5:.5 E5:.5 F#5:1|A5:1.5 F#5:.5 E5:1|E5:.5 C#5:.5 B4:.5 C#5:.5 E5:1|B4:2~ r:1|'
+                     'F#5:.5 E5:.5 C#5:.5 E5:.5 F#5:.5 A5:.5|B5:1.5 A5:.5 F#5:1|F#5:.5 E5:.5 C#5:.5 B4:.5 A4:1|B4:2~ r:1')
+    last = '|D5:1 C#5:.5 B4:1 A4:.5|B4:2~ r:1'
+    w = tune(s, 25, '|'.join(WALTZ[4:]), up) + tune(s, 31, last[1:])
+    d2 = tune(s, 33, 'A5:.5 F#5:.5 E5:.5 F#5:.5 A5:1|F#5:1.5 E5:.5 C#5:1|E5:.5 F#5:.5 E5:.5 C#5:.5 E5:1|B5:2~ r:1|'
+                     'A5:.5 F#5:.5 E5:.5 F#5:.5 A5:.5 B5:.5|C#6:1.5 B5:.5 A5:1|F#5:.5 E5:.5 D5:.5 C#5:.5 B4:1|E5:2~ r:1')
+    memory = tune(s, 41, 'F#4:1 A4:1 E5:1|F5:2~ D5:1|E5:1 C#5:1 A4:1|E5:3~|F#4:1 A4:1 D5:1|F#5:1 B4:2~|E5:3~|C#5:3~|'
+                         'A5:1.5 F#5:.5 E5:1|F5:2~ A5:1|E5:1 C#5:1 B4:1|A4:3~|B4:1 A4:1 E5:1|D5:1.5 B4:.5 D5:1|C#5:1 E5:2~|F#5:1.5 E5:.5 B4:1')
+    v3 = tune(s, 57, '|'.join(WALTZ[:4]), up) + tune(s, 65, '|'.join(WALTZ[4:]), up) + tune(s, 71, last[1:])
+    fall = tune(s, 73, WALTZ[0] + '|' + STOP, up)
+    s.voice(52, 69)
+    s.guitar('nylon', v + [n for n in memory if n[0] >= s.pos(49)] + fall, 'nilon', -17.5)
+    s.play('celesta', 'celesta', [(p, d, n + 12, m) for p, d, n, m in w], -21)
+    s.guitar('nylon', w, 'nilon', -19)
+    s.play('pan flute', 'panflute', d1 + d2, -18.5, pan=74)
+    s.play('piano lead', 'piano', [n for n in memory if n[0] < s.pos(49)], -18.5)
+    s.play('violins', 'violins', [(p, d, n, m) for p, d, n, m in memory if p >= s.pos(49)], -23)
+    s.guitar('electric', v3, 'electrica', -17)
+    s.play('flute', 'flute', [(p, d, n + 12, m) for p, d, n, m in v3], -22, pan=74)
+    s.arpeggio('wheel', [(1, 40), (57, 75)], 'b 2 1 3 2 1', sound='acustica', db=-25, twelve=True, accents=(0, 3),
+               curve=[(1, 0, .55), (9, 0, .85), (17, 0, 1), (57, 0, 1), (73, 0, .8), (75, 3, .25)])
+    s.arpeggio('piano', [(41, 56)], 'b 1 2 3 2 1', sound='piano', db=-24, ring=3)
+    s.low([(9, 40), (57, 72)], 'r:2 f:1', -21, 'upright')
+    s.low([(41, 56)], 'r:3', -24, 'upright')
+    # Criollo waltz: the box drum answers on two and on the last eighth.
+    box = {64: '..6..4', 61: '6....3', 70: '434343'}
+    s.drums([(13, 24), (29, 40), (57, 72)], box, -30, kit=0)
+    s.drums([(57, 72)], {51: '6.4.4.'}, -34)
+    s.chords('strings', 'strings', [(41, 56), (65, 72)], -25)
+    s.chords('voices', 'ooh', [(65, 72)], -26, up=12, top=78)
+    s.pad([(1, 8), (33, 78)], -29)
+    return s, dict(master=[(1, 0, .8), (9, 0, .95), (41, 0, .9), (57, 0, 1), (72, 0, 1.08), (78, 3, .8)],
+                   sections=[(1, 'impulso'), (9, 'V1'), (17, 'baile'), (25, 'V2'), (33, 'baile2'), (41, 'memoria'), (57, 'V3'), (73, 'cae')])
+
+
+def hielo():
+    """Hide and seek as a canon. The answer comes four beats late, then two, then it does not come."""
+    s = Song('hielo', 'La letra de la nieve', 2, 'Dm9|Bbmaj9|Dm9|Bbmaj9|Fmaj9|C69|Dm9|Bbmaj9|Gm9|A7sus|'
+             'Dm9|Dm9/C|Bbmaj9|Fmaj9/A|Gm9|Dm9/F|Ebmaj7#11|A7|Asus2|Asus2|'
+             'M3 D5|Dopen/C#|Bm7|A|Gmaj7#11|Gmaj7#11|M4 Gmaj9|D/F#|Em9|Bm9|Gmaj9|Gmin6|D/A|A7sus', 62,
+             [(1, 0, .95), (3, 0, 1), (17, 0, 1), (18, 2, .84), (20, 3, .84), (21, 0, 1.32), (24, 0, 1.28), (26, 0, .92), (27, 0, 1), (33, 0, .96), (34, 4, .92)])
+    lead = tune(s, 3, 'A4:1.5 G4:.5h F4:1 A4:1|D5:3~ r:1|C5:1.5 A4:.5h G4:1 F4:1|G4:3~ r:1|'
+                      'A4:1.5 C5:.5h D5:1 F5:1|D5:3~ r:1|C5:1.5 A4:.5h G4:1 F4:1|A4:3~ r:1')
+    near = tune(s, 11, 'A4:.5 D5:.5 E5:1 r:2|F5:.5 E5:.5 C5:1 r:2|D5:.5 C5:.5 A4:1 r:2|G4:.5 A4:.5 C5:1 r:2|'
+                       'Bb4:.5 D5:.5 A5:1 r:2|F5:.5 E5:.5 D5:1 r:2|G4:.5 A4:.5 D5:1 r:2|E5:.5 D5:.5 C#5:1 r:2')
+    alone = tune(s, 19, 'A4:.5 B4:.5 E5:1~ r:2|A4:3~ r:1')
+    end = s.pos(11)
+    echo = [(p + 4, d if p + 4 + d <= end else end - p - 4, n + 12, m) for p, d, n, m in lead if p + 4 < end]
+    echo += [(p + 2, d, n + 12, m) for p, d, n, m in near if p < s.pos(17)]
+    s.tunes += echo
+    song = tune(s, 21, WALTZ[0] + '|' + WALTZ[1] + '|' + STOP)
+    after = tune(s, 27, 'B4:1 D5:1 F#5:2~|E5:1 D5:1 A4:2~|G4:1 B4:1 D5:2|C#5:4~|B4:1 D5:1 A5:2~|G5:1 E5:1 Bb4:2~|A4:3~ F#4:1|E4:3~ r:1')
+    s.voice(50, 69)
+    s.play('piano lead', 'piano', lead + near + alone, -18, send=.5, ring=1.6)
+    s.play('celesta', 'celesta', echo, -22, send=.6, pan=84, ring=1.5)
+    s.play('piano lead', 'piano', song, -20, send=.5)
+    s.play('celesta', 'celesta', [(p, d, n + 12, m) for p, d, n, m in song], -22, send=.6, pan=84)
+    s.play('child', 'ooh', song, -22, send=.6, pan=80)
+    s.guitar('nylon', after, 'nilon', -18, send=.4)
+    s.play('violins', 'violins', [n for n in after if n[1] >= 2], -25, ring=1)
+    s.pad([(1, 18), (27, 34)], -27, bright=800, curve=[(1, 0, .8), (11, 0, 1), (18, 0, .8), (18, 4, .1), (26, 3, .1), (28, 0, 1), (34, 4, .8)])
+    s.pad([(19, 20)], -35, bright=500, name='cold pad')
+    s.chords('strings', 'strings', [(7, 18), (27, 34)], -25, curve=[(7, 0, .5), (15, 0, 1), (18, 0, .9), (18, 3, .1), (26, 3, .1), (27, 0, .8), (31, 0, 1.2), (34, 4, .6)])
+    s.roll('frost', 'celesta', [(2, 0), (19, 0), (34, 0)], -27, send=.6, spread=.16, top=84)
+    s.arpeggio('harp', [(11, 17), (27, 33)], '. 0 1 2 . 3 2 1', sound='harp', db=-27)
+    s.arpeggio('harp', [(21, 24)], 'b 1 2 3 2 1', sound='harp', db=-26)
+    s.low([(11, 17), (27, 34)], 'r:4', -24, 'celli', name='celli')
+    return s, dict(room=3.6, master=[(1, 0, 1), (20, 4, 1), (27, 0, 1), (31, 0, 1.08), (34, 4, 1)],
+                   sections=[(1, 'frío'), (3, 'canon 4'), (11, 'canon 2'), (19, 'nadie'), (21, 'cantan'), (27, 'después')])
+
+
+def martes():
+    """A letter that takes several attempts, and somebody who only holds the paper."""
+    half = 'Fmaj9|A7/C#|Dm9|Cm9|Bbmaj9|Bbmin6|F/C|C9sus'
+    s = Song('martes', 'Una silla más', 5, 'M3 Fmaj9|C/E|C/E|Fmaj9|C/E|Dm9|Am7|Am7|Fmaj9|C/E|Dm9|Am7|Bbmaj9|F/A|Gm9|C9sus|'
+             + half + '|Dm|Dm/C#|Dm7/C|G/B|Bbmaj9|F/A|Gm9|A7|' + half + '|Fmaj9|C/E|C9sus|C9sus', 69,
+             [(1, 0, .88), (2, 2, .78), (4, 0, .92), (7, 2, .8), (9, 0, 1), (24, 0, .98), (25, 0, .92), (32, 1, .84), (33, 0, 1.06), (40, 0, .98), (42, 1, .84), (44, 3, .84)], .016)
+    first = 'A4:1 C5:.5 E5:1.5|D5:1.5 C5:.5h G4:1|A4:1 D5:.5 F5:1.5~|E5:1.5 C5:.5h G4:1|F4:1 A4:.5 D5:1.5|C5:2~ A4:1|Bb4:1 A4:.5 G4:1.5|G4:2~ r:1'
+    second = 'A4:1 C5:.5 E5:1.5|G5:1.5 E5:.5h C#5:1|D5:1 F5:.5 A5:1.5~|G5:1.5 Eb5:.5h D5:1|F5:1 D5:.5 A4:1.5|Db5:2~ F5:1|C5:1 F5:.5 A5:1.5~|G5:2~ r:1'
+    tries = tune(s, 1, 'A4:1 C5:.5 E5:1.5|D5:1.5 r:1.5')
+    tries += tune(s, 4, 'A4:1 C5:.5 E5:1.5|D5:1.5 C5:.5h G4:1|A4:1 D5:.5 F5:1.5~|E5:1.5 r:1.5')
+    letter = tune(s, 9, first + '|' + second)
+    b = tune(s, 25, 'D5:1 F5:1 E5:1|F5:1 E5:1 A4:1|D5:1 F5:1 A5:1|G5:2~ D5:1|F5:1 D5:1 A4:1|C5:2~ A4:1|Bb4:1 D5:1 F5:1|E5:2~ C#5:1')
+    back = tune(s, 33, second)
+    page = tune(s, 41, 'A4:1 C5:.5 E5:1.5|D5:1.5 r:1.5')
+    seeds = tune(s, 3, 'G5:1 A5:1 C6:1') + tune(s, 8, 'G5:1 A5:1 C6:1') + tune(s, 43, 'G5:1 A5:1 C6:1')
+    # The companion holds a single C, then follows the bass up and back by semitones.
+    paper = tune(s, 7, 'r:2 C4:1|C4:3~|C4:3~|C4:3~|C4:3~|C4:3~|C4:3~|C4:3~|D4:3~|C4:3~')
+    path = 'C4:3~|C#4:3~|D4:3~|Eb4:3~|D4:3~|Db4:3~|C4:3~|C4:2~ r:1'
+    paper += tune(s, 17, path)
+    paper2 = tune(s, 33, path)
+    s.voice(48, 67)
+    s.play('piano lead', 'piano', tries + letter + b + page, -17.5, ring=1.6, lift=lambda bar: -.05 if bar < 9 or 25 <= bar < 29 or bar > 40 else 0)
+    s.play('celesta', 'celesta', seeds, -25, send=.6)
+    s.play('clarinet', 'clarinet', paper, -25, pan=50)
+    s.play('cello', 'cello', paper2, -23, pan=50)
+    s.play('piano lead', 'piano', back, -20)
+    s.play('violins', 'violins', back, -20)
+    s.play('voice', 'ooh', [n for n in back if n[1] >= 1.5], -24)
+    s.arpeggio('piano', [(9, 24), (33, 40)], 'b 1 2 3 2 1', sound='piano', db=-25, ring=3, curve=[(9, 0, .75), (17, 0, 1), (33, 0, 1.15), (40, 3, .8)])
+    s.roll('piano', 'piano', [(b, 0) for b in range(25, 33)], -26, up=0, vel=40)
+    s.arpeggio('nylon', [(17, 24), (33, 40)], '. 2 3 1 2 3', sound='nilon', db=-27)
+    s.low([(17, 24), (33, 40)], 'r:2 f:1', -23, 'upright')
+    s.low([(25, 32)], 'r:3', -25, 'celli', name='celli')
+    s.chords('strings', 'strings', [(29, 40)], -25, curve=[(29, 0, .4), (32, 0, .9), (33, 0, 1.1), (39, 0, 1), (40, 3, .5)])
+    s.pad([(9, 44)], -30, curve=[(9, 0, .6), (17, 0, 1), (40, 0, 1), (44, 3, .5)])
+    return s, dict(master=[(1, 0, .95), (33, 0, 1.06), (40, 3, 1), (44, 3, .95)],
+                   sections=[(1, 'intentos'), (9, 'carta'), (17, 'carta 2'), (25, 'miedo'), (33, 'juntos'), (41, 'página 2')])
+
+
+def foto():
+    """Two women play the same four bars and stop in the same place. Then they wait."""
+    s = Song('foto', 'Papel de plata', 4, 'Bbmaj9|Bbmaj9|Bb5|F/A|Gm7|F|Ebmaj7#11|Ebmaj7#11|'
+             'Bb5|F/A|Gm7|F|Ebmaj7#11|Ebmaj7#11|Bbmaj9|Am7|Gm9|Fmaj9|Ebmaj7#11|Dm7|Am7/C|F9sus|'
+             'Bb5|Dm7|Ebmaj9|C9sus|Ebmaj7#11|Ebmaj7#11|Bbmaj9|F9sus', 66,
+             [(1, 0, .96), (3, 0, 1), (6, 2, .94), (8, 0, .86), (9, 0, 1), (13, 2, .88), (15, 0, 1), (22, 0, .94), (23, 0, 1.06), (27, 2, .92), (28, 4, .84), (30, 4, .92)])
+    old = tune(s, 3, '|'.join(SONG[:3]), -16)
+    young = tune(s, 9, '|'.join(SONG[:3]), -4)
+    wait = s.line(15, 'A5:8~ A5:8~ A5:8~ A5:4~ G5:4~')
+    inner = tune(s, 15, 'r:1 D4:1 F4:1 C5:1|C5:1.5 E4:.5 G4:2~|r:1 Bb3:1 D4:1 F4:1|E4:1 C4:1 G4:2~|'
+                        'r:1 G4:1 F4:1 D5:1|C5:1.5 A4:.5 F4:2~|r:1 E4:1 G4:1 C5:1|Bb4:1 G4:3~')
+    both = tune(s, 23, SONG[0] + '|' + SONG[3] + '|' + SONG[2], -4)
+    s.voice(50, 68)
+    s.play('low piano', 'piano', old, -18, send=.45, pan=50, ring=1.6)
+    s.play('high piano', 'piano', young, -18, send=.45, pan=78, ring=1.6)
+    s.play('high piano', 'piano', inner, -20, send=.45, pan=70)
+    s.play('violins', 'violins', wait, -22, send=.5, ring=1)
+    s.play('voice', 'ooh', [n for n in wait if n[0] >= s.pos(17)], -25, send=.5)
+    s.play('high piano', 'piano', both, -18, send=.45, pan=78, lift=.04)
+    s.play('low piano', 'piano', [(p, d, n - 12, m) for p, d, n, m in both], -20, send=.45, pan=50)
+    s.play('music box', 'musicbox', [(p, d, n + 12, m) for p, d, n, m in both], -27, send=.6)
+    s.play('violins', 'violins', [n for n in both if n[1] >= 1.5], -22, ring=1)
+    s.pad([(1, 30)], -27, bright=900, curve=[(1, 0, 1), (3, 0, .6), (8, 0, .8), (9, 0, .8), (15, 0, 1.1), (23, 0, 1.3), (28, 0, 1), (30, 4, 1)])
+    s.roll('chords', 'piano', [(b, 0) for b in (1, 2, 9, 10, 11, 12, 13, 29, 30)], -26, up=0, spread=.09)
+    s.low([(15, 29)], 'r:4', -23, 'celli', name='celli')
+    s.arpeggio('harp', [(1, 2), (15, 26), (29, 30)], '0 1 2 3 1 2 3 2', sound='harp', db=-28)
+    s.chords('strings', 'strings', [(19, 28)], -25, curve=[(19, 0, .4), (23, 0, 1), (27, 0, 1.1), (28, 4, .4)])
+    return s, dict(room=3.2, sections=[(1, 'plata'), (3, 'ella'), (9, 'yo'), (15, 'esperar'), (23, 'juntas'), (29, 'aire')],
+                   master=[(1, 0, .95), (15, 0, .95), (23, 0, 1.08), (28, 4, .95), (30, 4, .95)])
+
+
+def puente():
+    """One bar lasts three seconds, a long exposure. Grey paper, then colour."""
+    s = Song('puente', 'La ventana en blanco', 6, 'Asus2|Asus2|Fmaj9|Fmaj9|Asus2|Asus2|Dmaj9|Dmaj9|Asus2|Bbmaj7#11|Bbmaj7#11|Ebmaj7#11|'
+             'Dmaj9|Bm9|Bbmaj9|Gm9|Gbmaj9|Ebm7|A9sus|A9sus|Dmaj9|F#m7|Bbmaj9|Dm7|Gbmaj9|Bbm7|A9sus|A9sus|'
+             'D5|Dopen/C#|Bm7|A|Gmaj7#11|F#m7|C#m7b5/E|A9sus|Asus2|Asus2|Asus2|Asus2', 80, (), .006)
+    grey = tune(s, 1, 'r:2 E5:2~|A4:3~ r:1|r:1 C5:1 E5:2~|A4:3~ r:1|r:2 E5:2~|B4:3~ r:1|r:1 C#5:1 E5:2~|F#5:3~ r:1|r:2 E5:2~|D5:3~ r:1|r:1 E5:1 D5:2~|A4:3~ r:1')
+    grey += tune(s, 37, 'r:2 E5:2~|A4:3~ r:1|r:2 E5:2~|B4:3~ r:1')
+    a = tune(s, 13, 'F#5:1.5d E5:.5h C#5:2~|D5:1.5 C#5:.5h A4:2~|D5:1.5d C5:.5h A4:2~|Bb4:1.5 A4:.5h F5:2~|'
+                    'F5:1.5d Ab5:.5h Db5:2~|Gb5:1.5 F5:.5h Db5:2~|E5:4<|D5:2 B4:2~')
+    b = tune(s, 21, 'A5:1.5d F#5:.5h E5:2~|C#5:1.5 E5:.5h A5:2~|A5:1.5d F5:.5h D5:2~|C5:1.5 D5:.5h F5:2~|'
+                    'Ab5:1.5d F5:.5h Db5:2~|Db5:1.5 F5:.5h Ab5:2~|B5:3~ A5:1|G5:1 F#5:1 E5:2~')
+    song = tune(s, 29, '|'.join(SONG[:3]) + '|C#6:4~|C#6:4~|B5:4~')
+    s.voice(52, 70)
+    s.guitar('electric', grey, 'electrica', -20, send=.5, lift=-.1)
+    s.guitar('electric', a, 'electrica', -17.5, send=.42)
+    s.synth('synth', b, -17.5, send=.42)
+    s.play('violins', 'violins', b, -24)
+    s.play('voices', 'aah', song, -20, send=.5)
+    s.play('violins', 'violins', song, -20, send=.45)
+    s.guitar('electric', [(p, d, n - 12, m) for p, d, n, m in song if p < s.pos(34)], 'electrica', -20)
+    s.pad([(1, 40)], -26, curve=[(1, 0, .55), (2, 2, .55), (3, 0, 1.1), (5, 0, .55), (6, 2, .55), (7, 0, 1.15), (9, 0, .6), (10, 0, 1.1),
+                                 (13, 0, 1), (29, 0, 1.2), (36, 4, 1), (37, 2, .75), (40, 4, .55)])
+    s.arpeggio('glass', [(3, 4), (7, 8), (10, 12)], '0 1 2 3 2+ 3 2 1', sound='vibes', db=-27, send=.5)
+    s.arpeggio('twelve', [(13, 36)], '0 2 1 3 0 2 3 1', sound='acustica', db=-25.5, twelve=True, accents=(0, 3, 6),
+               curve=[(13, 0, .7), (21, 0, 1), (29, 0, 1.1), (36, 4, .6)])
+    s.low([(13, 20)], 'r:3 f:1', -22)
+    s.low([(21, 35)], 'r:1.5 r:1.5 o:1', -21)
+    s.low([(36, 36)], 'r:4', -22)
+    s.drums([(21, 35)], GROOVE, -30)
+    s.drums([(21, 35)], {51: '5.3.4.3.'}, -33)
+    s.chords('strings', 'strings', [(19, 36)], -24.5, curve=[(19, 0, .3), (21, 0, .8), (29, 0, 1.2), (34, 0, 1), (36, 4, .3)])
+    s.swell([(2, 0, 3, 0), (6, 0, 7, 0), (9, 0, 10, 0), (27, 2, 29, 0)], -33)
+    return s, dict(room=3.2, sections=[(1, 'gris'), (13, 'tercios'), (21, 'vuelo'), (29, 'canción'), (37, 'gris')],
+                   master=[(1, 0, .95), (13, 0, .95), (29, 0, 1.06), (36, 4, 1), (40, 4, .95)])
+
+
+def vuelta():
+    """The valley, the embrace, fifteen years on one unfinished note, and then the next one."""
+    s = Song('vuelta', 'Sainte-Lyre', 7, 'Gmaj9|A/G|F#m7|Bm9|Em9|D/F#|Gmaj9|A9sus|Dmaj9|A/C#|Bm9|F#m7|Gmaj9|D/F#|Em9|A9sus|'
+             'D69|A/C#|Bm9|Am9 D9|Gmaj9|Gmin6|D/A|A9sus|D5|Dopen/C#|Bm7|A|Gmaj7#11|F#m7|Bm9|C#m7b5/E|Amaj9/C#|A/G|'
+             'D69|A/C#|Bm9|Am9 D9|Gmaj9|D/F#|Em9|A9sus|Gmaj9|A/G|D69|D69', 80,
+             [(1, 0, .86), (8, 0, .9), (9, 0, 1), (16, 0, 1), (17, 0, 1.03), (24, 0, .96), (25, 0, .9), (29, 0, .84), (33, 0, .84), (34, 2, .8), (35, 0, 1.04), (42, 0, 1), (44, 2, .84), (46, 4, .84)])
+    valley = tune(s, 1, 'r:1 D5:.5 F#5:.5h A5:2~|E5:1.5 C#5:.5h E5:2~|r:1 C#5:.5 E5:.5h A5:2~|F#5:1.5 E5:.5h D5:2~|'
+                        'r:1 B4:.5 D5:.5h F#5:2~|A5:1.5 F#5:.5h D5:2~|B4:1 D5:1 F#5:2~|E5:3~ r:1')
+    # The tune of the Zurich platform, now in the key of home.
+    home = tune(s, 9, 'B4:1.5d A4:.5h G4:1 D5:1|F#5:2.5~ E5:.5 D5:1|G5:1.5 F#5:.5h E5:1 B4:1|D5:3~ r:1|'
+                      'E5:1.5d D5:.5h B4:1 G5:1|D5:2~ B4:1 D5:1|E5:1.5 D5:.5h C5:1 B4:1|A4:3.5~ r:.5', 7)
+    hug = tune(s, 17, 'F#5:1.5d E5:.5h D5:1 A5:1|A5:1 E5:2~ r:1|D5:1.5 E5:.5h F#5:1 B5:1|C6:2~ A5:1 F#5:1|'
+                      'B5:2.5~ A5:.5h F#5:1|E5:1.5 D5:.5h Bb5:2<|A5:3~ F#5:1|E5:3~ r:1')
+    mateo = tune(s, 25, '|'.join(SONG[:3]))
+    years = tune(s, 30, 'C#5:4~|C#5:4~|C#5:4~|C#5:4~|C#5:4<', 0)
+    pay = tune(s, 35, 'D6:2.5~ B5:.5 A5:1|A5:1.5 F#5:.5h E5:2~|F#5:1.5d A5:.5h B5:2~|C6:1.5 B5:.5h A5:2|'
+                      'B5:1.5d A5:.5h D6:2~|A5:2 F#5:2~|G5:1.5 F#5:.5h B4:2~|E5:3~ r:1')
+    coda = tune(s, 43, 'D5:.5 E5:.5 F#5:1 A5:2~|C#6:3.5~ r:.5|D6:4~|r:4')
+    s.voice(52, 71)
+    s.guitar('nylon', valley, 'nilon', -18, lift=-.04)
+    s.guitar('electric', home, 'electrica', -17)
+    s.synth('synth', hug, -16.5, lift=.04)
+    s.play('violins', 'violins', hug, -21)
+    s.play('music box', 'musicbox', mateo, -19, send=.5)
+    s.guitar('nylon', [(p, d, n - 12, m) for p, d, n, m in mateo], 'nilon', -20)
+    year = lambda k: [n for n in years if n[0] == s.pos(30 + k)]
+    s.play('years piano', 'piano', year(0), -20, send=.5)
+    s.play('years clarinet', 'clarinet', year(1), -21, send=.5)
+    s.play('years flute', 'flute', [(p, d, n + 12, m) for p, d, n, m in year(2)], -21, send=.5)
+    s.play('years cello', 'cello', year(3), -20, send=.5)
+    s.play('years horn', 'horn', year(4), -20, send=.5)
+    s.play('violins', 'violins', [(p, d, n + 12, m) for p, d, n, m in year(3) + year(4)], -20)
+    s.synth('synth', pay, -16, lift=.07)
+    s.play('violins', 'violins', pay, -20, lift=.05)
+    s.play('voices lead', 'aah', [n for n in pay if n[1] >= 1.5], -22)
+    s.guitar('nylon', [(p, d, n, m) for p, d, n, m in coda], 'nilon', -18)
+    s.play('music box', 'musicbox', coda, -22, send=.5)
+    s.play('violins', 'violins', [n for n in coda if n[1] >= 3], -24, send=.5)
+    s.pad([(1, 46)], -27, curve=[(1, 0, .9), (9, 0, .9), (17, 0, 1.1), (25, 0, .6), (30, 0, .8), (35, 0, 1.2), (43, 0, 1), (46, 4, .9)])
+    s.arpeggio('twelve', [(9, 24), (35, 44)], '0 2 1 3 0 2 3 1', sound='acustica', db=-25.5, twelve=True, accents=(0, 3, 6))
+    s.arpeggio('harp', [(1, 8), (25, 34)], '. 0 1 2 3 2 1 2', sound='harp', db=-28)
+    s.roll('piano', 'piano', [(b, 0) for b in (*range(9, 25, 2), *range(35, 43))], -25)
+    s.low([(9, 24), (35, 42)], 'r:1.5 r:1.5 o:.5 a:.5', -21)
+    s.low([(5, 8), (30, 34), (43, 45)], 'r:4', -24, 'celli', name='celli')
+    s.drums([(9, 23), (35, 42)], GROOVE, -29)
+    s.drums([(17, 23), (35, 42)], {51: '6.4.5.4.'}, -32)
+    s.drums([(17, 17), (35, 35)], {49: '7'}, -32)
+    s.chords('strings', 'strings', [(13, 24), (31, 43)], -24.5, curve=[(13, 0, .4), (17, 0, 1), (24, 4, .4), (31, 0, .3), (34, 4, 1), (35, 0, 1.2), (43, 0, .7), (43, 4, .4)])
+    s.chords('voices', 'ooh', [(17, 24), (35, 42)], -26, up=12, top=79)
+    s.swell([(33, 2, 35, 0)], -31)
+    return s, dict(room=3, master=[(1, 0, .92), (9, 0, .98), (17, 0, 1.06), (25, 0, .95), (34, 4, 1), (35, 0, 1.12), (42, 4, 1.05), (46, 4, .92)],
+                   sections=[(1, 'valle'), (9, 'andén'), (17, 'abrazo'), (25, 'Mateo'), (30, 'quince años'), (35, 'llegar'), (43, 'coda')])
+
+
+def llegada():
+    """A bench. Two guitars, one tune, two ages. At the end the song gets off the train."""
+    s = Song('llegada', 'Lo que estaba ahí', 8, 'Dmaj9|A/C#|Bm9|F#m7|G69|D/F#|Em9|A9sus|Dm9|Bb5|Fmaj9|Ebmaj7#11|Gmaj9|A/C#|Bm7|D/A|'
+             'Gmaj9|Gmin6|D/F#|Bm9|Em9|A9sus|D69|D9|M3 D5|Dopen/C#|Bm7|A|Gmaj7#11|D/F#|Em9|F#7sus F#7|'
+             'G69|A|Bm9|A9sus|Gmaj7#11|D/F#|A69|D69|D69|D69', 54,
+             [(1, 0, .98), (8, 0, .96), (9, 0, 1.04), (16, 0, .86), (17, 0, 1.04), (24, 2, .92), (25, 0, 1.36), (36, 0, 1.36), (39, 0, 1.06), (42, 3, .9)], .016)
+    slow = ('B4:1.5d A4:.5h G4:1 D5:1|D5:1 A4:2~ G4:.5 A4:.5h|B4:1.5 A4:.5h G4:1 E5:1|D5:3~ r:1|'
+            'E5:1.5d D5:.5h B4:1 G4:1|D5:2.5~ r:.5 B4:.5 C5:.5h|C5:1.5 B4:.5h A4:1 E5:1|D5:1 A4:2.5~ r:.5')
+    old = tune(s, 1, slow, -5)
+    young = [(p, d, n + 12, m) for p, d, n, m in old if p >= s.pos(5)]
+    s.tunes += young
+    axis = s.line(9, 'A5:8~ A5:8~ A5:8~ A5:8~')
+    visits = [('celesta', 'A4:1.5 G4:.5h F4:2~'), ('piano', 'D4:1.5 F3:.5 Eb4:1.5 F3:.5'), ('piano', 'A4:1 C5:.5 E5:2.5~'), ('electric', 'D5:1.5 C5:.5h A4:2~'),
+              ('nylon', 'B4:1.5d A4:.5h G4:1 D5:1'), ('panflute', 'E5:.5 C#5:.5 B4:.5 C#5:.5 E5:2~'), ('electric', 'F#5:1.5d E5:.5h D5:2~')]
+    visits = [(who, tune(s, 9 + k, text)) for k, (who, text) in enumerate(visits)]
+    duo = tune(s, 17, 'D5:1 F#5:1 B5:2~|Bb5:2~ G5:1 E5:1|F#5:1.5 E5:.5h D5:2~|C#5:1 D5:1 F#5:2~|G5:1.5 F#5:.5h B4:2~|E5:4~|F#5:3~ A5:1|C6:2~ A5:2~')
+    under = tune(s, 17, 'B3:2 D4:2~|D4:2~ Bb3:2|A3:2~ F#4:2|D4:2 A3:2~|B3:2 D4:2~|B3:2 D4:2~|A3:2 D4:2~|F#4:2~ E4:2')
+    verses = [tune(s, 25 + 2 * k, line) for k, line in enumerate(WALTZ)]
+    verses.append(tune(s, 39, 'F#5:1 E5:2|C#5:.75 D5:2.25~'))
+    s.voice(50, 69)
+    down = lambda notes: [(p, d, n - 12, m) for p, d, n, m in notes]
+    s.guitar('old guitar', old, 'nilon', -18, pan=-.35, ring=1.15)
+    s.guitar('young guitar', young, 'nilon', -20, pan=.35, send=.4)
+    s.play('axis violins', 'violins', axis, -23, send=.5, ring=1)
+    s.play('axis voice', 'ooh', [n for n in axis if n[0] >= s.pos(11)], -26, send=.55)
+    for who, notes in visits:
+        if who in ('electric', 'nylon'):
+            s.guitar('visit ' + who, notes, 'electrica' if who == 'electric' else 'nilon', -20)
+        else:
+            s.play('visit ' + who, who, notes, -20 if who != 'celesta' else -22, send=.5)
+    s.guitar('young guitar', duo, 'nilon', -18, pan=.35, send=.4)
+    s.guitar('old guitar', under, 'nilon', -21, pan=-.35)
+    s.play('violins', 'violins', [n for n in duo if n[1] >= 2], -24)
+    s.guitar('young guitar', sum((verses[k] for k in (0, 2, 4, 5, 6, 7)), []), 'nilon', -18, pan=.35, send=.4)
+    s.guitar('old guitar', down(sum((verses[k] for k in (1, 3, 5, 6, 7)), [])), 'nilon', -18.5, pan=-.35)
+    s.play('music box', 'musicbox', sum(verses[4:], []), -26, send=.6)
+    s.arpeggio('nylon', [(1, 8), (17, 24)], 'b 1 2 3 2 1 2 3', sound='nilon', db=-27, ring=3)
+    s.arpeggio('nylon', [(25, 38)], 'b 1 2 3 2 1', sound='nilon', db=-26, ring=3)
+    s.roll('harp', 'harp', [(39, 0), (40, 0), (41, 0)], -27, up=0)
+    s.pad([(5, 42)], -28, curve=[(5, 0, .5), (9, 0, 1), (16, 0, .8), (17, 0, 1), (25, 0, .6), (33, 0, 1), (40, 0, 1), (42, 3, .5)])
+    s.chords('strings', 'strings', [(17, 24), (33, 41)], -25, curve=[(17, 0, .6), (20, 0, 1), (24, 4, .6), (33, 0, .5), (37, 0, 1.2), (40, 0, 1), (41, 3, .4)])
+    s.low([(9, 24), (33, 40)], 'r:4', -24, 'celli', name='celli')
+    return s, dict(room=3, sections=[(1, 'dos edades'), (9, 'el La'), (17, 'el papel'), (25, 'la canción'), (39, 'sola no')],
+                   master=[(1, 0, .95), (17, 0, 1.02), (25, 0, .95), (37, 0, 1.06), (42, 3, .95)])
+
+
+TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada)
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    stems = args[args.index('--stems') + 1] if '--stems' in args else None
+    chosen = [a for a in args if a in TRACKS] or list(TRACKS)
+    for slug in chosen:
+        song, mix = TRACKS[slug]()
+        song.finish(stems=stems, **mix)

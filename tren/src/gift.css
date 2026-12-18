@@ -1,0 +1,37 @@
+#gift{display:grid;place-items:center;overflow:hidden;perspective:1100px;background:radial-gradient(ellipse at 48% 40%,#24466144,#030b19e6 82%),linear-gradient(#08172a66,#05111ed6),url('/cover/valle.webp') center/cover}
+#gift:before,.creditSnow:before,.winter:before{content:'';position:absolute;inset:-220px 0 0;pointer-events:none;background:radial-gradient(circle,#ffffffe0 1px,transparent 2px) 0 0/137px 220px,radial-gradient(circle,#ffffffaa 1px,transparent 1.5px) 0 0/73px 110px,radial-gradient(circle,#bcd8fe77 2px,transparent 3px) 38px 0/189px 220px;animation:flakes 8s linear infinite}
+@keyframes flakes{to{transform:translateY(220px)}}
+#openGift{border:0;background:none;padding:0;width:min(84vw,82dvh,580px);font-size:min(8.4vw,8.2dvh,58px);position:relative;opacity:1;letter-spacing:normal;text-transform:none;color:#ffe3b1;perspective:1000px;animation:present .85s ease-out both}
+#openGift:focus-visible{outline-offset:14px}
+@keyframes present{from{opacity:0;translate:0 22px}}
+.envelope{position:relative;display:block;aspect-ratio:1.69;background:#aa7648;border-radius:5px;box-shadow:0 28px 50px #0108159e,0 5px 12px #0006;transform:rotate(-3deg);transition:transform .45s}
+#openGift:hover .envelope{transform:rotate(-1deg) translateY(-4px)}
+.envelope>span{position:absolute;inset:0;border-radius:4px}
+.envelope .lining{background:repeating-linear-gradient(45deg,#541826 0 3px,#651b26 3px 6px);border:5px solid #e7c797}
+.envelope .letterEdge{inset:4% 4% 5%;z-index:1;background:url('/cover/valle.webp') center/cover;border:6px double #a57647}
+.envelope .fold{z-index:2;background:linear-gradient(34deg,#d3aa77,#ffedc9 57%,#cba26c);clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%)}
+.fold:after{content:'';position:absolute;inset:0;background:linear-gradient(#fdeac9,#f4d9ac 80%,#e6c290);clip-path:polygon(50% 37%,101% 100%,-1% 100%)}
+.envelope .flap{background:linear-gradient(166deg,#ffefd2,#e5c092);clip-path:polygon(0 0,100% 0,52% 55%,48% 55%);transform-origin:top;z-index:4}
+.flap:after{content:'';position:absolute;inset:0;background:linear-gradient(147deg,transparent 54%,#93654099 54.3%,transparent 54.7%) right top/50% 52% no-repeat,linear-gradient(33deg,transparent 54%,#93654099 54.3%,transparent 54.7%) left top/50% 52% no-repeat}
+.envelope .wax{inset:42% auto auto 43%;width:14%;aspect-ratio:1;border-radius:51% 46% 52% 45%;background:radial-gradient(#981829,#721023 54%,#cf4a42 57%,#851123 64%,#5d1424);box-shadow:0 4px 6px #330e0580, inset 1px 2px 2px #fbb586;display:grid;place-items:center;z-index:5;transform:rotate(-12deg)}
+.wax img{width:60%;filter:sepia(.95) saturate(1.6) brightness(1.45) drop-shadow(0 2px 1px #39040d)}
+.envelope .address{z-index:3;inset:67% 0 auto;font:italic .92em/1.25 Georgia,serif;color:#512b22;letter-spacing:-.045em}
+.invitation{display:block;margin-top:clamp(28px,7vh,62px);font:600 clamp(12px,1.2vw,16px) monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 6px #000}
+.invitation:before,.invitation:after{content:' ✦ ';color:#d29e66}
+.letterEdge:before{content:'';position:absolute;inset:0;background:linear-gradient(#f5d9a7bb,#fff1d8)}
+.unsealed #openGift{outline:none}
+#gift.unsealed{animation:vanish .68s 2.19s both}
+.unsealed .flap{animation:openFlap .74s .14s both}
+.unsealed .wax,.unsealed .invitation{animation:vanish .23s both}
+.unsealed .letterEdge{animation:extract .78s .78s both}
+.unsealed .letterEdge:before{animation:vanish .82s .89s both}
+.unsealed .envelope{transform-origin:50% 0;animation:approachGift 2.28s forwards}
+#cover.unfold{animation:landscape .68s 2.19s both;pointer-events:none}
+@keyframes vanish{to{opacity:0}}
+@keyframes openFlap{0%{transform:rotateX(0)}50%{z-index:4}51%{z-index:0}100%{transform:rotateX(179deg);z-index:0}}
+@keyframes extract{to{translate:0 -51%}}
+@keyframes approachGift{
+  36%{transform:translateY(24%) rotate(0) scale(1);animation-timing-function:cubic-bezier(.5,0,.84,.52)}
+  100%{transform:translateY(var(--center)) rotate(0) scale(var(--zoom))}
+}
+@keyframes landscape{from{transform:scale(.98)}to{transform:none}}

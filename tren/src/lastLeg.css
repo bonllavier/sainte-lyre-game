@@ -1,0 +1,61 @@
+.translation{display:block;font:italic .77em/1.35 Georgia;color:#d6c7aa;margin:.35em 0}
+#story .cork{align-self:center;background:radial-gradient(ellipse at center,#966140,#58341f);border:5px solid #45251b;padding:12px 18px;max-height:80dvh;touch-action:pan-y}
+.cork p{font-size:16px;margin:4px 0}
+.threads{position:relative;display:flex;justify-content:space-between}
+.threads>div{width:42%;display:grid;grid-template-rows:auto;grid-auto-rows:1fr;text-align:center}
+.threads button{display:block;margin:3px 0;padding:5px 10px;font:clamp(13px,1.9vh,18px) Georgia;background:#ffebcb;color:#41221b;box-shadow:1px 2px 4px #0006}
+.threads button:disabled{opacity:.88;background:#edcc94}
+.threads button.pinned{background:#ffca78;outline:2px solid #a31921}
+.threads>svg{position:absolute;inset:0;width:100%;height:100%;stroke:#af1518;stroke-width:2;filter:drop-shadow(0 1px 1px #340000);pointer-events:none}
+.threads .silhouette{position:absolute;left:43%;top:46%;transform:translateY(-50%);width:14%;animation:show 1s}
+.cork aside{font:italic 15px Georgia;color:#fff3da;margin:6px 0}
+.reserved38{position:absolute;top:49%;left:48%;padding:.6em;background:#fae1ae;color:#431e14;transform:rotate(-9deg);font:italic clamp(14px,2vw,26px) Georgia;box-shadow:2px 4px 12px #23100588}
+.breath38{position:absolute;width:9vw;height:4vw;background:radial-gradient(ellipse,#fffeeccc,transparent 70%);animation:exhale 4s infinite;pointer-events:none}
+@keyframes exhale{0%,70%,100%{opacity:0}14%{opacity:.3}65%{transform:translate(60%,-100%) scale(2);opacity:0}}
+#story .paper.letter38{white-space:pre-line;touch-action:pan-y}
+.letter38 p{font-size:clamp(16px,2.3vh,22px);line-height:1.24}
+#story .threads button{min-height:0;line-height:1.2;margin:2px 0;padding:5px 7px}
+#story .subtitleFilm{background:linear-gradient(transparent,#050b16cf 42%);padding:4vh 8vw 3vh}
+#story .subtitleFilm p{margin:.32em 0}
+#story .translation{color:#f1dfbd}
+#story .cork{margin-top:5vh}
+#story .cork .advance{margin-top:6px}
+#story .cork>p{font-size:15px}
+@media(max-height:630px){
+  #story .cork{padding:6px 10px}
+  #story .threads button{font-size:13px;padding:3px}
+  #story .cork aside{font-size:13px;margin:2px}
+}
+@media(max-width:540px){
+  #story .cork{padding:7px;max-height:81dvh}
+  #story .threads button{font-size:14px;line-height:1.12;padding:4px 3px}
+  #story .threads>div:not(.silhouette){width:44%}
+  #story .cork aside{font-size:13px}
+}
+.phoneAlert{position:absolute;top:17%;padding:.78em 1.3em;color:#fff3df;background:#102332ea;border:1px solid #b99d75;border-radius:1em;box-shadow:0 8px 24px #0006;font:16px Georgia;animation:notifyPhone 4s both}
+@keyframes notifyPhone{0%,100%{opacity:0;transform:translateY(-8px)}15%,80%{opacity:1;transform:none}}
+#story .threads>div:not(.silhouette){grid-auto-rows:auto}
+@media(max-aspect-ratio:1/1){
+  #ride #view[data-image="puerta"]{background-size:100% auto;background-position:center 29%}
+}
+
+/* Use the same framing when the music gives way to the empty chair. */
+#ride.finalChapter:not(.closing) #view[data-image]:not(.street,.winding,.tremble){animation:none}
+#ride.finalChapter #view[data-image="junto-al-fuego"],
+#ride.finalChapter #view[data-image="silla-vacia"],.chairBefore,.chairAfter{
+  background-position:50% top;background-size:cover;background-repeat:no-repeat;background-color:#0e0b0a
+}
+.chairBefore,.chairAfter{position:absolute;inset:0}
+.chairBefore{background-image:url('/junto-al-fuego.webp')}
+.chairAfter{background-image:url('/silla-vacia.webp')}
+#view.redSignal:after{
+  content:'';position:absolute;inset:0;background:inherit;filter:hue-rotate(-120deg);
+  mask-image:radial-gradient(ellipse 9% 17% at 57% 53%,black 52%,transparent);
+}
+#view.faintSleeve:before{content:'';position:absolute;inset:0;background:url('/silla-vacia.webp') center top/cover no-repeat;mask-image:radial-gradient(ellipse 9% 16% at 35% 40%,#0009,transparent)}
+@media(max-aspect-ratio:1/1){
+  #ride.finalChapter #view[data-image="junto-al-fuego"],
+  #ride.finalChapter #view[data-image="silla-vacia"],.chairBefore,.chairAfter,#view.faintSleeve:before{
+    background-size:auto 58%;background-position:46% top
+  }
+}

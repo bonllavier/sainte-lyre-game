@@ -1,0 +1,7 @@
+.debugToggle{position:fixed;bottom:8px;left:8px;z-index:15;padding:7px 10px;color:var(--gold);font-size:11px}
+.debugPanel small{display:block;line-height:1.4;color:#d2dae0}
+.debugPanel h2{margin:14px 0 6px;font-weight:400}
+.debugLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px}
+#menu .debugLinks button{margin:0;padding:8px 5px;font-size:16px}
+.debugPanel label{display:grid;grid-template-columns:85px minmax(0,1fr);align-items:center;margin:8px 0;color:var(--gold)}
+.debugPanel select{width:100%;padding:9px;background:#121f30;color:#fff5df;border:1px solid #526070;font:16px Georgia}
