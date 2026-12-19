@@ -2,7 +2,7 @@
 
 [Guion de diseño](GUION_V3.md) · [Dirección y continuidad](HISTORIA_Y_ASSETS.md) · [Abrir panel local](http://127.0.0.1:8261/?debug=1)
 
-40 accesos · 654 turnos principales · 141 turnos del balcón · 23 turnos condicionales del guion principal
+40 accesos · 669 turnos principales · 141 turnos del balcón · 24 turnos condicionales del guion principal
 
 **Contiene la revelación y las soluciones.** Para leer la historia sigue los números en negrita. Cada grupo de variantes se lee por separado. La lista sigue el orden del selector de pruebas. Durante la exploración puedes elegir otro orden si se cumplen los requisitos.
 
@@ -29,10 +29,10 @@ Documento generado con `node tools/guion.mjs`. Para corregir el texto edita las 
 | El comedor | [Niña del trompo](#esc-nina) | Tramo 2 | 20 |
 | El comedor | [Enseñar la canción](#esc-trompo) | Tramo 2 | 7 |
 | El comedor | [Revisora](#esc-ventano) | Tramo 3 | 11 |
-| El comedor | [El último trozo](#esc-paneton) | Opcional al volver al tramo 1 tras ventano | 11 |
+| El comedor | [El último trozo](#esc-paneton) | Opcional al volver al tramo 1 tras ventano | 12 |
 | El comedor | [Dibujo de Vale](#esc-dibujo) | Tramo 3 | 8 |
-| El túnel | [Apagón en el túnel](#esc-apagon) | Entrada automática | 43 |
-| El túnel | [Reflejo](#esc-espejo) | Tramo 1 | 6 |
+| El túnel | [Apagón en el túnel](#esc-apagon) | Entrada automática | 44 |
+| El túnel | [Reflejo](#esc-espejo) | Tramo 1 | 7 |
 | El túnel | [La escritora](#esc-mary) | Tramo 1 | 16 |
 | El túnel | [Página de Mary](#esc-pagina) | Tramo 2 | 11 |
 | El túnel | [Cuarta parada](#esc-butaca) | Tramo 2 | 16 |
@@ -43,18 +43,18 @@ Documento generado con `node tools/guion.mjs`. Para corregir el texto edita las 
 | La aurora | [Cuentos del salón](#esc-cuentos) | Tramo 1 | 9 |
 | La aurora | [Piano](#esc-piano) | Tramo 1 | 11 |
 | La aurora | [Ventana con escarcha](#esc-ventana) | Tramo 2 | 4 |
-| La aurora | [Llamada de Mateo](#esc-llamada) | Tramo 2 | 6 |
+| La aurora | [Llamada de Mateo](#esc-llamada) | Tramo 2 | 8 |
 | La aurora | [Bajar al mirador](#esc-mirador) | Tramo 3 | 36 |
 | La aurora | [Volver al tren](#esc-tren) | Tramo 3 | 16 |
 | El último tramo | [Les Sapins](#esc-despedidas) | Secuencia automática | 15 |
-| El último tramo | [La leyenda](#esc-leyenda) | Secuencia automática | 16 |
+| El último tramo | [La leyenda](#esc-leyenda) | Secuencia automática | 17 |
 | El último tramo | [Atar cabos](#esc-cabos) | Secuencia automática | 6 |
 | El último tramo | [El reflejo](#esc-reflejo) | Secuencia automática | 17 |
 | Sainte-Lyre | [Última parada](#esc-llegada) | Entrada automática | 9 |
 | Sainte-Lyre | [Mateo](#esc-amigo) | Secuencia automática | 26 |
 | Sainte-Lyre | [El banco](#esc-banco) | Secuencia automática | 67 |
 | Sainte-Lyre | [Camino al taller](#esc-calle) | Secuencia automática | 1 |
-| Sainte-Lyre | [La caja de música](#esc-caja) | Secuencia automática | 113 |
+| Sainte-Lyre | [La caja de música](#esc-caja) | Secuencia automática | 122 |
 | Sainte-Lyre | [Dedicatoria](#esc-end) | Después de los créditos | Pantalla |
 
 <a id="esc-intro"></a>
@@ -97,7 +97,7 @@ Prólogo · Base musical `sin pista de fondo`
 
 **17** `fx` · Orden interna, sin texto. `view=station` · `shot=5` · `wind=true` · `speed=0` · `track=anden`
 
-**18** `voicenote` · Forma de onda y 0:10. Suena memo. «Borrar» o Espacio detiene la toma y recupera la música del andén.
+**18** `voicenote` · Cecilia saca el móvil del bolso, mira la pantalla y se lo acerca al oído. Suena la nota de diez segundos. Al terminar, baja el móvil y espera mirando la pantalla. «Borrar» o Espacio permite interrumpir la toma. Cecilia toca la pantalla, guarda el móvil en el bolso y vuelve a sonar el tema del andén.
 
 **19** **Cecilia** — Doce intentos. Y en todos me paro en el mismo sitio.
 
@@ -119,13 +119,13 @@ Prólogo · Base musical `sin pista de fondo`
 
 **28** **Voz desde la puerta** — ¿Ve? Lo difícil era el primer escalón.
 
-**29** `fx` · Orden interna, sin texto. `view=station` · `shot=9` · `wind=true` · `speed=0` · `track=anden`
+**29** `fx` · Orden interna, sin texto. `view=station` · `shot=9` · `wind=false` · `speed=0` · `track=anden`
 
-**30** `depart` · Se retira el texto. Escape de aire durante la salida. A los 4,9 s comienza la transición.
+**30** `depart` · En el pasillo, Cecilia mira al padre junto a la ventanilla y sigue su mirada hasta el andén. Se apaga el viento, se oye el escape de aire y el tren toma velocidad. Un niño de gorro rojo corre saludando, tropieza y cae de rodillas. El padre baja la mano y Cecilia se inclina hacia el cristal. La madre se agacha a ayudarlo. El niño se levanta y los dos vuelven a saludarse. A los 8,3 s empieza el fundido de 1,1 s hacia el coche 01.
 
 **31** `fx` · Orden interna, sin texto. `view=coach` · `wind=false` · `speed=1` · `shot=0`
 
-**32** **Coche 01** — El tren arranca y Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.
+**32** **Coche 01** — Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.
 
 **33** **Coche 01** — En el asiento de al lado, el 12, hay una tarjeta: «Reservado · Zúrich → Sainte-Lyre». Las puertas se cerraron hace rato y no ha venido nadie.
 
@@ -592,13 +592,15 @@ Opcional al volver al tramo 1 tras ventano · El comedor · Base musical `gira`
 
 **05** **Cecilia** — Tres datos antes de acusar a nadie. Uno a la vez. · _Plano de Vale._
 
-**06** `clues` · Girar las tres tarjetas antes de formular la teoría.
+**06** **Cecilia · Piensa** — Como en Ace Attorney, pero con migas. · _Plano de Vale._
+
+**07** `clues` · Girar las tres tarjetas antes de formular la teoría.
 
 - **Pista 1 · El plato** — Las frutitas verdes están apartadas una por una, en fila. Quien se lo comió las separa igual que Cecilia.
 - **Pista 2 · Las migas de Vale** — Vale tiene migas en la ropa, pero son de galleta de jengibre. Las del estudiante.
 - **Pista 3 · El señor de la corona** — Lleva dormido desde Zúrich. La corona de papel no se le ha movido ni un milímetro.
 
-**07** `quiz` · ¿Quién se comió el último trozo?
+**08** `quiz` · ¿Quién se comió el último trozo?
 
 - Vale → **Vale** — ¡Son de galleta! ¡Mira, mira!
 - El estudiante → **Estudiante** — Yo traje galletas. Tengo coartada y tengo galletas.
@@ -607,13 +609,13 @@ Opcional al volver al tramo 1 tras ventano · El comedor · Base musical `gira`
 
 Pista — Durante la curva tenías las dos manos en las tazas. ¿Quién más aparta las frutitas verdes?
 
-**08** **Cecilia** — Solo hay otra persona en este tren que separa las verdes así. · _Plano de Vale._
+**09** **Cecilia** — Solo hay otra persona en este tren que separa las verdes así. · _Plano de Vale._
 
-**09** **Comedor** — Al fondo del vagón, la revisora se limpia una miga de la manga con mucha dignidad. · _Plano de Vale._
+**10** **Comedor** — Al fondo del vagón, la revisora se limpia una miga de la manga con mucha dignidad. · _Plano de Vale._
 
-**10** **Revisora** — Culpable. Pero las verdes se las dejé. · _Plano de Revisora._
+**11** **Revisora** — Culpable. Pero las verdes se las dejé. · _Plano de Revisora._
 
-**11** **Vale** — ¡Caso cerrado! · _Plano de Vale._
+**12** **Vale** — ¡Caso cerrado! · _Plano de Vale._
 
 **Cuaderno** — Resolví el misterio del último trozo de panetón. Fue la revisora. Aparta las frutitas verdes igual que yo.
 
@@ -727,11 +729,13 @@ Entrada automática · El túnel · Base musical `sin pista de fondo`
 
 **40** **Cecilia** — Cantando. Bueno, cantamos las dos. · _Plano de Mamá de Vale._
 
-**41** **Mamá de Vale** — Le debo una. · _Plano de Mamá de Vale._
+**41** **Cecilia · Piensa** — A oscuras es más fácil cantar. Nadie te mira. · _Plano de Mamá de Vale._
 
-**42** **Cecilia** — Con otra tacita de chocolate estamos en paz. · _Plano de Mamá de Vale._
+**42** **Mamá de Vale** — Le debo una. · _Plano de Mamá de Vale._
 
-**43** **Vale** — (bajito) La próxima vez te escondes tú y yo te encuentro. · _Plano de Vale._
+**43** **Cecilia** — Con otra tacita de chocolate estamos en paz. · _Plano de Mamá de Vale._
+
+**44** **Vale** — (bajito) La próxima vez te escondes tú y yo te encuentro. · _Plano de Vale._
 
 **Cuaderno** — Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. Alguien con un farol tapado se quedó con ella hasta que llegué.
 
@@ -745,13 +749,15 @@ Tramo 1 · El túnel · Base musical `hielo`
 
 **02** **Cecilia** — Hola, Mateo. No. «¡Mateo!», con abrazo. ¿O sin abrazo? Quince años sin vernos.
 
-**03** **Cecilia · Piensa** — ¿Y si en persona no tenemos nada que decirnos? ¿Y si se acuerda de una Ceci más divertida?
+**03** **Cecilia · Piensa** — En directo hablo horas. En persona necesito diez minutos de calentamiento.
 
-**04** **Ventanilla** — En el reflejo, detrás de ella, aparece Vale con los brazos abiertos: «¡Mateo!».
+**04** **Cecilia · Piensa** — ¿Y si en persona no tenemos nada que decirnos? ¿Y si se acuerda de una Ceci más divertida?
 
-**05** **Cecilia** — Gracias, Vale. Muy útil. · _Plano de Vale._
+**05** **Ventanilla** — En el reflejo, detrás de ella, aparece Vale con los brazos abiertos: «¡Mateo!».
 
-**06** **Vale** — De nada. Así se saluda. · _Plano de Vale._
+**06** **Cecilia** — Gracias, Vale. Muy útil. · _Plano de Vale._
+
+**07** **Vale** — De nada. Así se saluda. · _Plano de Vale._
 
 **Cuaderno** — Ensayé cómo saludar a Mateo en el reflejo de la ventanilla. Vale me imitó. Lo hizo mejor que yo.
 
@@ -1423,9 +1429,13 @@ Tramo 2 · La aurora · Base musical `foto`
 
 **04** **Mateo** — Porque la estás mirando con los ojos. Sácale una foto con la cámara de mi papá. Aguanta quieta tres segundos. Después me cuentas.
 
-**05** **Cecilia** — ¿Qué tiene de especial tu cámara?
+**05** **Cecilia** — Tres segundos. La paciencia no es mi mayor virtud.
 
-**06** **Mateo** — Nada. Lo especial es esperar.
+**06** **Mateo** — Ya lo sé. Por eso te mandé una cámara que tarda.
+
+**07** **Cecilia** — ¿Qué tiene de especial tu cámara?
+
+**08** **Mateo** — Nada. Lo especial es esperar.
 
 **Cuaderno** — Mateo me llamó desde Sainte-Lyre: todo el pueblo estaba en la calle. «Lo especial es esperar», dice.
 
@@ -1646,7 +1656,9 @@ Secuencia automática · El último tramo · Requiere [despedidas](#esc-despedid
 
 **15** **Coche 01** — Se vuelve a dormir. En dos segundos ronca.
 
-**16** **Cecilia · Piensa** — «Me sé este viaje de memoria», me dijo en el comedor. Y lo primero que me dijo al subir fue: «Que nadie se quede en el andén».
+**16** **Cecilia · Piensa** — No, el cerdito se durmió de nuevo.
+
+**17** **Cecilia · Piensa** — «Me sé este viaje de memoria», me dijo en el comedor. Y lo primero que me dijo al subir fue: «Que nadie se quede en el andén».
 
 **Cuaderno** — Herr Baumann dice que en Nochebuena viaja una revisora de más, que viene de una Navidad que todavía no ha pasado. Tiene tu cara, con más años: es la persona que serías si te bajaras antes de tiempo.
 
@@ -1654,7 +1666,7 @@ Secuencia automática · El último tramo · Requiere [despedidas](#esc-despedid
 
 ## 23:30 · Atar cabos · `cabos`
 
-Secuencia automática · El último tramo · Requiere [leyenda](#esc-leyenda) · Base musical `sin pista de fondo`
+Secuencia automática · El último tramo · Requiere [leyenda](#esc-leyenda) · Base musical `cabos`
 
 **01** `threads` · Emparejar Ella y Yo. La octava pareja depende de panetonSolved.
 
@@ -1781,7 +1793,7 @@ Secuencia automática · Sainte-Lyre · Base musical `vuelta`
 
 **11** **Mateo** — Hoy es para darte la bienvenida.
 
-**12** **Andén** — No hace falta ensayar nada. Se abrazan. El panetón queda un poco aplastado.
+**12** **Andén** — No hace falta ensayar nada. Ni los diez minutos de calentamiento. Se abrazan. El panetón queda un poco aplastado.
 
 **13** **Mateo** — Te prometí contarte algo aquí, en el andén. Hace un mes estaba cerrando el taller de mi papá. Para siempre. Ya había vendido las herramientas.
 
@@ -1850,7 +1862,10 @@ Secuencia automática · Sainte-Lyre · Requiere [amigo](#esc-amigo) · Base mus
 
 **12** **Cecilia** — ¿Por qué te bajaste?
 
-**13** **Revisora** — Por lo mismo que tú. Por si llegaba y no era suficiente.
+**13** **Variantes**
+
+- `stay` · Bajar al andén → **Revisora** — Por lo mismo que tú. Por si llegaba y no era suficiente.
+- `stay` · Quedarse o agotar el tiempo → **Revisora** — Me dio miedo que, después de esperarme tanto, me viera bajar y pensara «¿eso era todo?».
 
 **14** **Revisora** — Me esperó muchas Navidades. Yo siempre decía «el año que viene».
 
@@ -1880,7 +1895,7 @@ Secuencia automática · Sainte-Lyre · Requiere [amigo](#esc-amigo) · Base mus
 
 **27** **Cecilia** — Herr Baumann dice que vienes de una Navidad que todavía no ha pasado.
 
-**28** **Revisora** — La tuya, dentro de muchos años, si te bajabas en la cuarta parada. Si llegas, no pasa nunca.
+**28** **Revisora** — La tuya, dentro de muchos años, si hubieras vuelto a Zúrich. Pero estás aquí, Ceci.
 
 **29** **Revisora** — Por eso me sé este viaje de memoria. Y por eso las frutitas verdes. Lo siento: eso no se quita con los años.
 
@@ -1940,10 +1955,10 @@ Secuencia automática · Sainte-Lyre · Requiere [amigo](#esc-amigo) · Base mus
 **55** **Variantes**
 
 - `tale` · El juego que no podía terminar → **Revisora** — Cuando contaste lo de aquella pantalla, pensé en mí. Yo me quedé toda la vida en la misma.
-- `tale` · El patio de mi abuelita → **Revisora** — En el salón, cuando contaste lo del patio, por un momento volví a oír a la abuela.
+- `tale` · El patio de mi abuelita → **Revisora** — En el salón, cuando contaste lo del patio, me acordé de su «¿y luego?». Lo sigue preguntando, ¿sabes? Nunca se cansa.
 - `tale` · Mi papá y la contraseña → **Revisora** — Me gustó el cuento de tu papá. A mí también me «cuidaba» la computadora.
 
-**56** **Revisora** — ¿Sabes lo que más me ha gustado? Cuando tu abuelita me dijo «cuídemela». Hacía muchísimos años que no oía su voz.
+**56** **Revisora** — ¿Sabes lo que más me ha gustado? Cuando tu abuelita me dijo «cuídemela». Se me había olvidado lo bonito que lo dice.
 
 **57** **Cecilia** — ¿Y tú? ¿Alguna vez habías pisado este andén?
 
@@ -2008,81 +2023,89 @@ Secuencia automática · Sainte-Lyre · Requiere [calle](#esc-calle) · Objetivo
 
 **07** **Mateo** — Tetera afinada. Hay diferencia.
 
-**08** **Taller** — Al lado, envuelto en un pañuelo, un zumbayllu viejo con la pintura gastada.
+**08** **Mateo** — (señala la foto clavada) Ese verano me ganaste al Mario Kart con Wario. Todavía no lo entiendo.
 
-**09** **Cecilia** — ¿Es el de tu abuelo?
+**09** **Cecilia** — Wario no se explica. Se respeta.
 
-**10** **Mateo** — El mismo. No lo hago bailar desde aquel banco del barrio.
+**10** **Mateo** — Y encontraste todos los Poes del Zelda. Yo ni uno, y eso que me los señalabas en la pantalla.
 
-**11** **Cecilia** — ¿Y los treinta cilindros de la estantería?
+**11** **Cecilia** — Con el dedo. Pegado al vidrio.
 
-**12** **Mateo** — Intenté terminarla yo. Treinta veces.
+**12** **Taller** — Al lado, envuelto en un pañuelo, un zumbayllu viejo con la pintura gastada.
 
-**13** **Mateo** — Ninguna sonaba a ti.
+**13** **Cecilia** — ¿Es el de tu abuelo?
 
-**14** **Mateo** — De chico quería ser músico. ¿Te acuerdas? Yo iba a tocar y tú ibas a cantar.
+**14** **Mateo** — El mismo. No lo hago bailar desde aquel banco del barrio.
 
-**15** **Mateo** — Luego llegué aquí. No entendía a nadie. Guardé la flauta en el cajón y no la volví a sacar.
+**15** **Cecilia** — ¿Y los treinta cilindros de la estantería?
 
-**16** **Mateo** — Mi papá arreglaba cajas de música. Un día me sentó en esta mesa y me dijo: «Si no te sale cantar, haz que las cosas canten».
+**16** **Mateo** — Intenté terminarla yo. Treinta veces.
 
-**17** **Mateo** — Así que me quedé con eso.
+**17** **Mateo** — Ninguna sonaba a ti.
 
-**18** **Cecilia** — ¿Y dónde te paraste tú?
+**18** **Mateo** — De chico quería ser músico. ¿Te acuerdas? Yo iba a tocar y tú ibas a cantar.
 
-**19** `pause` · Silencio visual de 2 s.
+**19** **Mateo** — Luego llegué aquí. No entendía a nadie. Guardé la flauta en el cajón y no la volví a sacar.
 
-**20** **Mateo** — En el taxi.
+**20** **Mateo** — Mi papá arreglaba cajas de música. Un día me sentó en esta mesa y me dijo: «Si no te sale cantar, haz que las cosas canten».
 
-**21** **Mateo** — (con una media sonrisa) Bueno. Tú en una nota y yo en un taxi. Cada uno se para donde puede.
+**21** **Mateo** — Así que me quedé con eso.
 
-**22** `pause` · Silencio visual de 3 s.
+**22** **Cecilia** — ¿Y dónde te paraste tú?
 
-**23** **Cecilia · Piensa** — Doce notas de voz borradas. Treinta cilindros. Una flauta en un cajón. Llevábamos quince años parados en el mismo sitio, cada uno en un país.
+**23** `pause` · Silencio visual de 2 s.
 
-**24** **Taller** — En el escaparate, una caja de nogal con un cilindro de latón. Mateo le da cuerda.
+**24** **Mateo** — En el taxi.
 
-**25** `motif` · Suena `box` · 10 s.
+**25** **Mateo** — (con una media sonrisa) Bueno. Tú en una nota y yo en un taxi. Cada uno se para donde puede.
 
 **26** `pause` · Silencio visual de 3 s.
 
-**27** **Mateo** — Y aquí se traba. Bueno, no se traba. Es que la canción se acaba ahí. El final no existe todavía.
+**27** **Cecilia · Piensa** — Doce notas de voz borradas. Treinta cilindros. Una flauta en un cajón. Llevábamos quince años parados en el mismo sitio, cada uno en un país.
 
-**28** **Mateo** — Por eso no te la podía mandar en video. La caja también se para ahí. Le faltabas tú.
+**28** **Taller** — En el escaparate, una caja de nogal con un cilindro de latón. Mateo le da cuerda.
 
-**29** **Taller** — La revisora se sienta junto a la estufa, con la gorra en las rodillas. Mateo descuelga una guitarra y se la da a Cecilia.
+**29** `motif` · Suena `box` · 10 s.
 
-**30** **Mateo** — La afiné ayer. Por si acaso.
+**30** `pause` · Silencio visual de 3 s.
 
-**31** **Mateo** — ¿Sabes que nunca me dijiste que la canción era de mi trompo?
+**31** **Mateo** — Y aquí se traba. Bueno, no se traba. Es que la canción se acaba ahí. El final no existe todavía.
 
-**32** **Cecilia** — Se llama «Gira, gira, zumbayllu». Era bastante obvio.
+**32** **Mateo** — Por eso no te la podía mandar en video. La caja también se para ahí. Le faltabas tú.
 
-**33** **Mateo** — Tenía once años. Pensé que tenías buen gusto para los trompos.
+**33** **Taller** — La revisora se sienta junto a la estufa, con la gorra en las rodillas. Mateo descuelga una guitarra y se la da a Cecilia.
 
-**34** `block` · Primer intento. A los 12 s aparece «Mala vale. En blanco, no.». «Otra vez» activa el temblor y el segundo intento, que se corta a los 9,15 s.
+**34** **Mateo** — La afiné ayer. Por si acaso.
 
-**35** **Cecilia** — No puedo. Siempre aquí. Siempre en el mismo sitio.
+**35** **Mateo** — ¿Sabes que nunca me dijiste que la canción era de mi trompo?
 
-**36** **Cecilia** — Mejor otro día. Total, no es para…
+**36** **Cecilia** — Se llama «Gira, gira, zumbayllu». Era bastante obvio.
 
-**37** `signal` · 3 s · Cecilia levanta la vista. La revisora sostiene el farol en rojo.
+**37** **Mateo** — Tenía once años. Pensé que tenías buen gusto para los trompos.
 
-**38** **Revisora** — Yo también decía «mejor otro día».
+**38** `block` · Primer intento. A los 12 s aparece «Mala vale. En blanco, no.». «Otra vez» activa el temblor y el segundo intento, que se corta a los 9,15 s.
 
-**39** `pause` · Silencio visual de 3 s.
+**39** **Cecilia** — No puedo. Siempre aquí. Siempre en el mismo sitio.
 
-**40** **Revisora** — Me pasé la vida esperando ese día, Ceci.
+**40** **Cecilia** — Mejor otro día. Total, no es para…
 
-**41** `tears` · Taller desenfocado durante 3 s. «Cecilia se tapa la cara. Llora. Nadie le dice que no llore.»
+**41** `signal` · 3 s · Cecilia levanta la vista. La revisora sostiene el farol en rojo.
 
-**42** **Taller** — Mateo deja su móvil encima de la mesa, boca arriba, delante de Cecilia.
+**42** **Revisora** — Yo también decía «mejor otro día».
 
-**43** **Mateo** — No te enojes.
+**43** `pause` · Silencio visual de 3 s.
 
-**44** **Mateo** — Hace una hora escribí en el grupo de los Thendones que esta noche llegabas. Y que a lo mejor cantabas.
+**44** **Revisora** — Me pasé la vida esperando ese día, Ceci.
 
-**45** `flood` · Mensajes en orden de llegada.
+**45** `tears` · Taller desenfocado durante 3 s. «Cecilia se tapa la cara. Llora. Nadie le dice que no llore.»
+
+**46** **Taller** — Mateo deja su móvil encima de la mesa, boca arriba, delante de Cecilia.
+
+**47** **Mateo** — No te enojes.
+
+**48** **Mateo** — Hace una hora escribí en el grupo de los Thendones que esta noche llegabas. Y que a lo mejor cantabas.
+
+**49** `flood` · Mensajes en orden de llegada.
 
 - **Un Thendon** — 🍉
 - **Otra Thendon** — Aquí estamos.
@@ -2090,7 +2113,8 @@ Secuencia automática · Sainte-Lyre · Requiere [calle](#esc-calle) · Objetivo
 - **Otra Thendon** — Gracias por cada directo. Hasta los de tres personas. Sobre todo esos.
 - **Un Thendon** — Gracias por acordarte de mi nombre desde el segundo día.
 - **Otra Thendon** — Me acompañaste en el peor año de mi vida y ni lo sabías.
-- **Un Thendon** — Gracias por enseñarme que se puede llorar con un juego y volver al día siguiente a terminarlo.
+- **Un Thendon** — Lloraste con GRIS, con Before Your Eyes y hasta con Minecraft. Y al día siguiente volviste.
+- **Otra Thendon** — De todas las veces que te caíste en Celeste, no nos acordamos de ninguna. Nos acordamos de la cima.
 - **Otra Thendon** — Tu video de hoy ya lo vi. El de mañana también lo voy a ver.
 - **Un Thendon** — Eres igual en directo que fuera. Eso no se encuentra en cualquier parte.
 - **Otra Thendon** — Gracias por parar el directo cada vez que te llama tu abuelita. Nos enseñaste algo con eso.
@@ -2100,66 +2124,70 @@ Secuencia automática · Sainte-Lyre · Requiere [calle](#esc-calle) · Objetivo
 - **Otra Thendon** — En este canal siempre terminamos los juegos.
 - **Un Thendon** — En este canal siempre terminamos los juegos.
 
-**46** **Cecilia** — (riendo y llorando a la vez) Me están usando mi propia frase.
+**50** **Cecilia** — (riendo y llorando a la vez) Me están usando mi propia frase.
 
-**47** **Mateo** — Es que es buena.
+**51** **Mateo** — Es que es buena.
 
-**48** **Cecilia** — No es para…
+**52** **Cecilia** — No es para…
 
-**49** `pause` · Silencio visual de 2 s.
+**53** `pause` · Silencio visual de 2 s.
 
-**50** **Cecilia** — … Gracias.
+**54** **Cecilia** — … Gracias.
 
-**51** **Cecilia** — No vine a traer una canción terminada. Vine a que me encontraran.
+**55** **Cecilia** — No vine a traer una canción terminada. Vine a que me encontraran.
 
-**52** `signal` · 3 s · En las manos de la revisora, la luz cambia a verde.
+**56** `signal` · 3 s · En las manos de la revisora, la luz cambia a verde.
 
-**53** **Cecilia** — Una niña me dijo hoy que todas las canciones tienen luego.
+**57** **Cecilia** — Una niña me dijo hoy que todas las canciones tienen luego.
 
-**54** **Mateo** — Pues no lo pienses. Si suena rara, la dejamos rara.
+**58** **Mateo** — Pues no lo pienses. Si suena rara, la dejamos rara.
 
-**55** **Taller** — Mateo desenvuelve el zumbayllu de su abuelo. Le enrolla la cuerda despacio, como si se acordara con las manos.
+**59** **Taller** — Mateo desenvuelve el zumbayllu de su abuelo. Le enrolla la cuerda despacio, como si se acordara con las manos.
 
-**56** **Mateo** — ¿Como antes?
+**60** **Mateo** — ¿Como antes?
 
-**57** **Cecilia** — Como antes.
+**61** **Cecilia** — Como antes.
 
-**58** **Taller** — Mateo lanza el trompo sobre la mesa. Baila. Zumba.
+**62** **Taller** — Mateo lanza el trompo sobre la mesa. Baila. Zumba.
 
-**59** **Cecilia** — Espera. Puedo ver el dibujo de la silla a través de tu abrigo.
+**63** **Cecilia** — Espera. Puedo ver el dibujo de la silla a través de tu abrigo.
 
-**60** **Revisora** — No mires la silla, Ceci. Mírame a mí. Todavía estoy aquí.
+**64** **Revisora** — No mires la silla, Ceci. Mírame a mí. Todavía estoy aquí.
 
-**61** **Cecilia** — En la foto era solo la manga…
+**65** **Cecilia** — En la foto era solo la manga…
 
-**62** `pause` · Silencio visual de 2 s.
+**66** `pause` · Silencio visual de 2 s.
 
-**63** **Cecilia** — ¿Te quedas a escucharla entera?
+**67** **Cecilia** — ¿Te quedas a escucharla entera?
 
-**64** **Revisora** — Hasta la última nota. Te lo prometo.
+**68** **Revisora** — Hasta la última nota. Te lo prometo.
 
-**65** **Taller** — Faltan segundos para las doce. Cecilia cierra los ojos. La revisora marca el compás con los dedos sobre la gorra.
+**69** **Cecilia · Piensa** — Cierro los ojos. Como en el túnel: a oscuras es más fácil.
 
-**66** `compose` · El luego. Elegir un camino y cuatro notas para «y no / estaba / sola en el / frío». Valores MIDI disponibles por camino.
+**70** **Taller** — Faltan segundos para las doce. Cecilia cierra los ojos. La revisora marca el compás con los dedos sobre la gorra.
+
+**71** `compose` · El luego. Elegir un camino y cuatro notas para «y no / estaba / sola en el / frío». Valores MIDI disponibles por camino.
 
 - Volver a casa · 59, 62, 66, 69, 71
 - Abrir la ventana · 57, 61, 62, 64, 66, 69
 - Dejar la puerta abierta · 55, 59, 62, 64, 66, 69
 
-**67** `complete` · Gira, gira · 35 s. La melodía de la última frase depende de las notas grabadas.
+**72** `complete` · Gira, gira · 35 s de música. Las cuatro notas de la última frase son las de la partida.
 
 - 0 s · Gira, gira, zumbayllu,
 - 4 s · lleva mi voz por el río,
 - 8 s · súbela al tren de la nieve,
 - 12 s · que yo no conozco el frío…
-- 16 s · Gira, gira, zumbayllu,
-- 20 s · ya llegó mi voz al río;
-- 24 s · me bajé del tren de nieve
-- 28 s · y no estaba sola en el frío.
+- 16 s · Gira, gira, zumbayllu, — Mateo hace los coros. Desafina. No para.
+- 20 s · ya llegó mi voz al río; — Mateo levanta la cámara de su papá y dispara sin hacer ruido. En el revelado, la silla junto a la estufa ya está vacía.
+- 24 s · me bajé del tren de nieve — Mateo baja la cámara. La revisora toma aire con Cecilia.
+- 28 s · y no estaba sola en el frío. — Odenht canta el último verso con ella.
 
-A los 10 s, en «tren», la canción se corta sola: donde se cortaban las doce notas de voz. Se borran los recuerdos. 3 s de silencio. Aparece «¿Y luego, hijita?». Botón «Mantén pulsado para seguir cantando» (1,8 s; Espacio, Intro o ↑ también sirven). Al soltarlo lleno, la canción sigue desde ese punto y suenan doce campanadas de medianoche, una cada 1,9 s.
+A los 10 s, en «tren», la canción se corta donde se cortaban las notas de voz. Se retiran la letra y los recuerdos. Queda el zumbido del trompo. A los 3 s aparece «¿Y luego, hijita?» sin voz.
 
-Recuerdos del montaje, en orden de aparición.
+«Mantén pulsado para seguir cantando». Mantener el botón, Espacio, Intro o ↑ durante 1,8 s. Soltar antes reinicia la barra. La canción continúa desde el corte. Se oyen doce campanadas, una cada 1,9 s.
+
+Recuerdos antes y después del corte. Las fotos de la aurora ocupan los segundos 10, 12 y 14.
 
 - Inés — «Esa cosa inútil me acaba de salvar.»
 - Vale — «Lo bonito de esconderse es que te encuentren.»
@@ -2168,17 +2196,17 @@ Recuerdos del montaje, en orden de aparición.
 - Mateo — «Lo especial es esperar.»
 - La revisora — «Hasta la última nota. Te lo prometo.»
 
-Desde los 20 s («ya llegó mi voz al río»): Mateo levanta la cámara de su papá y dispara. El revelado muestra la silla junto a la estufa ya vacía, mientras la revisora sigue marcando el compás. A los 28 s se vacía la silla de verdad.
+Mateo entra tarde y una octava por debajo. La foto se revela delante de la escena mientras Odenht todavía está con Cecilia. Cuando se retira la foto, quedan los tres a solas. En el último verso la voz y la figura de Odenht se desvanecen juntas. La silla queda vacía durante la resonancia. Solo en el taller acompañan a Cecilia las voces de Mateo y Odenht.
 
-**68** `pause` · Silencio visual de 3 s.
+**73** `pause` · Silencio visual de 3 s.
 
-**69** **Cecilia** — (abre los ojos) ¿Oíste? Al final sí me salió el…
+**74** **Cecilia** — (abre los ojos) ¿Oíste? Al final sí me salió el…
 
-**70** **Taller** — La silla junto a la estufa está vacía. Sobre el asiento quedan la gorra y el farol en verde. Cecilia levanta la gorra. Debajo está la tarjeta del asiento 12.
+**75** **Taller** — La silla junto a la estufa está vacía. Sobre el asiento quedan la gorra y el farol en verde. Cecilia levanta la gorra. Debajo está la tarjeta del asiento 12.
 
-**71** **Taller** — Le da la vuelta. Reconoce la letra antes de leer la primera palabra: es la suya, con más años.
+**76** **Taller** — Le da la vuelta. Reconoce la letra antes de leer la primera palabra: es la suya, con más años.
 
-**72** `paper` · Reservado  ·  Asiento 12
+**77** `paper` · Reservado  ·  Asiento 12
 
 > Ceci:
 > 
@@ -2198,94 +2226,102 @@ Desde los 20 s («ya llegó mi voz al río»): Mateo levanta la cámara de su pa
 > 
 > PD: La foto verde me la llevo. Le quiero enseñar a alguien lo que había detrás de la nube.
 
-**73** `pause` · Silencio visual de 4 s.
+**78** `pause` · Silencio visual de 4 s.
 
-**74** **Cecilia · Piensa** — «Hasta la última nota». Yo creía que después íbamos a aplaudir las dos.
+**79** **Cecilia · Piensa** — «Hasta la última nota». Yo creía que después íbamos a aplaudir las dos.
 
-**75** **Cecilia · Piensa** — Leo la firma otra vez, letra por letra. O, D, E, N, H, T.
+**80** **Cecilia · Piensa** — Leo la firma otra vez, letra por letra. O, D, E, N, H, T.
 
-**76** `pause` · Silencio visual de 2 s.
+**81** `pause` · Silencio visual de 2 s.
 
-**77** **Cecilia · Piensa** — Son las letras de Thendo. Desordenadas. La que sería yo si me bajaba antes de tiempo.
+**82** **Cecilia · Piensa** — Son las letras de Thendo. Desordenadas. La que sería yo si me bajaba antes de tiempo.
 
-**78** **Cecilia** — (a la silla, bajito) Buen viaje, Odenht.
+**83** **Cecilia** — (a la silla, bajito) Buen viaje, Odenht.
 
-**79** `pause` · Silencio visual de 2 s.
+**84** `pause` · Silencio visual de 2 s.
 
-**80** **Taller** — Cecilia se queda con la mano tendida sobre el asiento. Mateo acerca un taburete y se sienta a su lado.
+**85** **Taller** — Cecilia se queda con la mano tendida sobre el asiento. Mateo acerca un taburete y se sienta a su lado.
 
-**81** **Taller** — Sobre la mesa se termina de revelar la foto que Mateo hizo durante la canción: Cecilia cantando con los ojos cerrados, el trompo bailando… y la silla junto a la estufa, ya vacía.
+**86** **Taller** — Sobre la mesa se termina de revelar la foto que Mateo hizo durante la canción: Cecilia cantando con los ojos cerrados, el trompo bailando… y la silla junto a la estufa, ya vacía.
 
-**82** **Mateo** — Mi papá decía que la cámara ve lo que uno todavía no ve. Nunca le creí.
+**87** **Mateo** — Mi papá decía que la cámara ve lo que uno todavía no ve. Nunca le creí.
 
-**83** **Mateo** — ¿La conocías de antes?
+**88** **Mateo** — ¿La conocías de antes?
 
-**84** **Cecilia** — Desde Zúrich. Ella a mí, desde mucho antes.
+**89** **Cecilia** — Desde Zúrich. Ella a mí, desde mucho antes.
 
-**85** **Mateo** — Cuando le dije que venías, sonrió igualito que tú. Así, de lado.
+**90** **Mateo** — Cuando le dije que venías, sonrió igualito que tú. Así, de lado.
 
-**86** **Taller** — A lo lejos pita el último tren. Cecilia se pone la gorra. Le tapa los ojos. Por primera vez desde que terminó la canción, se ríe.
+**91** **Taller** — A lo lejos pita el último tren. Cecilia se pone la gorra. Le tapa los ojos. Por primera vez desde que terminó la canción, se ríe.
 
-**87** **Cecilia** — Verde para seguir.
+**92** **Cecilia** — Verde para seguir.
 
-**88** **Mateo** — (mira el trompo, ya quieto en la mesa) Hace quince años que no tocaba nada.
+**93** **Mateo** — (mira el trompo, ya quieto en la mesa) Hace quince años que no tocaba nada.
 
-**89** **Cecilia** — Tocaste un trompo.
+**94** **Cecilia** — Tocaste un trompo.
 
-**90** **Mateo** — Es mi instrumento. No me juzgues.
+**95** **Mateo** — Es mi instrumento. No me juzgues.
 
-**91** **Taller** — En la mesa, el móvil de Cecilia sigue grabando. Mateo le dio a grabar cuando ella empezó a cantar.
+**96** **Cecilia** — Y cantaste los coros.
 
-**92** **Móvil** — Nota de voz 13 · 0:35. No se corta.
+**97** **Mateo** — Te dije que no me los pidieras.
 
-**93** **Cecilia · Piensa** — La número 13. La primera que no borro. Mary estaría orgullosísima. E insoportable.
+**98** **Cecilia** — No te los pedí.
 
-**94** `sendnote` · Abuelita ❤️ · Nota de voz 13 · 0:35 · «Abuelita: aquí está el luego.». Pulsar «Enviar». El recibo y la respuesta pertenecen a los turnos siguientes.
+**99** **Taller** — En la mesa, el móvil de Cecilia sigue grabando. Mateo le dio a grabar cuando ella empezó a cantar.
 
-**95** **Cecilia · Piensa** — En el Perú son las seis de la tarde. Estará poniendo la mesa.
+**100** **Móvil** — Nota de voz 13 · 0:35. No se corta.
 
-**96** `pause` · Silencio visual de 4 s.
+**101** **Cecilia · Piensa** — La número 13. La primera que no borro. Mary estaría orgullosísima. E insoportable.
 
-**97** **Móvil** — Nota de voz de Abuelita ❤️ · 0:05
+**102** `sendnote` · Abuelita ❤️ · Nota de voz 13 · 0:35 · «Abuelita: aquí está el luego.». Pulsar «Enviar». El recibo y la respuesta pertenecen a los turnos siguientes.
 
-**98** **Abuelita** — (voz de llamada, con ruido de cocina detrás) … Ese es el luego, hijita. Feliz Navidad.
+**103** **Cecilia · Piensa** — En el Perú son las seis de la tarde. Estará poniendo la mesa.
 
-**99** **Cecilia** — Feliz Navidad, abuelita.
+**104** `pause` · Silencio visual de 4 s.
 
-**100** `farewell` · Sainte-Lyre · 25 de diciembre · 00:20. Plano de despedida, viento al 32 % del nivel de referencia y botón «Epílogo →». Duración máxima de 37 s.
+**105** **Móvil** — Nota de voz de Abuelita ❤️ · 0:05
 
-**101** **Taller · 06:00** — Seis horas después. La estufa está casi apagada. Mateo duerme sobre la mesa de trabajo, con la flauta de colegio en la mano. Del panetón solo quedan las frutitas verdes, apartadas en fila en el borde del plato.
+**106** **Abuelita** — (voz de llamada, con ruido de cocina detrás) … Ese es el luego, hijita. Feliz Navidad.
 
-**102** **Móvil** — Videollamada · Abuelita ❤️. En Lima están dando las doce.
+**107** **Cecilia** — Feliz Navidad, abuelita.
 
-**103** **Taller · 06:00** — Cecilia contesta. Al otro lado se oyen cohetes, villancicos en la radio y a toda la familia hablando a la vez. Por encima de todos, su abuelita pregunta si ya llegó.
+**108** `farewell` · Sainte-Lyre · 25 de diciembre · 00:20. Plano de despedida, viento al 32 % del nivel de referencia y botón «Epílogo →». Duración máxima de 37 s.
 
-**104** **Cecilia** — Ya llegué, abuelita.
+**109** **Taller · 06:00** — Casi seis horas después. La estufa está casi apagada. Mateo duerme sobre la mesa de trabajo, con la flauta de colegio en la mano. Del panetón solo quedan las frutitas verdes, apartadas en fila en el borde del plato.
 
-**105** `pause` · Silencio visual de 3 s.
+**110** **Móvil** — Videollamada · Abuelita ❤️. En Lima están dando las doce.
 
-**106** **Taller · 06:00** — Alguien acerca el teléfono al nacimiento. El Niño ya está en su sitio. Al lado, en un plato, han dejado un trozo de panetón con una servilleta encima. En la servilleta pone «Ceci».
+**111** **Taller · 06:00** — Cecilia contesta. Al otro lado se oyen cohetes, villancicos en la radio y a toda la familia hablando a la vez. Por encima de todos, su abuelita pregunta si ya llegó.
 
-**107** **Papá · Mensaje** — Hija, una confesión de Navidad. Nunca necesité la contraseña: tus directos se ven sin ella.
+**112** **Taller · 06:00** — Al fondo, alguien ha puesto la nota 13 en el altavoz. Su abuelita la canta por encima, entera, sin equivocarse en el luego.
 
-**108** **Papá · Mensaje** — Solo quería sentarme un rato en tu silla. Desde ahí se te escucha más cerca.
+**113** **Cecilia** — Ya llegué, abuelita.
 
-**109** **Cecilia · Piensa** — «Para cuidártela». Me estaba cuidando a mí.
+**114** `pause` · Silencio visual de 3 s.
 
-**110** **Cecilia · Piensa** — Este año tuve dos Navidades. Una a las doce de aquí y otra a las doce de allá.
+**115** **Taller · 06:00** — Alguien acerca el teléfono al nacimiento. El Niño ya está en su sitio. Al lado, en un plato, han dejado un trozo de panetón con una servilleta encima. En la servilleta pone «Ceci».
 
-**111** **Cecilia · Piensa** — «¿Y te hizo bien?», me preguntó Odenht en el banco. Sí. Me hizo bien.
+**116** **Papá · Mensaje** — Hija, una confesión de Navidad. Nunca necesité la contraseña: tus directos se ven sin ella.
 
-**112** `postcards` · Un año después · 6 s por postal o avance manual.
+**117** **Papá · Mensaje** — Solo quería sentarme un rato en tu silla. Desde ahí se te escucha más cerca.
+
+**118** **Cecilia · Piensa** — «Para cuidártela». Me estaba cuidando a mí.
+
+**119** **Cecilia · Piensa** — Este año tuve dos Navidades. Una a las doce de aquí y otra a las doce de allá.
+
+**120** **Cecilia · Piensa** — «¿Y te hizo bien?», me preguntó Odenht en el banco. Sí. Me hizo bien.
+
+**121** `postcards` · El amanecer se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.
 
 - Le estoy tejiendo otro. Con dos puntos mal, para que haga juego con el primero. — Inés
 - Ya me sé la canción entera. Ahora inventa otra. ¿Y luego? — Vale (7 años y medio)
 - «Nadie en este tren sabe que tengo miedo.» / «Mentira. Ella lo sabía. Y se quedó igual.» / Para C., que sujetó el papel. — Mary
-- Se arreglan cosas que cantan. / Le estoy enseñando flauta. Ya suena mejor que yo. No era difícil. — Mateo 🍉
+- Saqué la flauta del cajón, Ceci. Ya me sale la parte en la que te parabas. ¿Me enseñas el luego? — Mateo 🍉
 - Una chica perdió el último tren. Le da cuerda a una caja que dice «Para quien viaje con una duda. 🍉» En un banco duerme Herr Baumann. La corona nueva está un poco más torcida. La hizo su nieta, un año mayor. Debajo de la placa del banco ya no está la carta de Odenht.
-- Nochebuena, un año después · «Esta Nochebuena sí hay directo» / 🍉 🍉 🍉   Papá · HIJA SE ESCUCHA BIEN
+- Nochebuena en Lima, Perú · Cecilia, en directo en Twitch desde su cuarto. / «Papá, ¿se me oye?» / 🍉 Papá · HIJA SE ESCUCHA BIEN
 
-**113** `thanks` · Créditos y carta.
+**122** `thanks` · Créditos y carta.
 
 Esta parte ya no es ficción.
 
@@ -2317,14 +2353,14 @@ Los Thendones 🍉
 
 - Un video cada día, aunque lo vean pocos. Eso tiene nombre, y no es "poco": es constancia. — Un Thendon
 - Te frustras, lloras, te ríes y lo vuelves a intentar. Eso es lo que venimos a ver. — Un Thendon
-- Siempre le encuentras una salida a todo. Hasta a un jefe final imposible. — Un Thendon
+- Todas las estrellas del castillo de Mario «para ser principiante». Eres mejor de lo que te crees. — Un Thendon
 - Eres auténtica. En internet, eso es lo más raro que hay. — Un Thendon
 - Pasitos pequeños. Nosotros vamos a tu mismo paso. — Un Thendon
 - Queremos ver ese disco de más en la barra. Y probar ese arroz. — Un Thendon
 - Que nunca te falte la llamada de tu abuelita. Y que nunca la dejes de contestar. — Un Thendon
 - En este canal siempre terminamos los juegos. Este también. — Un Thendon
 
-**Cuaderno** — Esta noche terminé la canción. La segunda parte la hice sin prepararla. Mateo también dejó la música el día del taxi. Esta noche hizo bailar el trompo de su abuelo mientras yo cantaba. Como antes. Me paré en la nota de siempre y me acordé de mi abuelita: «¿Y luego, hijita?». Seguí. Odenht se quedó hasta la última nota y se llevó la foto verde. Su nombre tiene las letras de Thendo, desordenadas. A las seis de la mañana, en Lima dieron las doce y les dije: «Ya llegué». Este año tuve dos Navidades.
+**Cuaderno** — Esta noche terminé la canción. La segunda parte la hice sin prepararla. Mateo también dejó la música el día del taxi. Esta noche hizo bailar el trompo de su abuelo mientras yo cantaba. Como antes. Me paré en la nota de siempre y me acordé de mi abuelita: «¿Y luego, hijita?». Seguí. Y ahí estaba Mateo, el que no hacía coros. Odenht cantó conmigo hasta la última nota y se llevó la foto verde. Su nombre tiene las letras de Thendo, desordenadas. A las seis de la mañana, en Lima dieron las doce y les dije: «Ya llegué». Este año tuve dos Navidades.
 
 <a id="esc-end"></a>
 

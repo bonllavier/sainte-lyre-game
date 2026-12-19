@@ -129,11 +129,26 @@ export function person(parent,x,z,role){
     oval(body,gold,-.17,-.076,.166,.019,.015,.008)
   }
   if(kind==='player'){
-    oval(body,0x592e22,0,.23,-.188,.173,.244,.102)
+    // Oiled leather satchel, overlapping flap, straps and buckle hardware.
+    const leather=0x67351e,edge=0x301b19
+    piece(body,section([[-.022,.114,.06],[.002,.163,.094],[.31,.168,.097],[.376,.135,.077],[.39,.09,.055]],18),leather,0,.012,-.196)
+    piece(body,section([[.18,.112,.035],[.214,.159,.066],[.348,.167,.076],[.407,.118,.04]],18),0x804328,0,.01,-.235)
+    piece(body,section([[.013,.121,.031],[.034,.137,.045],[.145,.133,.041],[.159,.119,.032]]),edge,0,0,-.257)
+    for(const side of [-1,1]){
+      const x=side*.086
+      piece(body,new T.BoxGeometry(.036,.29,.019),edge,x,.218,-.309)
+      for(const d of [-1,1]){
+        piece(body,new T.BoxGeometry(.054,.008,.014),gold,x,.177+.022*d,-.329)
+        piece(body,new T.BoxGeometry(.008,.044,.014),gold,x+.024*d,.177,-.329)
+      }
+      line(body,edge,[x,.356,-.309],[x,.403,-.191],.016)
+      line(body,edge,[x,.403,-.191],[side*.129,.434,-.047],.016)
+    }
     for(const side of [-1,1])line(body,boots,[side*.139,.44,.076],[side*.129,.05,.11],.017)
   }
+  let handle
   if(kind==='guide'){
-    const a=arms[1]
+    const a=handle=joint(arms[1],0,0,0)
     piece(a,new T.TorusGeometry(.059,.007,6,12),gold,0,-.63,.12)
     piece(a,new T.CylinderGeometry(.068,.078,.157,10),gold,0,-.76,.12)
     for(const y of [-.842,-.68])piece(a,new T.CylinderGeometry(.09,.09,.023,10),boots,0,y,.12)
@@ -173,6 +188,7 @@ export function person(parent,x,z,role){
   if(!headAssets.has(role)){
     portrait(head,king?role:kind,skin,jacket,{piece,oval,line,section})
     if(kind==='guide')finish(head.getObjectByName('cap'))
+    if(kind==='player')finish(head.getObjectByName('beret'))
     finish(head)
     headAssets.set(role,head.clone())
   }else{
@@ -212,9 +228,9 @@ export function person(parent,x,z,role){
   let lantern
   if(kind==='guide'){
     lantern=new T.Mesh(new T.CylinderGeometry(.075,.081,.134,10),new T.MeshBasicMaterial({color:0xffbc45}))
-    lantern.position.set(0,-.76,.12);arms[1].add(lantern)
+    lantern.position.set(0,-.76,.12);handle.add(lantern)
   }
-  return {group,kind:role,scarf:kind==='player'?scarf(body):null,lantern,head,arms,animate(t,moving,pose=''){
+  return {group,kind:role,scarf:kind==='player'?scarf(body):null,lantern,handle,body,head,arms,legs,knees,animate(t,moving,pose=''){
     const stride=moving?Math.sin(t*11):0
     body.position.y=.9+(moving?.023*Math.abs(stride):.003*Math.sin(t*2.2))
     body.rotation.y=stride*.1

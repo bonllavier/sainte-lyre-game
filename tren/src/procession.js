@@ -1,3 +1,5 @@
+import {halo} from './materials.js'
+import {firs,texture,enamel} from './railwayArt.js'
 import * as T from 'three'
 import {gust} from './scarf.js'
 import {person} from './people.js'
@@ -19,18 +21,32 @@ export function procession(aurora){
   const ground=new T.Group()
   scene.add(ground)
   ground.rotation.x=-.052
-  box(ground,0,-.21,40,13,.4,108,0xb2cbe6)
-  for(let i=0;i<42;i++){
-    const side=i%2?1:-1
-    const m=new T.Mesh(new T.ConeGeometry(10+i%6,14+i%13,7),new T.MeshStandardMaterial({color:i%3?0x9caec7:0x455372,flatShading:true}))
-    m.position.set(side*(26+i%7*3),-8,i*4-40)
-    scene.add(m)
-    if(i<34&&i>2){
-      const pine=new T.Mesh(new T.ConeGeometry(1,3+i%4,8),new T.MeshStandardMaterial({color:0x1c3944}))
-      pine.position.set(side*((side>0?12:4)+i%3),1.32,i*2.45)
-      ground.add(pine)
+  // A snowy path with a shallow hollow and shaded drifts at the forest edge.
+  const path=new T.PlaneGeometry(84,112,34,56).rotateX(-Math.PI/2)
+  const coords=path.attributes.position,shades=[]
+  for(let i=0;i<coords.count;i++){
+    const x=coords.getX(i),z=coords.getZ(i)
+    const verge=T.MathUtils.smoothstep(Math.abs(x),1.9,9)
+    const drift=.35+.19*Math.cos(z*1.87+x)+.11*Math.sin(x*2.2-z)
+    coords.setY(i,verge*drift-.06)
+    const v=(1-verge*.6)*(.84+drift*.16)
+    shades.push(.36*v,.51*v,.73*v)
+  }
+  path.setAttribute('color',new T.Float32BufferAttribute(shades,3))
+  path.computeVertexNormals()
+  const lane=new T.Mesh(path,new T.MeshLambertMaterial({vertexColors:true}))
+  lane.position.z=39;ground.add(lane)
+  const trees=[]
+  for(const side of [-1,1]){
+    for(let i=0;i<72;i++){
+      const x=side*(15+4*Math.sin(i*1.38)+i%4*2.5)
+      trees.push([x,-.38,i*1.6-18,7+Math.cos(i*2.41)*3,-side*1.24])
+    }
+    for(let i=3;i<34;i+=2){
+      trees.push([side*((side>0?12:4)+i%3),-.35,i*2.45,3.8+i%4,-side*.77])
     }
   }
+  firs(ground,trees)
   const snow=[]
   for(let i=0;i<3000;i++)snow.push(Math.random()*26-13,Math.random()*16,Math.random()*115-15)
   const flakes=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(snow,3)),new T.PointsMaterial({size:.036,color:0xedfaff}))
@@ -39,17 +55,42 @@ export function procession(aurora){
   for(const y of [.4,1])box(ground,0,y,84,8.2,.1,.1,0x754532)
   const train=new T.Group()
   ground.add(train)
-  box(train,0,1.7,-1.1,32,3.54,2,0x5c1928)
+  box(train,0,1.7,-1.1,32,3.54,2,0x14344a)
   for(const y of [.76,2.79])box(train,0,y,-.07,32,.06,.05,0xc29755)
-  for(let i=-6;i<=6;i++)if(i)box(train,i*2.3,1.96,0,1.75,1.1,.08,0xffc576,true)
+  const livery=enamel('cover/coach')
+  for(const side of [-1,1]){
+    const car=new T.Mesh(new T.PlaneGeometry(15.1,3.5),livery)
+    car.position.set(8.28*side,1.7,0);train.add(car)
+    box(train,8.28*side,3.48,0,15.1,.09,.32,0x94b0c6)
+  }
   box(train,0,1.62,0,1.34,2.33,.13,0xffd59a,true)
-  const door=box(train,0,1.62,.11,1.36,2.35,.07,0x631d2d)
-  for(let i=0;i<3;i++)box(train,0,.38-.14*i,.29+.24*i,1.41,.13,.37,0x313b4b)
+  const door=box(train,0,1.62,.11,1.36,2.35,.07,0x14344a)
+  const corridor=new T.Mesh(new T.PlaneGeometry(1.31,2.31),
+    new T.MeshBasicMaterial({map:texture('interior'),toneMapped:false,color:0xffedcf}))
+  corridor.position.set(0,1.62,.07);train.add(corridor)
+  for(const side of [-1,1]){
+    box(train,.688*side,1.65,.074,.045,2.48,.054,0xc99756)
+    box(door,.523*side,1.6,.049,.026,2.05,.037,0xd79850)
+    box(door,0,1.6+side*1.01,.049,1.06,.026,.037,0xd79850)
+    box(train,.71*side,1.23,.192,.034,1.08,.034,0xdcaa66)
+    for(const y of [.71,1.75])box(train,.71*side,y,.104,.035,.045,.198,0xd7a158)
+  }
+  box(door,0,1.91,.049,.79,.963,.04,0xb8864b)
+  box(door,0,1.91,.073,.717,.882,.025,0xffc17e,true)
+  for(let i=0;i<3;i++){
+    box(train,0,.38-.14*i,.29+.24*i,1.41,.13,.37,0x313b4b)
+    box(train,0,.429-.14*i,.48+.24*i,1.39,.029,.02,0xd3a260)
+    box(train,0,.453-.14*i,.29+.24*i,1.4,.018,.33,0xabbed1)
+  }
   const cast=['guide','child','clerk','author','king','player','man','man','clerk','man'].map((k,i)=>{
     const a=person(ground,0,0,k)
     if(k==='man')a.group.scale.setScalar(1.08)
     return a
   })
+  const shade=new T.InstancedMesh(new T.PlaneGeometry().rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({map:halo,color:0x101b2c,transparent:true,opacity:.95,depthWrite:false}),cast.length)
+  const stamp=new T.Matrix4()
+  ground.add(shade)
   cast[4].head.getObjectByName('crown').rotation.z=.1
   const book=box(cast[3].group,0,1.16,.34,.32,.03,.21,0xf0dcb0)
   book.rotation.x=.38
@@ -108,6 +149,15 @@ export function procession(aurora){
     else aim(-1.32,.6,z+2.53,-1.25,1.38,z-.22)
     blow(film)
     if(type==='gust'){door.position.x=1.5;blanket.visible=false}
+    shade.count=0
+    for(const {group} of cast){
+      const {x,z}=group.position
+      if(!group.visible||z<.75)continue
+      stamp.makeScale(1.42,1,2.44).setPosition(x,-.039,z-.16)
+      shade.setMatrixAt(shade.count++,stamp)
+    }
+    shade.instanceMatrix.needsUpdate=true
+    shade.frustumCulled=false
     renderer.render(scene,cam)
   }
 }

@@ -1,3 +1,4 @@
+import {batchStatic} from './railwayArt.js'
 import * as T from 'three'
 import {fabric,halo} from './materials.js'
 
@@ -70,6 +71,25 @@ export function workshop(){
   cylinder.add(pins)
   for(let j=0;j<35;j++)box(steel,(j-17)*.011,.23,.096,.009,.009,.134,player).rotation.x=.25
   box(brass,0,.226,.153,.442,.044,.04,player)
+  // Gilt beading, corner brackets and the winding key of the music box.
+  for(const side of [-1,1]){
+    box(gold,side*.332,.225,.027,.006,.421,.005,lid)
+    box(gold,0,.225+side*.21,.027,.671,.006,.005,lid)
+    box(gold,side*.228,.225,.038,.005,.305,.006,lid)
+    box(gold,0,.225+side*.151,.038,.461,.005,.006,lid)
+    for(const end of [-1,1]){
+      box(brass,side*.319,.079,.219*end,.061,.115,.022,player)
+      box(brass,side*.34,.079,.20*end,.014,.115,.059,player)
+      box(iron,side*.292,.013,.185*end,.085,.026,.059,player)
+    }
+    for(const h of [.044,.118])piece(tube,gold,side*.318,h,.233,.011,.007,.011,player).rotateX(Math.PI/2)
+    for(let j=0;j<3;j++)piece(tube,gold,side*(.11+j*.043),.25,.154,.008,.007,.008,player)
+  }
+  rod(brass,.389,.078,0,.092,.018,player)
+  box(gold,.435,.108,0,.018,.084,.018,player)
+  rod(wood,.463,.147,0,.052,.021,player)
+  batchStatic(shelf)
+  batchStatic(player,cylinder)
   const lamp=new T.PointLight(0xffca82,2,4)
   lamp.position.set(-.51,.83,.36)
   room.add(lamp,new T.HemisphereLight(0xffdca5,0x6b4338,1.18))

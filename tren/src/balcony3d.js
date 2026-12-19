@@ -1,3 +1,4 @@
+import {firs,textureView,skyPanel} from './railwayArt.js'
 import * as T from 'three'
 import {coach,length} from './coach.js'
 import {person,translucent} from './people.js'
@@ -43,11 +44,13 @@ export function makeBalcony(){
     l.position.set(x,y,z);parent.add(l);return l
   }
   // Only the distant ridge is painted. The snowfield, trees and houses are geometry.
-  const ridge=new T.TextureLoader().load(import.meta.env.BASE_URL+'valle.webp')
+  const ridge=textureView('rail/aldeas')
   ridge.colorSpace=T.SRGBColorSpace
   ridge.wrapS=T.MirroredRepeatWrapping
   ridge.repeat.x=3;ridge.offset.x=-1
-  mesh(world,new T.PlaneGeometry(840,119),new T.MeshBasicMaterial({map:ridge,fog:false,toneMapped:false}),0,-9,-99)
+  const skyline=skyPanel('rail/aldeas',0xabc2e2,world.background)
+  skyline.map=ridge
+  mesh(world,new T.PlaneGeometry(1040,154),skyline,0,-18,-99)
   const valley=group()
   let seed=421
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -129,9 +132,9 @@ export function makeBalcony(){
   }
   // Each strip repeats outside the frustum. Leave gaps between clusters
   // so the windows remain visible even at the tightest camera angle.
-  const pine=matte(0x0e2232),frost=matte(0x829abb)
+
   function treeStrip(depth,spacing,heights){
-    const strip=group()
+    const strip=group(),trees=[]
     const period=heights.length*spacing
     const stand=heights.map(h=>({h,z:-depth-rand()*1.7,dx:rand()*1.3}))
     for(let repeat=-1;repeat<=1;repeat++){
@@ -139,14 +142,10 @@ export function makeBalcony(){
         if(h===null)return
         const x=(repeat-.5)*period+j*spacing+dx
         const size=(depth>10?1.28:1)*(.94+.13*Math.sin(j))
-        for(let k=0;k<5;k++){
-          const w=size*(1.12-.182*k),y=h+size*(.53*k-2.97)
-          mesh(strip,cone,pine,x,y,z).scale.set(w,1.7*size,w)
-          mesh(strip,cone,frost,x,y+.18*size,z).scale.set(w*.82,1.39*size,w*.82)
-        }
+        trees.push([x,h-size*3.82,z,3.96*size])
       })
     }
-    batch(strip,cone)
+    firs(strip,trees)
     return {strip,period}
   }
   const foreground=treeStrip(9.8,4.2,[.25,1.21,null,null,.44,null,-.15,.67,null,null,1.76,null,.31,.68])

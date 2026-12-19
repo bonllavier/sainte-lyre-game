@@ -30,7 +30,7 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
   })
   entry('end',5)
   const at=(id,type)=>places[id].lines.findIndex(l=>l.type===type)
-  function start(id,line=0){
+  function start(id,line=0,explore=false){
     const index=route.findIndex(r=>r.id===id)
     const {chapter,stop}=route[index]
     const done=route.slice(0,index).map(r=>r.id).filter(k=>k!=='intro')
@@ -49,10 +49,11 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
       state.path=original.path??0
       state.notes=original.notes.length===4?[...original.notes]:[59,62,66,69]
     }
+    if(explore)state.active=null
     jump(state)
   }
   const shortcuts=[
-    ['Llegada','llegada'],['Mateo','amigo'],['El banco','banco'],
+    ['Llegada','llegada'],['Mateo','amigo'],['Caminar al banco','amigo',at('amigo','steps')],['El banco','banco'],
     ['Reconocimiento','banco',at('banco','reveal')],
     ['Lágrimas','banco',places.banco.lines.indexOf(grandmaMemory)],
     ['El taller','caja'],['Componer','caja',at('caja','compose')],
@@ -60,13 +61,23 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
     ['Silla vacía','caja',at('caja','complete')+1],
     ['Carta','caja',at('caja','paper')],['Despedida','caja',at('caja','farewell')],
     ['Las doce en Lima','caja',places.caja.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Taller · 06:00|'))],
-    ['Dedicatoria','end']
+    ['Postales del epílogo','caja',at('caja','postcards')],['Dedicatoria','end']
   ]
   function open(){
     if(document.getElementById('board').disabled||document.getElementById('music').open)return
     suspend()
     const panel=add(modal('Pruebas · F8'),'section','','debugPanel')
     add(panel,'small','Partida temporal · Los saltos no se guardan. Las fotos y notas que falten se simulan.')
+    add(panel,'h2','Explorar los vagones')
+    const cars=add(panel,'div','','debugLinks')
+    for(const room of rooms.slice(0,4)){
+      button(cars,room.title,()=>start(room.stops[0][0].id,0,true))
+    }
+    add(panel,'h2','Estación de Zúrich')
+    const station=add(panel,'div','','debugLinks')
+    button(station,'Andén de Zúrich',()=>start('intro',at('intro','title')))
+    button(station,'Nota de voz',()=>start('intro',at('intro','voicenote')))
+    button(station,'Despedida en la ventanilla',()=>start('intro',at('intro','depart')))
     add(panel,'h2','Final en Sainte-Lyre')
     const links=add(panel,'div','','debugLinks')
     for(const [name,id,i] of shortcuts)if(i==null||i>=0)button(links,name,()=>start(id,i))

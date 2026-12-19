@@ -34,7 +34,7 @@ SUSTAINED = {'ooh', 'aah', 'violins', 'violas', 'celli', 'strings', 'cello', 'fl
              'ocarina', 'horn', 'clarinet'}
 PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 QUALITY = {
-    '': [0, 4, 7], 'm': [0, 3, 7], '5': [0, 7, 2], 'open': [7, 2], 'sus2': [0, 7, 2], 'add9': [0, 4, 7, 2], 'm(add9)': [0, 3, 7, 2],
+    '': [0, 4, 7], 'm': [0, 3, 7], 'one': [0], '5': [0, 7, 2], 'open': [7, 2], 'sus2': [0, 7, 2], 'add9': [0, 4, 7, 2], 'm(add9)': [0, 3, 7, 2],
     '69': [4, 7, 9, 2], 'maj7': [4, 7, 11, 0], 'maj9': [4, 7, 11, 2], 'maj7#11': [4, 11, 2, 6], '7': [4, 7, 10, 0],
     '9': [4, 7, 10, 2], 'm7': [3, 7, 10, 0], 'm9': [3, 7, 10, 2], 'm11': [3, 7, 10, 5], 'm6': [3, 7, 9, 2],
     'mmaj7': [3, 7, 11, 0], 'min6': [0, 3, 7, 9], 'mb5': [0, 3, 6, 9], '9sus': [7, 10, 2, 5], '7sus': [0, 7, 10, 5], '7b9': [4, 7, 10, 1], 'm7b5': [3, 6, 10, 0],
@@ -241,6 +241,10 @@ class Song:
             legato = prev is not None and ('h' in n['marks'] or 's' in n['marks'])
             raw = gt.pulsar(n['pitch'], .25 + .7 * n['vel'], timbre, ligado=legato, variante=k % 3)
             x = gt.curvar(raw, cents_curve(n, len(raw), prev['pitch'] if prev else None))
+            if '<' in n['marks']:                 # volume pedal: the pick disappears
+                k = min(len(x), int(.45 * RATE))
+                x = x.copy()
+                x[:k] *= np.sin(np.linspace(0, np.pi / 2, k)) ** 2
             stop = n['start'] + (n['end'] - n['start']) * n['length']
             if n['next'] is not None:
                 stop = min(stop, n['next'] + .015)
@@ -331,10 +335,12 @@ class Song:
         self.sampled(name, patch, events, db, send, pan, curve, controls)
 
     # ------------------------------------------------------------ harmony layers
-    def tied(self, ranges, low=False):
-        """Voicing notes with common tones held across the chord change."""
+    def tied(self, ranges, low=False, floor=0):
+        """Voicing notes with common tones held across the chord change. low adds the bass an
+        octave up, unless it would sit a semitone (or a minor ninth) from the voicing."""
         segs = [s for a, b in ranges for s in self.segments(a, b)]
-        sets = [set(s['voicing']) | ({s['bass'] + 12} if low else set()) for s in segs]
+        lift = lambda s: {s['bass'] + 12} if low and all(abs(s['bass'] + 12 - v) not in (1, 13) for v in s['voicing']) else set()
+        sets = [{n for n in s['voicing'] if n >= floor} | lift(s) for s in segs]
         out = []
         for i, s in enumerate(segs):
             for n in sorted(sets[i]):
@@ -361,6 +367,46 @@ class Song:
                 self.put(tape, start, oscillator(wave, f * 2 ** ((cents + drift) / 1200)) * env, p, .7)
             self.note_log(name, start + .3, stop, n)
         self.stem(name, tape, db, send, curve)
+
+    def haze(self, ranges, db=-25, send=.12, name='haze', curve=None, low=True, up=0, bright=900,
+             air=.16, tail=6.5, wet=.6, attack=1.8, release=3.4, floor=0):
+        """Ambient pad: slow swells, a filter that breathes, voices drifting across the stereo
+        field and a long tail of its own, so the chords seem to hang in the air."""
+        tape = self.tape()
+        for a, b, n in self.tied(ranges, low, floor):
+            n += up
+            start, stop = self.t(a) - attack * .5, self.t(b) + .2
+            hold = stop - start
+            t = np.arange(int((hold + release) * RATE)) / RATE
+            env = np.sin(np.clip(t / attack, 0, 1) * np.pi / 2) ** 2
+            env *= np.cos(np.clip((t - hold) / release, 0, 1) * np.pi / 2) ** 2
+            f = gt.hz(n)
+            tilt = (f / 220) ** .3
+            dark, light = table(f, bright * .45 * tilt), table(f, bright * 2.2 * tilt)
+            # The filter opens and closes slowly, a breath every ten to twenty seconds.
+            breath = (.5 + .5 * np.sin(TAU * self.rng.uniform(.05, .1) * t + self.rng.uniform(0, TAU))) ** 2
+            for cents in (-9, -2.5, 4, 10):
+                drift = 2.5 * np.sin(TAU * self.rng.uniform(.05, .13) * t + self.rng.uniform(0, TAU))
+                freq = f * 2 ** ((cents + drift) / 1200)
+                lo = oscillator(dark, freq)
+                x = (lo + (oscillator(light, freq) - lo) * breath) * env
+                pan = np.clip(cents / 13 + .3 * np.sin(TAU * self.rng.uniform(.03, .07) * t + self.rng.uniform(0, TAU)), -.92, .92)
+                self.put(tape, start, np.stack([x * np.sqrt((1 - pan) / 2), x * np.sqrt((1 + pan) / 2)], axis=1), gain=.5)
+            if air and n >= 52:
+                glass = np.sin(TAU * np.cumsum(np.full(len(t), 2 * f * 2 ** (3 / 1200))) / RATE)
+                self.put(tape, start, glass * env * (.35 + .65 * breath), gain=air)
+            self.note_log(name, start + attack * .6, stop, n)
+        dark_tail = signal.butter(1, 2800, fs=RATE, output='sos')
+        out = tape * (1 - wet * .4)
+        for side in (0, 1):
+            ir = signal.sosfilt(dark_tail, impulse(tail, 70 + 23 * side, side, np.random.default_rng(611 + side)))
+            y = signal.oaconvolve(tape[:, side], ir)
+            wrapped, rest = y[:self.N].copy(), y[self.N:]
+            while len(rest):
+                wrapped[:min(self.N, len(rest))] += rest[:self.N]
+                rest = rest[self.N:]
+            out[:, side] += wet * wrapped
+        self.stem(name, out, db, send, curve)
 
     def chords(self, name, patch, ranges, db=-26, send=.45, up=0, vel=66, curve=None, low=False, top=None):
         """Sustained ensemble chords (strings, voices), common tones tied."""
@@ -499,7 +545,8 @@ class Song:
                         found[key] = max(found.get(key, 0), round(o, 2))
         return found
 
-    def finish(self, room=2.7, delay=34, master=(), loud=-17, stems=None, sections=()):
+    def finish(self, room=2.7, delay=34, master=(), loud=-17, stems=None, sections=(), gain=None):
+        """gain: a fixed master gain instead of matching loud, to keep a balance from a previous render."""
         dry, wet = self.tape(), np.zeros(self.N)
         for x, send in self.stems.values():
             dry += x
@@ -518,11 +565,14 @@ class Song:
         if master:
             out *= self.curve(master)[:, None]
         wav = Path(self.folder.name) / 'mix.wav'
-        out *= .5 / np.abs(out).max()
+        peak = .5 / np.abs(out).max()
+        out *= peak
         wavfile.write(wav, RATE, out.astype('f'))
         text = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', wav, '-af', 'ebur128', '-f', 'null', '-'],
                               capture_output=True, text=True).stderr
-        out *= 10 ** ((loud - float(text.rsplit('I:', 1)[1].split('LUFS')[0])) / 20)
+        level = 10 ** ((loud - float(text.rsplit('I:', 1)[1].split('LUFS')[0])) / 20) if gain is None else gain / peak
+        out *= level
+        print(f'  master gain {peak * level:.6g}')
         ceiling, mag = 10 ** (-1.6 / 20), np.abs(out)
         knee, over = .7 * ceiling, mag > .7 * ceiling
         out[over] = np.sign(out[over]) * (knee + (ceiling - knee) * np.tanh((mag[over] - knee) / (ceiling - knee)))

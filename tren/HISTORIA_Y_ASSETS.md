@@ -1,6 +1,6 @@
 # El tren de Sainte-Lyre · Dirección de escenas y recursos
 
-**Versión jugable del 16 de diciembre de 2026.** Lee esta guía junto al [guion por turnos](GUION_JUGABLE.md) y la [continuidad narrativa](GUION_V3.md). El encargo artístico original se conserva al final como referencia histórica. Los números de momento siguen el [selector de pruebas](http://127.0.0.1:8261/?debug=1). Las rutas de código parten de `tren/src` y las imágenes de `tren/public`, salvo indicación expresa.
+**Versión jugable 4.2 del 18 de diciembre de 2026.** Lee esta guía junto al [guion por turnos](GUION_JUGABLE.md) y la [continuidad narrativa](GUION_V3.md). El encargo artístico original se conserva al final como referencia histórica. Los números de momento siguen el [selector de pruebas](http://127.0.0.1:8261/?debug=1). Las rutas de código parten de `tren/src` y las imágenes de `tren/public`, salvo indicación expresa.
 
 ## Cómo llega una frase a la pantalla
 
@@ -17,21 +17,36 @@
 
 - [index.html](index.html), [gift.css](src/gift.css) y [ost.js](src/ost.js) presentan el sobre «Para Thendo». El primer clic desbloquea la música si está habilitada, abre la solapa, extrae la carta y acerca el sobre. El paisaje entra a los 2,19 s y termina de aparecer 0,68 s después. Al acabar se elimina el sobre del documento. Volver a portada conserva esa ausencia. Recargar lo crea de nuevo.
 - [cover.js](src/cover.js) proyecta los puntos de la vía pintada sobre una curva espacial a partir de una referencia de 880 × 495. La locomotora y los coches mantienen su geometría mientras cambian distancia y orientación. El periodo es de 60 s. Recursos en `cover/` con los nombres valle, front, engine y coach. [snow.js](src/snow.js) dibuja la nieve delante del paisaje y por debajo del texto. `exterior.webp` conserva la portada mientras llega el primer fotograma.
-- [station.js](src/station.js) y la rama `cinema` de main.js acompañan los nueve planos del [prólogo](GUION_JUGABLE.md#esc-intro). Los recorridos de cámara duran 8, 10, 10, 10, 6, 10, 8, 6 y 6 s. El lector puede permanecer en el plano al terminar el recorrido. Los pasos se oyen en 2, 3, 4 y 6. El quinto contiene la nota borrada, el sexto el letrero de vía 7, el octavo `mano.webp` y el noveno la puerta. La alternativa ilustrada es `anden-zurich.webp`.
-- El cierre de puertas dura 4,9 s. El primer fundido cubre el corte durante 1,1 s y descubre el interior en 1,45 s. El último turno del prólogo tiene otro paso de 0,45 y 0,75 s. Mientras tanto se bloquea la interacción con el relato y el pasillo.
+- [station.js](src/station.js) y la rama `cinema` de main.js acompañan los nueve planos del [prólogo](GUION_JUGABLE.md#esc-intro). Los recorridos de cámara duran 8, 10, 10, 10, 6, 10, 8, 6 y 9,4 s. El lector puede permanecer en el plano al terminar el recorrido. Los pasos se oyen en 2, 3, 4 y 6. El quinto contiene la nota borrada, el sexto el letrero de vía 7, el octavo `mano.webp` y el noveno la despedida desde la ventanilla. La alternativa ilustrada es `anden-zurich.webp`.
+- [stationCrowd.js](src/stationCrowd.js) usa los personajes articulados de [quayWalkers.js](src/quayWalkers.js). Los viajeros caminan con equipaje, esperan en los bancos, conversan junto al vestíbulo, se abrazan y tiritan. Las familias se dan la mano y señalan el tren. Se agrupan las piezas por geometría y solo se animan los grupos a la vista dentro de 45 m (29 m en calidad reducida).
+- Plano 5. [stationPhone.js](src/stationPhone.js) articula el brazo derecho de Cecilia y une el móvil a la mano. [events.js](src/events.js) coordina el gesto de sacar el teléfono, tocar la pantalla y escuchar la nota. A los 1,76 s arranca la grabación de diez segundos. La onda y la cuenta atrás siguen el reloj del audio. Cecilia baja el teléfono al terminar y espera la decisión del jugador. «Borrar» o Espacio interrumpe la nota, apaga la pantalla y da tiempo a guardar el móvil antes de la siguiente frase. Acceso directo en F8 → Nota de voz.
+- Plano 9. Cecilia está de pie en el pasillo junto al padre. La cámara los encuadra en tercera persona. Ambos viajan con la ventanilla mientras el andén queda atrás. Cecilia mira al padre, sigue al niño y se inclina hacia el cristal al verlo caer. El niño del abrigo amarillo corre desde los 1,85 s, tropieza a los 4,66 s y apoya las manos. Su padre baja el brazo y su madre se inclina para ayudarlo. A los 6,45 s el niño vuelve a saludar. El viento cede al rodar del tren y los pasos se oyen a través del cristal. Sin WebGL, una breve narración acompaña la imagen del andén. Se puede probar con F8 → Despedida en la ventanilla.
+- A los 8,3 s comienza la transición. El primer fundido cubre el corte durante 1,1 s y descubre el interior en 1,45 s. El último turno del prólogo tiene otro paso de 0,45 y 0,75 s. Mientras tanto se bloquea la interacción con el relato y el pasillo.
+
+### Arte del viaje en 3D
+
+- En Zúrich, [stationHall.js](src/stationHall.js) modela las dos galerías de piedra en tramos de 20 metros con cinco arcos, pilares, cornisas y faroles. Los cristales se sitúan 43 cm detrás del muro. La textura `rail/hall.webp` conserva el interior iluminado y los adornos. A 30 metros se simplifican las molduras y los arcos conservan la profundidad. [railwayArt.js](src/railwayArt.js) calcula las manchas de luz de los faroles y sus reflejos en el hielo de ambos andenes. El andén de Cecilia mantiene la marquesina de hierro y vidrio, el reloj de las 20:36 y los bancos en 3D. La grúa baja de 10,24 a 3,69 m para mantener a Cecilia en cuadro. El siguiente plano avanza junto a los bogies y sube sobre el borde del andén.
+- [railwayArt.js](src/railwayArt.js) agrupa piezas repetidas y reutiliza las texturas. Los reflejos sobre `rail/paving.webp` se calculan con la posición de la cámara y el espaciado de las lámparas. Las ventanas del Nocturno reutilizan detalles de la ilustración de portada. La carrocería recibe el tono azul noche en las escenas 3D.
+- La portada desbloqueada prepara las texturas del andén al iniciar un viaje nuevo. La espera al subir al tren tiene un límite de 2,7 segundos. En calidad reducida se acorta la distancia de dibujo del metal ornamental. Los retratos y el cabello recuperan su detalle al acercarse la cámara.
+- Los coches tienen bóveda, plafones, tulipas y reflejos de mesa. Los abetos de `rail/fir.webp` forman capas que pasan a distintas velocidades. En el mirador la textura de roca sigue el relieve de las montañas y la aurora conserva su exposición independiente.
+- Tras las ventanillas se desplaza la panorámica de `rail/aldeas.webp`. Cada lado encuadra una parte distinta. Las traviesas y los raíles en 3D se ven al mirar hacia delante. El movimiento del paisaje se detiene con el tren. El paso entre coches y el balcón usan la misma cordillera, con encuadres propios.
+- En Sainte-Lyre se agrupan las fachadas, los rieles del banco y los cilindros del taller. La caja conserva el giro independiente del cilindro de púas. Para revisar la puesta en escena localmente usa F8 y selecciona el andén, el mirador, el banco o el taller.
 
 ### Coches, pasajeros y desplazamientos
 
 | Sistema | Responsabilidad y señal de control |
 |---|---|
-| [scene.js](src/scene.js), [coach.js](src/coach.js), [materials.js](src/materials.js), [details.js](src/details.js) | Construcción del coche, luces, materiales, objetos y vistas especiales. La mezcla del horizonte usa distancia espacial de 12 a 51 unidades y el color del fondo solo dentro de los coches. Mantener legibles las lámparas y asientos próximos. |
-| [blocking.js](src/blocking.js), [people.js](src/people.js) | Distribución y modelos. Los nombres internos guide, singer, child, clerk, author, king y man corresponden a revisora, Inés, Vale, mamá de Vale, Mary, Herr Baumann y estudiante. |
+| [scene.js](src/scene.js), [coach.js](src/coach.js), [materials.js](src/materials.js), [details.js](src/details.js) | Construcción del coche, luces, materiales, objetos y vistas especiales. Los abetos y el terreno se funden con la niebla azul grisácea entre 5 y 41 unidades. En la panorámica nevada, la bruma es más densa a la altura de los pueblos y deja ver mejor las cumbres. En los cristales de las puertas, una segunda capa de niebla sigue la unión de la vía con la panorámica al mover la cámara. Se desactiva al cruzar entre coches y cuando el túnel oculta el paisaje. Las ventanillas laterales conservan su propio material. |
+| [passengers.js](src/passengers.js) | Hay siete viajeros de fondo en el primer coche, nueve en el comedor, dos en el coche del túnel y seis en el salón. Comparten seis rostros de `rail/viajeros.webp`. Cada pareja alterna los gestos de hablar y escuchar. Otros beben, leen, miran el móvil, ajustan el equipaje o descansan. Las manos acompañan a cada objeto y las piezas repetidas se dibujan en grupos. En calidad reducida se actualizan las poses hasta 18 veces por segundo y se acorta el alcance. |
+| [carriageCast.js](src/carriageCast.js), [blocking.js](src/blocking.js), [people.js](src/people.js) | La revisora inspecciona un billete y la pasajera de la taza levanta la mirada. En el comedor la mamá de Vale habla con Inés y Vale saluda. Mary escribe en el coche 03 e Inés sigue allí hasta su parada. En el salón se ve desde el pasillo a la revisora sentada al piano y, al acercarse, las manos sobre el teclado. Durante el regreso al coche 01 quedan Cecilia, la revisora y Herr Baumann. Los nombres internos guide, singer, child, clerk, author, king y man corresponden a revisora, Inés, Vale, mamá de Vale, Mary, Herr Baumann y estudiante. |
 | [portrait.js](src/portrait.js), [hair.js](src/hair.js), [scarf.js](src/scarf.js) | Rostros, gafas, peinados y bufanda. Comparar a Cecilia y la revisora bajo la misma luz. Las gafas, la forma de sonreír y la bufanda sostienen la revelación. |
-| [passage.js](src/passage.js) | Al cruzar entre los cuatro primeros coches hay aproximación, puerta, cambio de apoyo, nieve, mirada al exterior, esfuerzo y entrada. Se mantiene el origen hasta llegar. El tiempo depende de la distancia y el sentido. Con movimiento reducido, sin escena 3D o al avanzar al último tramo se entra directamente. |
+| [passage.js](src/passage.js) | El cristal de la puerta se empaña durante 0,44 s antes de preparar el siguiente coche y se despeja durante la aproximación. La luz cambia de tono al pasar de un coche a otro. La plataforma comparte los abetos, la bruma y la panorámica de las ventanillas. El bosque compensa el cambio de origen de los coches durante cada cruce de ida y vuelta. Al terminar se despeja el cristal en 0,52 s. Se mantiene el origen hasta llegar. El tiempo depende de la distancia y el sentido. Con movimiento reducido, sin escena 3D o al avanzar al último tramo se entra directamente. |
 | [tunnel.js](src/tunnel.js) | El exterior cede el sitio a mampostería repetida y lámparas. La entrada dura 8,1 s. El sonido cambia al pasar 3,15 s y el texto del frenazo entra a los 7 s. |
 | [style.css](src/style.css), [winter.css](src/winter.css), [lastLeg.css](src/lastLeg.css) | Capas de interfaz, viñetas, movimiento del teléfono, créditos, recuerdos, transiciones del taller y planos de la silla. Revisar en horizontal y vertical. |
 
 ### Carta, comedor y túnel
+
+**Exploración del coche.** [explore.js](src/explore.js) asocia cada acción con un personaje, un punto del coche o un objeto personal. [scene.js](src/scene.js) proyecta los puntos visibles sobre la pantalla al terminar cada fotograma. Los personajes disponibles pueden volver la mirada hacia Cecilia al señalarlos. La barra inferior mantiene todas las acciones del tramo, también sin WebGL. Los atajos Q, E y R siguen el orden de los botones. Tras conocer a Vale, su marcador permite enseñarle la canción. Una acción bloqueada abre las pistas pendientes y una ya completada abre el recuerdo del cuaderno.
 
 **La carta.** Los lugares se reparten en tres tramos. La cámara requiere haber leído el sobre. La ventanilla requiere cámara, revisora, móvil e Inés. La primera foto se guarda bajo la clave del lugar. El reflejo y el anuncio de la aurora preparan las fotos de la segunda mitad. La carta puede releerse en el candado. La sandía personal tiene tres pepitas. Una estrella del cielo o un adorno de interfaz no identifica a la revisora.
 
@@ -39,7 +54,7 @@
 
 **El túnel.** Tras el frenazo se reduce la marcha a 0,32 y después a 0,16 durante la oscuridad. Al volver la luz se recuperan el tema y una velocidad de 0,55. En las tres primeras rondas el error angular por debajo de 0,25 radianes permite acertar. Hasta 0,6 la pista es «Tibio». La segunda admite escuchar el ronquido del señor de la corona. Tras tres fallos aparece ayuda. En la cuarta, dos fogonazos conducen a una decisión. Cantar permite encontrar a Vale. Gritar y disparar de nuevo dan respuestas distintas. La recuperación de la luz debe respetar el acercamiento.
 
-**Mary e Inés.** Leer al menos tres de los cinco papeles habilita la elección de un comienzo. El tercero puede descubrirse incluso al elegir otro. La selección se guarda en `maryLine` y la respuesta en `maryReply`. Inés permanece en su sitio durante el apagón. En [Cuarta parada](GUION_JUGABLE.md#esc-butaca) habla en los momentos 1 y 2. Desde el 3 desaparece del coche y sigue ausente al revisitarlo. Durante el 4 se activa la orden de reloj. Los pensamientos 5 y 6 consumen parte de los 180 s del momento 7. El desenfoque periférico deja libre el centro. Elegir o agotar el tiempo cancela el efecto. La breve aparición del farol intermitente prepara la duda sobre la manga.
+**Mary e Inés.** Leer al menos tres de los cinco papeles habilita la elección de un comienzo. El tercero puede descubrirse incluso al elegir otro. La selección se guarda en `maryLine` y la respuesta en `maryReply`. Inés permanece en su sitio durante el apagón. En [Cuarta parada](GUION_JUGABLE.md#esc-butaca) habla en los momentos 1 y 2. Desde el 3 desaparece del coche y sigue ausente al revisitarlo. Durante el 4 se activa la orden de reloj. Los pensamientos 5 y 6 consumen parte de los 180 s del momento 7. El desenfoque periférico deja libre el centro. Elegir o agotar el tiempo cancela el efecto. En ambas decisiones, `parada` muestra a Inés ajustando el gorro al bebé al aire libre, junto al tren. La breve aparición del farol intermitente prepara la duda sobre la manga.
 
 ### Balcón, fotos y regreso
 
@@ -60,50 +75,71 @@ Sin WebGL se alternan `interior.webp`, `valle.webp` y `cristal-vale.webp`. El ma
 
 En [Volver al tren](GUION_JUGABLE.md#esc-tren) la ráfaga tiene un plano de 3,1 s con avance bloqueado los primeros 2,55 s en 3D con movimiento completo. La revisora sostiene el tren con el farol rojo. La bufanda queda pendiente hasta el banco. El último tramo encadena despedidas, leyenda, hilos y reflejo. Las parejas se pueden consultar en [Atar cabos](GUION_JUGABLE.md#esc-cabos). Las preguntas «¿Por qué?» son observaciones sin pareja.
 
+En [Atar cabos](GUION_JUGABLE.md#esc-cabos) suena [La misma pregunta](public/ost/cabos.mp3) en bucle. Las notas de los emparejamientos se oyen por encima del acompañamiento. La música sigue durante la pregunta de identidad y los reintentos. La respuesta correcta inicia un fundido de 1,15 s al cerrar Cecilia el cuaderno. Al cargar una partida después de ese gesto se conserva el silencio musical hasta el tarareo del reflejo.
+
+### Les Sapins · El último tramo
+
+En [Les Sapins](GUION_JUGABLE.md#esc-despedidas), [sapins.js](src/sapins.js) coloca la cámara dentro del tren. La megafonía acompaña la llegada. Mary se ajusta el abrigo mientras la mamá de Vale baja la maleta. Tras despedirse de Cecilia, Mary levanta el cuaderno en el andén. La madre llama a Vale y la niña cruza el umbral de espaldas, mirando a Cecilia.
+
+En el último diálogo, la puerta termina de cerrarse a los 0,79 s. Vale acerca la cara y las manos al cristal, lo empaña y se aparta para saludar. A los 4,1 s se reanudan el motor y el traqueteo. El andén, las tres viajeras, el equipaje, los faroles y sus sombras se alejan juntos. Si se deja abierto el texto, solo se repiten el bosque y la nieve. Con movimiento reducido se conserva el instante de Vale en el cristal. Se puede continuar en cualquier momento.
+
 ### Sainte-Lyre · hoja de continuidad para F8
+
+En F8, «Caminar al banco» inicia el recorrido de Mateo, «El banco» muestra el plano de las dos ya sentadas y «Reconocimiento» abre el giro de la revisora.
+
+[quai.js](src/quai.js) organiza el andén a lo largo del eje X. El banco mira hacia la vía. El balasto, las traviesas, los rieles y el vallado siguen la misma curva. Los abetos del reflejo pertenecen a otro escenario. Las ventanas y los faroles tiñen los vértices de la nieve y las figuras reciben dos luces locales. [bench.js](src/bench.js) controla la cámara, las pisadas en el tramo final, la postura sentada, el billete, el vaho y la bufanda. La cámara se detiene con Cecilia mientras la nieve sigue cayendo.
+
+[railVehicle.js](src/railVehicle.js) comparte el modelo del Nocturno 026 entre la portada y Sainte-Lyre. En el andén, la locomotora y los dos coches que entran en cuadro permanecen estacionados sobre el tramo recto. Las cortinas cubren a los pasajeros de la ilustración de portada y la luz de las ventanillas se refleja en la nieve. Cecilia deja atrás la locomotora antes de llegar al banco. El tren permanece allí durante la conversación y su regreso a Zúrich se anuncia más tarde en el taller.
+
+[quayWalkers.js](src/quayWalkers.js) anima a cinco transeúntes durante el paseo. Una madre y su hijo se dan la mano. Él señala las montañas y ella sigue su mirada. Un viajero pasa con su maleta y, junto a los escaparates, un vecino saluda a una mujer que lleva un regalo. Los pasos siguen la distancia recorrida y los gestos continúan cuando Cecilia se detiene. Las prendas y el equipaje se dibujan por lotes. El encuentro en el banco queda a solas con la revisora.
 
 [finale.js](src/finale.js) elige el fondo de cada momento. [winterScenes.js](src/winterScenes.js) resuelve las inserciones de Les Sapins, cristal, banco, pueblo y espera. [workshop.js](src/workshop.js) dibuja los cilindros y la caja. [epilogue.js](src/epilogue.js) maneja el bloqueo, las señales, el llanto, el móvil, las postales y los créditos. Las imágenes de esta tabla llevan extensión `.webp`.
 
 | Escena y turno | Plano, sonido y comprobación |
 |---|---|
 | llegada 1–9 | `llegada` hasta el 3, `puerta` del 4 al 6, `cartel` a partir del 7. Aquí se emociona la revisora al ver a Mateo. El rótulo marca 1 086 m. La aproximación dura 6 s. |
-| amigo 1–26 | `cartel` y álbum en el 8. Al final, «Avanzar» o flecha arriba alternan andar y detenerse. Los pensamientos cambian a los 13 y 27 s de marcha efectiva. A los 40 s se lee la inscripción y se habilita «Sentarse a su lado». |
-| banco 1–4 | Dos figuras sentadas en 3D, la bufanda entre ambas. La revisora empieza mirando las vías. Sin 3D se ve `sainte-lyre`. |
-| banco 5–51 | `banco-encuentro`. Manos de Cecilia en su regazo, rostros secos. El reconocimiento va antes de «Pensé que eras yo». En la revisión 4.0 el banco se alarga y los números de turno de esta tabla y de la siguiente cambian: localízalos con F8. Foto de grupo en 25, tres auroras en 36 y billete del 11 en 47. El vaho acompaña la imagen. |
-| banco 52–59 | `banco` a partir de la frase guardada en `grandmaMemory`. Lágrimas y mano sobre el hombro. Se corta la pista en 54. Tres notas acompañan «Hasta esta noche, no» en 55. Pausa de 2 s e invitación. |
-| banco 60–61 | Si hay 3D, la revisora coloca la bufanda y se queda quieta en el último turno. Sin 3D se mantiene la ilustración. |
-| calle 1 | 40 s. Primero `calle`, luego pueblo 3D desde el segundo 17 si está disponible. A los 34 s aparece `taller-ventana` para «Así que era aquí». El último subtítulo se retira a los 39 s. |
-| caja 1–23 | `taller` como base. Foto clavada en 3, estantería 3D en 4 y 11–13, `cajon` en 5–10. Flauta, trompo y treinta cilindros dan contexto al recuerdo del taxi. |
-| caja 24–28 | Caja 3D si está disponible. En 25 gira y suena durante diez segundos. Mantener la pausa del 26. |
-| caja 29–36 | Vuelta al taller. El intento 34 se interrumpe dos veces y exige «Otra vez». La frase de Mary aparece entre los intentos. |
-| caja 37–44 | `junto-al-fuego` con luz roja hasta el 40. En 41, taller borroso durante 3 s. Mateo acerca el teléfono. |
-| caja 45–57 | Llegan los mensajes y la lluvia de sandías. El farol pasa a verde en 52. Entre 55 y 57 se vuelve al cajón para el trompo. |
-| caja 58–66 | El lanzamiento inicia el zumbido. La manga se atenúa desde 59. La promesa precede a la elección de camino y cuatro notas. |
-| caja 67 | Comienza `canto`. Seguir la hoja musical de abajo. El cambio de silla ocurre dentro del turno. |
-| caja 68–80 | `silla-vacia` durante el silencio inicial, la frase incompleta, la tarjeta y la conversación con Mateo. Reserva visible en 71, carta en 72. No reaparece la revisora ni hay rastro de pasos. |
-| caja 81–88 | Silbato de dos notas al recuperar `taller`. La gorra cubre los ojos de Cecilia. La risa llega después de la ausencia. |
-| caja 89–94 | Envío de la nota 13. Recibo de 0:35, espera de 4 s y doble marca azul al tercer segundo. Aviso, respuesta de 0:05 y felicitación. |
-| caja 95–97 | `despedida` con viento. Se puede saltar al epílogo. Seis postales de `recuerdos/0` a `recuerdos/5`, 6 s por imagen o avance manual. La quinta admite la escena 3D de espera. Después, nieve, carta y tablón. |
+| amigo 1–26 | `cartel` y álbum en el 8. Al final, «Avanzar» o flecha arriba alternan andar y detenerse. Los pensamientos cambian a los 13 y 27 s de marcha efectiva. A los 40 s se lee la inscripción y se habilita «Sentarse a su lado». Al pulsarlo, la cámara rodea el banco y Cecilia se sienta en 3,36 s. Con movimiento reducido se pasa al plano sentado. |
+| banco 1–4 | La bufanda queda entre ambas. Cecilia exhala vaho. La revisora mira a las vías con la gorra y el billete sobre las rodillas. Sin 3D se ve `sainte-lyre`. |
+| banco 5 | La revisora se gira bajo el farol. Si no hay 3D se adelanta la ilustración del encuentro. |
+| banco 6–55 | `banco-encuentro`, con la bufanda y el vaho de Cecilia. En 8 y 13 se recoge la decisión de la cuarta parada. Foto de grupo en 22, tres auroras en 36 y billete del asiento 11 en 51. En 55 se recupera el cuento elegido. |
+| banco 56–65 | `banco` empieza en `grandmaMemory`, al recordar «cuídemela». Se corta la pista en 58. Tres notas acompañan «Hasta esta noche, no» en 59. Tras la invitación, sobre bajo la placa en 64 y primera frase de la carta en 65. |
+| banco 66–67 | Con 3D la revisora coloca la bufanda y se queda quieta en el último turno. Sin 3D se mantiene la ilustración. |
+| calle 1 | 40 s. Primero `calle`, luego pueblo 3D desde el segundo 17 si está disponible. La frase «Así que era aquí» se queda en la calle, con el mismo plano hasta el final del recorrido. El último subtítulo se retira a los 39 s. |
+| caja 1–27 | `taller` como base. Foto clavada en 3 y 8–11, cuando recuerdan la tarde frente al televisor. Estantería 3D en 4 y 15–17. El cajón muestra la flauta en 5–7 y el trompo en 12–14. |
+| caja 28–32 | Caja 3D si está disponible. En 29 gira y suena durante diez segundos. Pausa en 30. |
+| caja 33–40 | Vuelta al taller. El intento 38 se interrumpe dos veces. La frase de Mary aparece antes de «Otra vez». |
+| caja 41–48 | `junto-al-fuego` con luz roja hasta el 44. En 45, taller borroso durante 3 s. Mateo acerca el teléfono. |
+| caja 49–61 | Dieciséis mensajes y lluvia de sandías. Los recuerdos de partidas se cuentan sin cifras. El farol pasa a verde en 56. Entre 59 y 61 se vuelve al cajón para el trompo. |
+| caja 62–71 | El lanzamiento inicia el zumbido. La manga se atenúa desde 63. Tras la promesa, Cecilia recuerda el túnel y cierra los ojos. Se eligen el camino y las cuatro notas. |
+| caja 72 | Comienza `canto`. Ver la hoja musical. El reloj de Sainte-Lyre marca las doce. |
+| caja 73–90 | `silla-vacia` durante la pausa y la pregunta inconclusa. Cecilia ve la silla vacía en 75. Tarjeta en 76 y carta en 77. La foto `revelado` vuelve en 86–87 al mencionar la cámara del papá de Mateo. |
+| caja 91–101 | Dos notas de silbato. En `gorra` se ve la primera risa. El farol se vuelve verde y Cecilia le recuerda los coros a Mateo. En 99 vuelve el taller. |
+| caja 102–107 | Envío de la nota 13. Recibo de 0:35, espera de 4 s y doble marca azul al tercer segundo. Aviso, respuesta grabada de 0:05 y felicitación. |
+| caja 108–120 | `despedida` a las 00:20. Se puede saltar a `amanecer`, las 06:00 en Suiza y medianoche en Lima. Mateo duerme con la flauta. En 112 la abuelita canta la nota 13 en la narración. En 113, «Ya llegué, abuelita». |
+| caja 121–122 | El amanecer permanece 1,6 s sin texto. Fundido a oscuro en 1,6 s y entrada de la primera postal con la música en otros 1,6 s. Seis postales de `recuerdos/0` a `recuerdos/5`, 6 s por imagen o avance manual. La cuarta muestra a Mateo adulto practicando con la flauta. La quinta admite la escena 3D de espera. En la sexta, Cecilia juega en Twitch desde su cuarto en Lima y su papá responde en el chat. Después, nieve, carta y tablón. |
 | end | `sainte-lyre`. Volver a escuchar o exportar la canción, abrir «Para un día difícil», descargar fotos o regresar a portada. |
 
 ### Música, ritmo y voces
 
-**Montaje del momento 67.** [song.js](src/song.js) organiza ocho frases de cuatro segundos, con tres segundos de resonancia. [sound.js](src/sound.js) obtiene muestras de `ost/timbres.mp3`, genera PCM mono a 22 050 Hz y devuelve un reloj de reproducción. La escena espera a que se resuelva la carga y, cuando no recibe reloj, acumula tiempo de fotogramas. Para comprobar la sincronía, comienza en «Canción y desaparición» y escucha hasta la frase siguiente.
+**Montaje del momento 72.** [song.js](src/song.js) organiza ocho frases de cuatro segundos, con tres segundos de resonancia. [sound.js](src/sound.js) obtiene muestras de `ost/timbres.mp3`, genera PCM mono a 22 050 Hz y devuelve un reloj de reproducción. La escena espera a que se resuelva la carga y, cuando no recibe reloj, acumula tiempo de fotogramas. Para comprobar la sincronía, comienza en «Canción y desaparición» y escucha hasta la frase siguiente.
 
 | Tiempo | Qué queda en pantalla |
 |---|---|
 | 0–2 s | Cecilia canta. El primer verso aparece sin tarjeta. |
 | 2, 4, 6 y 8 s | Parada de Inés, dibujo de Vale, foto de Mary y chat. Para Mary se busca primero la página tres, luego la foto de página y finalmente el interior. |
-| 10, 12 y 14 s | Las tres auroras elegidas por el jugador. Conservar el orden de captura. |
-| 16–18 s | La foto de grupo y la promesa. Se usa la foto de respaldo si falta la cuarta captura. Se conservan como máximo dos tarjetas simultáneas. |
-| 18–28 s | Con las cuatro fotos presentes ya se han retirado los recuerdos. Continúa la letra sobre el canto. |
-| 28–32 s | «Y no estaba sola en el frío». Se despejan las tarjetas y se ve a la revisora en `junto-al-fuego`, delante del fondo de la silla vacía. |
-| 32–34,3 s | Al terminar la última sílaba baja linealmente la opacidad de la imagen de la revisora durante 2,3 s. |
-| 34,3–35 s | Solo queda la silla. Al acabar el sonido se detiene el zumbido y empieza una pausa de 3 s. |
+| 10 s | Corte en «tren». Tres segundos con el trompo y sin texto. Aparece «¿Y luego, hijita?». Mantener el botón o Espacio, Intro o ↑ durante 1,8 s. Soltar antes reinicia el gesto. |
+| 10, 12 y 14 s | Tras reanudar, las tres auroras en orden y doce campanadas cada 1,9 s. El tiempo de lectura y espera queda fuera de los 35 s. |
+| 16–20 s | Vuelve `canto`. Mateo entra una octava por debajo, 60 ms tarde y 20 cents bajo, al 35 % de la voz principal. |
+| 20–24 s | `revelado` sobre el lado izquierdo. Odenht sigue visible a la derecha. |
+| 24–28 s | Se retira la foto. Mateo baja la cámara y la revisora toma aire con Cecilia. Continúa la voz de Mateo bajo la de Cecilia. |
+| 28–32 s | Odenht canta al unísono. Su timbre usa el vibrato y el ruido de `old` en el registro de Cecilia. Imagen y voz comparten la curva `presence` durante los tres últimos segundos del verso. |
+| 32–35 s | Silla vacía durante la resonancia. Al acabar se detiene el trompo y empieza una pausa de 3 s. |
+
+Solo `audio.song('finale')` suma las voces de Mateo y Odenht a la de Cecilia. Las pruebas, la repetición de la canción y ambas exportaciones mantienen la mezcla original.
 
 **Pistas.** [ost.js](src/ost.js) gestiona las posiciones de reproducción y el tema de portada. `viaducto` abre el regalo, `anden` acompaña Zúrich y el primer coche, `gira` el comedor, `hielo` el túnel, `martes` a Mary y los mensajes, `foto` el salón, `puente` el mirador, `vuelta` la llegada y Mateo, `llegada` el banco. El menú ofrece también `zumbayllu` y `para-cantar`. La interpretación personalizada utiliza las notas de la partida. [cylinder.js](src/cylinder.js) contiene la descarga WAV. Los materiales de composición están en [score](score/).
 
-**Mezcla.** El viento del prólogo usa factores 0,45 y 0,12 durante la nota. El balcón aplica 0,38 al viento y 0,32 a la música durante la llamada. En la decisión del coche 03 la pista baja 1,5 semitonos mediante velocidad de reproducción y regresa gradualmente. Las tomas incompletas duran 10 s. Los interludios `sapins`, `legend` y `quai` acompañan las despedidas, la leyenda y la caminata al banco. Las postales usan `glass` y los créditos `credits`.
+**Mezcla.** El viento del prólogo usa factores 0,45 y 0,12 durante la nota. El balcón usa un factor de 0,70 para el viento. Durante la llamada aplica 0,38 al viento y 0,32 a la música. En la decisión del coche 03 la pista baja 1,5 semitonos mediante velocidad de reproducción y regresa gradualmente. Las tomas incompletas duran 10 s. Los interludios `sapins`, `legend` y `quai` acompañan las despedidas, la leyenda y la caminata al banco. Las postales usan `glass` y los créditos `credits`.
 
 **Voces.** [murmur.js](src/murmur.js) genera hasta cinco gestos vocales por intervención según letras, signos y acotaciones. Un semitono adicional se aplica a la frecuencia fundamental. «Voz desde la puerta» comparte perfil con la revisora y «Chica del cuaderno» con Mary. Cecilia queda libre para la lectura de Thendo. Abuelita utiliza clips de `recuerdos/`, incluido `abuelaAlt` y la respuesta final `abuela8`. El informe de [voces](INFORME_VOCES.md) conserva las referencias de diseño.
 
@@ -111,9 +147,9 @@ En [Volver al tren](GUION_JUGABLE.md#esc-tren) la ráfaga tiene un plano de 3,1 
 
 ## Guardado, pruebas y mantenimiento
 
-La clave normal es `sainte-lyre-1`. El estado usa versión 3 y revisión 39. Los bloques de migración anteriores a 35, 38 y 39 reconstruyen posiciones y ajustan índices. `chapter`, `stop`, `active`, `line` y `done` describen el recorrido. `photos`, `aurora`, `notes` y `path` alimentan los recuerdos y la melodía. `stay`, `remaining` y `timedOut` pertenecen al reloj. `valley` y `lights` mantienen el balcón. Los ajustes globales de portada y murmullos tienen sus propias claves.
+La clave normal es `sainte-lyre-1`. El estado usa versión 3 y revisión 42. La revisión 42 ajusta las partidas del taller tras retirar el plano del cristal empañado. Los bloques de migración anteriores a 35, 38, 39 y 41 reconstruyen posiciones y ajustan índices. `chapter`, `stop`, `active`, `line` y `done` describen el recorrido. `photos`, `aurora`, `notes` y `path` alimentan los recuerdos y la melodía. `stay`, `remaining` y `timedOut` pertenecen al reloj. `valley` y `lights` mantienen el balcón. Los ajustes globales de portada y murmullos tienen sus propias claves.
 
-En [debug.js](src/debug.js) y [debug.css](src/debug.css), F8 permite cambiar de escena y momento. La ruta incluye prólogo, interrupciones, balcón y dedicatoria. Cada salto prepara un estado temporal con los lugares anteriores marcados. Usa datos guardados disponibles y valores de ejemplo. El guardado principal se inhibe durante las pruebas. El selector prepara condiciones generales y no reproduce todas las acciones pasadas. Para revisar una variante concreta, entra antes de la elección y juega hasta su consecuencia.
+En [debug.js](src/debug.js) y [debug.css](src/debug.css), F8 permite cambiar de escena y momento. «Explorar los vagones» abre el primer tramo de cualquiera de los cuatro coches antes de elegir una acción. La ruta incluye prólogo, interrupciones, balcón y dedicatoria. Cada salto prepara un estado temporal con los lugares anteriores marcados. Usa datos guardados disponibles y valores de ejemplo. El guardado principal se inhibe durante las pruebas. El selector prepara condiciones generales y no reproduce todas las acciones pasadas. Para revisar una variante concreta, entra antes de la elección y juega hasta su consecuencia.
 
 ### Comprobaciones antes de entregar
 
@@ -122,7 +158,7 @@ En [debug.js](src/debug.js) y [debug.css](src/debug.css), F8 permite cambiar de 
 - [ ] Ver a Inés al entrar al coche 03. Probar bajar, quedarse y agotar el reloj en recorridos distintos. Tras la despedida no vuelve a su asiento.
 - [ ] Completar tres luces en distinto orden. Comprobar la llamada con y sin contraseña, la imagen móvil, la señal y el regreso de Vale.
 - [ ] Comparar las fotos reales con el álbum de Mateo, el banco y el montaje. Probar la página opcional y los hilos con y sin panetón.
-- [ ] Comparar banco 51 y 52, calle a los 34 s, caja 67 a los 28 y 34,3 s, carta en 72 y silbato en 81.
+- [ ] Comparar banco 55 y 56, calle a los 34 s, caja 72 a los 16, 20, 24, 28 y 32 s, carta en 78 y silbato en 92.
 - [ ] Escuchar la nota 13, avanzar seis postales y abrir la dedicatoria. Probar la descarga y volver a la portada.
 - [ ] Cargar una partida anterior y comprobar los mismos momentos con movimiento reducido y con la alternativa ilustrada.
 
@@ -178,6 +214,11 @@ Se cuenta con la aurora:
 | Cap. 4, final | Billete viejo en el bolsillo de la revisora: «Asiento 11», con la sandía de tres pepitas | Cap. 5: el banco, la revelación |
 
 ---
+
+> **Revisión 4.1 (GUION_V3 §24, aplicada):**
+> - Mateo canta con Cecilia desde los 16 s y Odenht se une en el último verso. Estas dos voces adicionales se escuchan solo durante la escena del taller.
+> - En `caja`, `direction` identifica por texto los cambios de plano de la foto, el cajón y los cilindros.
+> - En el amanecer aparece la nota 13 sonando en Lima, solo como narración, sin voz.
 
 ## 3. Pistas de que la revisora es Cecilia (todas deben poder verse)
 

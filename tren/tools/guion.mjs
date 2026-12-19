@@ -1,10 +1,10 @@
 // Ejecutar desde tren con node tools/guion.mjs [--check]. No lee partidas.
 import {readFileSync,writeFileSync} from 'node:fs'
-import {rooms,prologue,dadScene,mystery,seen} from '../src/story.js'
+import {rooms,prologue,dadScene,mystery,seen,chorus} from '../src/story.js'
 import {scripts,thoughts,log} from '../src/valleyStory.js'
 import {papers} from '../src/events.js'
 import {flood,tablon,carta,titles,real} from '../src/thendones.js'
-import {paths,scales,lyrics,draftLength,fullLength,glassLength} from '../src/song.js'
+import {paths,scales,lyrics,phraseLength,draftLength,fullLength,glassLength} from '../src/song.js'
 import {conversation} from '../src/conversation.js'
 
 const file=name=>new URL('../'+name,import.meta.url)
@@ -44,8 +44,8 @@ function variants(fn){
 }
 const actions={
  title:'Zúrich · 24 de diciembre · 20:36. Rótulo durante 8 s.',
- depart:'Se retira el texto. Escape de aire durante la salida. A los 4,9 s comienza la transición.',
- voicenote:'Forma de onda y 0:10. Suena memo. «Borrar» o Espacio detiene la toma y recupera la música del andén.',
+ depart:'En el pasillo, Cecilia mira al padre junto a la ventanilla y sigue su mirada hasta el andén. Se apaga el viento, se oye el escape de aire y el tren toma velocidad. Un niño de gorro rojo corre saludando, tropieza y cae de rodillas. El padre baja la mano y Cecilia se inclina hacia el cristal. La madre se agacha a ayudarlo. El niño se levanta y los dos vuelven a saludarse. A los 8,3 s empieza el fundido de 1,1 s hacia el coche 01.',
+ voicenote:'Cecilia saca el móvil del bolso, mira la pantalla y se lo acerca al oído. Suena la nota de diez segundos. Al terminar, baja el móvil y espera mirando la pantalla. «Borrar» o Espacio permite interrumpir la toma. Cecilia toca la pantalla, guarda el móvil en el bolso y vuelve a sonar el tema del andén.',
  interrupt:'Dos tonos de notificación, 790 y 932 Hz. Continúa sin pedir clic.',
  curve:'«Prepararme». Hay 6 s para sujetar dos tazas y el panetón. El trompo rueda siempre. Se conservan cups y cake.',
  count:'Cuenta hasta diez en 4 s. Si Cecilia mira antes, Vale protesta «¡Tramposa! ¡Te vi mirando!».',
@@ -94,8 +94,16 @@ function action(x,p){
     case 'signal':return '3 s · '+(x.color==='green'?'En las manos de la revisora, la luz cambia a verde.':'Cecilia levanta la vista. La revisora sostiene el farol en rojo.')
     case 'flood':return 'Mensajes en orden de llegada.\n\n'+list(flood.map(dialogue))
     case 'compose':return 'El luego. Elegir un camino y cuatro notas para «y no / estaba / sola en el / frío». Valores MIDI disponibles por camino.\n\n'+list(paths.map((v,i)=>v+' · '+scales[i].join(', ')))
-    case 'complete':return 'Gira, gira · '+fullLength+' s. La melodía de la última frase depende de las notas grabadas.\n\n'+list(lyrics.map((v,i)=>4*i+' s · '+v))+'\n\nA los 10 s, en «tren», la canción se corta sola: donde se cortaban las doce notas de voz. Se borran los recuerdos. 3 s de silencio. Aparece «¿Y luego, hijita?». Botón «Mantén pulsado para seguir cantando» (1,8 s; Espacio, Intro o ↑ también sirven). Al soltarlo lleno, la canción sigue desde ese punto y suenan doce campanadas de medianoche, una cada 1,9 s.\n\nRecuerdos del montaje, en orden de aparición.\n\n'+list(seen.map(([who,v],i)=>who+' — '+(i===3?'Aquí estamos.':v)))+'\n\nDesde los 20 s («ya llegó mi voz al río»): Mateo levanta la cámara de su papá y dispara. El revelado muestra la silla junto a la estufa ya vacía, mientras la revisora sigue marcando el compás. A los 28 s se vacía la silla de verdad.'
-    case 'postcards':return 'Un año después · 6 s por postal o avance manual.\n\n'+list(cards)
+    case 'complete':return [
+      'Gira, gira · '+fullLength+' s de música. Las cuatro notas de la última frase son las de la partida.',
+      list(lyrics.map((v,i)=>i*phraseLength+' s · '+v+(i>=4?' — '+chorus[i-4]:''))),
+      'A los '+draftLength+' s, en «tren», la canción se corta donde se cortaban las notas de voz. Se retiran la letra y los recuerdos. Queda el zumbido del trompo. A los 3 s aparece «¿Y luego, hijita?» sin voz.',
+      '«Mantén pulsado para seguir cantando». Mantener el botón, Espacio, Intro o ↑ durante 1,8 s. Soltar antes reinicia la barra. La canción continúa desde el corte. Se oyen doce campanadas, una cada 1,9 s.',
+      'Recuerdos antes y después del corte. Las fotos de la aurora ocupan los segundos 10, 12 y 14.',
+      list(seen.map(([who,v],i)=>who+' — '+(i===3?'Aquí estamos.':v))),
+      'Mateo entra tarde y una octava por debajo. La foto se revela delante de la escena mientras Odenht todavía está con Cecilia. Cuando se retira la foto, quedan los tres a solas. En el último verso la voz y la figura de Odenht se desvanecen juntas. La silla queda vacía durante la resonancia. Solo en el taller acompañan a Cecilia las voces de Mateo y Odenht.'
+    ].join('\n\n')
+    case 'postcards':return 'El amanecer se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.\n\n'+list(cards)
     case 'thanks':return 'Créditos y carta.\n\n'+titles.join('\n\n')+'\n\n'+carta+'\n\n**Tablón** · '+(real?'Firmas activadas':'Mensajes de ficción')+'\n\n'+list(tablon.map(n=>n.texto+' — '+(n.firma||'Un Thendon')))
     default:throw Error('Evento sin documentar '+t)
   }

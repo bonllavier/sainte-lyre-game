@@ -7,18 +7,19 @@ import {fabric,plate,halo} from './materials.js'
 export const bays=6
 export const spacing=2.64
 export const length=bays*spacing
-export function coach(scene,room){
+export function coach(scene,room,doorHaze){
   const dining=room==='dining'
   const music=room==='music'
   const mats={}
   for(const key of ['walnut','pine','runner','curtain','plaster']){
     mats[key]=new T.MeshLambertMaterial({map:fabric(key)})
   }
-  const brass=new T.MeshPhongMaterial({color:0xd6a65d,specular:0xffda9c,shininess:28})
+  const brass=new T.MeshPhongMaterial({color:0xb2804a,specular:0xffd893,shininess:34})
   const ebony=new T.MeshLambertMaterial({color:0x25150f})
   const cloth=new T.MeshLambertMaterial({color:0xe2d2aa})
-  const shade=new T.MeshBasicMaterial({color:0xffda94})
-  const light=new T.MeshBasicMaterial({color:0xffedbd})
+  const shade=new T.MeshBasicMaterial({color:0xffda94,map:fabric('silk')})
+  const light=new T.MeshBasicMaterial({color:0xffedbd,map:shade.map})
+  const gleam=new T.MeshBasicMaterial({map:halo,blending:T.AdditiveBlending,transparent:true,opacity:.56,depthWrite:false})
   const green=new T.MeshLambertMaterial({color:0x10332a})
   const berry=new T.MeshLambertMaterial({color:0x9f1525})
   // In the mirror coach the windows hold a pale reflection instead of clear glass.
@@ -59,15 +60,23 @@ export function coach(scene,room){
       ray.rotateY(a)
       add(ray,brass,x,1.244,z)
     }
-    haloAt(x*.96,1.21,z+.09,.94)
+    for(const [y,r] of [[.886,.056],[.918,.032],[1.103,.036],[1.377,.018]])
+      cylinder(brass,x,y,z,r*.74,r,.028)
+    haloAt(x*.96,1.21,z+.09,1.06)
+    if(!music){
+      const cast=new T.PlaneGeometry(.65,.58).rotateX(-Math.PI/2)
+      add(cast,gleam,x*.932,dining?.84:.815,z)
+    }
   }
   function seat(x,z,dir){
+    // Keep the two marked seats at the height of the ticket and coat.
+    const drop=room==='coach'&&x>0&&Math.abs(z+3.96)<1?0:.399
     box(ebony,x,.25,z,.99,.4,.65,.06)
     box(mats.pine,x,.47,z,1.014,.16,.74,.065)
-    box(ebony,x,.955,z-dir*.327,1.056,1.21,.175,.078,-dir*.093)
-    box(mats.pine,x,.952,z-dir*.25,1.018,1.16,.195,.091,-dir*.093)
-    box(mats.pine,x,1.45,z-dir*.233,1.036,.23,.25,.092)
-    box(cloth,x,1.455,z-dir*.096,.46,.216,.019,.008,-dir*.11)
+    box(ebony,x,.955-drop/2,z-dir*.327,1.056,1.21-drop,.175,.078,-dir*.093)
+    box(mats.pine,x,.952-drop/2,z-dir*.25,1.018,1.16-drop,.195,.091,-dir*.093)
+    box(mats.pine,x,1.45-drop,z-dir*.233,1.036,.23,.25,.092)
+    box(cloth,x,1.455-drop,z-dir*.096,.46,.216,.019,.008,-dir*.11)
     for(const sign of [-1,1]){
       box(ebony,x+sign*.499,.606,z,.065,.32,.57,.028)
       box(mats.walnut,x+sign*.499,.755,z,.084,.075,.62,.035)
@@ -92,8 +101,22 @@ export function coach(scene,room){
       if(![2,6].includes(i%7)) box(iron,-.918+i*.054,.975,-5.49,.031,.059,.197)
     }
     box(cloth,0,1.225,-5.58,.62,.4,.048,.015,-.12)
-    for(let i=0;i<9;i++) box(iron,0,1.153+i*.024,-5.54,.54,.004,.015)
+    // The first two phrases of Cecilia's draft, in steps from the bottom E.
+    const phrases=[[1,-4,2,-4,0,3,1],[1,0,-1,1,0,-1,-3,-4]]
+    phrases.forEach((notes,row)=>{
+      const y=1.26-row*.16
+      for(let i=0;i<5;i++)box(iron,0,y+i*.02,-5.53,.54,.002,.002)
+      notes.forEach((step,i)=>{
+        const x=-.226+i*.06
+        for(let k=-2;k>=step;k-=2)box(iron,x,y+k*.01,-5.53,.037,.002,.002)
+        add(new T.SphereGeometry(.012,8,4).scale(1,.74,.25).rotateZ(.32),iron,x,y+step*.01,-5.528)
+        box(iron,x+.01,y+step*.01+.027,-5.528,.003,.054,.002)
+      })
+    })
     for(const side of [-1,1]) lamp(side*.84,-5.4)
+    box(mats.curtain,0,.54,-4.73,.86,.11,.42,.042)
+    for(const x of [-.34,.34])for(const z of [-4.88,-4.58])
+      box(ebony,x,.25,z,.058,.5,.058)
   }
   box(ebony,0,-.047,0,3.55,.09,length)
   box(mats.plaster,0,2.765,0,3.55,.1,length)
@@ -114,9 +137,29 @@ export function coach(scene,room){
     for(let k=-1;k<=1;k++) box(mats.runner,0,.006,z+k*spacing/3,.99,.012,spacing/3)
     box(mats.walnut,0,2.68,z-spacing/2,3.5,.1,.123)
     box(brass,0,2.622,z-spacing/2,3.5,.014,.07)
-    box(ebony,0,2.663,z,.56,.079,1.2,.03)
-    box(brass,0,2.611,z,.51,.055,1.16,.025)
-    box(light,0,2.569,z,.46,.049,1.08,.022)
+    // Shallow barrel vault with dark ribs and inset brass fillets.
+    for(const side of [-1,1]){
+      for(let n=0;n<4;n++){
+        const angle=(n+.5)*.188
+        const x=side*(.51+1.12*Math.sin(angle)),y=1.588+1.12*Math.cos(angle)
+        const strip=new T.BoxGeometry(.219,.033,spacing).rotateZ(-side*angle)
+        add(strip,mats.plaster,x,y,z)
+        add(new T.BoxGeometry(.219,.078,.145).rotateZ(-side*angle),ebony,x,y,z-spacing/2)
+        add(new T.BoxGeometry(.219,.083,.035).rotateZ(-side*angle),brass,x,y,z-spacing/2)
+      }
+    }
+    cylinder(ebony,0,2.68,z,.36,.31,.068,20)
+    cylinder(brass,0,2.63,z,.32,.243,.06,20)
+    cylinder(light,0,2.531,z,.234,.116,.162,24)
+    cylinder(brass,0,2.437,z,.13,.097,.036,16)
+    cylinder(light,0,2.402,z,.087,.054,.042)
+    cylinder(brass,0,2.37,z,.061,.017,.039)
+    for(let k=0;k<12;k++){
+      const a=k*Math.PI/6
+      const rib=new T.CylinderGeometry(.005,.005,.20,5).rotateZ(-.606)
+      rib.translate(.178,0,0);rib.rotateY(a);add(rib,brass,0,2.531,z)
+    }
+    haloAt(0,2.43,z,1.6)
     for(const side of [-1,1]){
       const x=side*1.724
       box(mats.walnut,x,1.35,z-spacing/2,.141,1.14,.52)
@@ -126,17 +169,21 @@ export function coach(scene,room){
         box(ebony,x*.978,1.373,z+sign*1.061,.089,1.116,.08)
         for(let n=0;n<7;n++){
           const offset=n*.058
-          box(mats.curtain,x*.916+side*(n%2)*.033,1.397,z+sign*(.891+offset),.077,1.12,.085,.032,sign*(n-3)*.029)
+          cylinder(mats.curtain,x*.916+side*(n%2)*.026,1.397,z+sign*(.891+offset),.046,.045,1.12,8,sign*(n-3)*.029)
         }
         box(brass,x*.9,1.204,z+sign*1.084,.118,.055,.414)
         if(music){
           if(i===3&&side===-1)continue
+          if(i>=1&&i<=4){
+            seat(side*1.074,z+sign*.886,-sign)
+            continue
+          }
           box(mats.curtain,side*1.48,1.31,z+sign*.71,.16,2.62,1.41)
           for(let n=0;n<6;n++) cylinder(brass,side*1.26,1.06,z+sign*(.29+n*.17),.073,.073,1.5+n*.18)
         }else if(dining){
           box(mats.curtain,side*1.085,.5,z+sign*.886,.57,.165,.56,.061)
           box(ebony,side*1.085,.248,z+sign*.886,.38,.496,.4,.054)
-          box(mats.curtain,side*1.085,.832,z+sign*1.14,.57,.91,.11,.049)
+          box(mats.curtain,side*1.085,.75,z+sign*1.14,.57,.755,.11,.049)
           cylinder(cloth,side*1.01,.861,z+sign*.264,.164,.152,.034)
           cylinder(brass,side*.8,.854,z+sign*.257,.009,.009,.254,6,Math.PI/2)
           cylinder(berry,side*1.319,.963,z+sign*.301,.05,.029,.078)
@@ -155,6 +202,9 @@ export function coach(scene,room){
       cylinder(cloth,side*1.25,.83,z+.115,.088,.088,.011)
       cylinder(cloth,side*1.25,.875,z+.115,.061,.042,.084)
       cylinder(ebony,side*1.25,.914,z+.115,.052,.052,.007)
+      cylinder(brass,side*1.25,.916,z+.115,.062,.061,.004)
+      cylinder(ebony,side*1.25,.919,z+.115,.056,.056,.003)
+      add(new T.TorusGeometry(.027,.006,5,12),cloth,side*1.312,.881,z+.115)
       if((i+side)%3) luggage(x*.873,z+.284,i)
       for(let j=0;j<18;j++){
         const t=j/18
@@ -169,6 +219,26 @@ export function coach(scene,room){
   const doors={}
   const sign=plate(dining?'COMEDOR':music?'SALÓN':room==='night'?'COCHE 03':'COCHE 01')
   const frost=new T.MeshPhongMaterial({color:0x93b0ce,transparent:true,opacity:.26,depthWrite:false})
+  // Project the sightline through either end pane onto the distant landscape.
+  // A fixed stripe on the glass would drift off the rails as the camera moves.
+  if(doorHaze)frost.onBeforeCompile=shader=>{
+    shader.uniforms.doorHaze=doorHaze.horizon
+    shader.uniforms.condensation=doorHaze.condensation
+    shader.fragmentShader='uniform vec4 doorHaze; uniform float condensation;\n'+shader.fragmentShader.replace('#include <fog_fragment>',`
+      #include <fog_fragment>
+      if (doorHaze.w > 0.0) {
+        vec3 ray = -vViewPosition * mat3(viewMatrix);
+        float depth = doorHaze.w - sign(ray.z) * cameraPosition.z;
+        float height = cameraPosition.y + depth * ray.y / max(abs(ray.z), 0.001);
+        // Clear the foreground sooner than the hills above the track.
+        float haze = smoothstep(-2.22, -0.47, height) * (1.0 - smoothstep(-0.12, 4.3, height));
+        gl_FragColor = mix(gl_FragColor, vec4(doorHaze.rgb, 1.0), haze);
+      }
+      // Briefly frost the panes as the adjacent car takes the place of the track.
+      vec3 ice = doorHaze.rgb + .055 + .08 * normal.y;
+      gl_FragColor = mix(gl_FragColor, vec4(ice, 1.), condensation);
+    `)
+  }
   for(const end of [-1,1]){
     const z=end*length/2
     const door=new T.Group()
@@ -197,6 +267,11 @@ export function coach(scene,room){
       panel(brass,.414,1.093,side*.068,.029,.32,.029,.012)
       for(const h of [.954,1.232])panel(brass,.414,h,side*.05,.038,.039,.05)
       box(sign,0,2.38,z+side*.13,.704,.176,.025)
+      for(const h of [.25,.95,1.095,1.985]){
+        box(ebony,side*1.147,h,z-end*.149,1.023,.045,.032)
+        box(brass,side*1.147,h,z-end*.17,1.023,.009,.008)
+      }
+      for(const x of [.65,1.64])box(ebony,side*x,1.109,z-end*.148,.043,1.78,.026)
       box(ebony,side*1.05,1.39,z-end*.153,.53,.787,.05)
       box(plate('026'),side*1.05,1.44,z-end*.187,.412,.124,.031)
     }
@@ -208,5 +283,5 @@ export function coach(scene,room){
     scene.add(new T.Mesh(mesh,mat))
   }
   }
-  return {light,shade,glow,glass,doors}
+  return {light,shade,glow,glass,doors,gleam}
 }

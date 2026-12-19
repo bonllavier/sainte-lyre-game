@@ -1,5 +1,5 @@
 import {murmurs} from './murmur.js'
-import {render,rate} from './song.js'
+import {render,rate,draftLength} from './song.js'
 import {download} from './cylinder.js'
 import {cylinder} from './cylinder.js'
 import {soundtrack} from './ost.js'
@@ -51,7 +51,8 @@ export function railway(){
     const token=serial, bankData=await bank
     if(!exportFile&&token!==serial)return
     if(!bankData){console.warn('No se cargaron los timbres');return}
-    const pcm=render(bankData,mode,state.path,state.notes)
+    const live=mode==='finale'&&!exportFile
+    const pcm=render(bankData,live?'full':mode,state.path,state.notes,false,live)
     if(exportFile)return download(pcm,rate,mode==='backing')
     const buf=ctx.createBuffer(1,pcm.length,rate)
     buf.copyToChannel(pcm,0)
@@ -61,8 +62,9 @@ export function railway(){
     src.connect(gain).connect(ctx.destination)
     playing={src,gain}
     const start=ctx.currentTime
-    src.start(start,offset)
-    if(mode==='full')return ()=>ctx.state==='running' ? ctx.currentTime-start+offset : undefined
+    if(live&&!offset)src.start(start,0,draftLength)
+    else src.start(start,offset)
+    if(live||mode==='full'||mode==='memo')return ()=>ctx.state==='running' ? ctx.currentTime-start+offset : undefined
   }
 
   function note(frequency,delay=0,length=.45,level=.67,type='sine'){
@@ -154,7 +156,7 @@ export function railway(){
   }
   // Wind over the viaduct: soft noise with a slowly moving filter.
   let gust
-  function wind(on,level=1){
+  function wind(on,level=1,fade=level<1?.09:.9){
     if(!gust&&!on)return
     if(!gust){
       const source=noise(6,(t,i)=>Math.min(1,t*30,(1-t)*30)*.5+.5)
@@ -171,7 +173,7 @@ export function railway(){
       source.start();sweep.start()
       gust=level
     }
-    gust.gain.setTargetAtTime(on?2.4*level:0,ctx.currentTime,level<1?.09:.9)
+    gust.gain.setTargetAtTime(on?2.4*level:0,ctx.currentTime,fade)
   }
   const engineTone=ctx.createOscillator(),engineLevel=ctx.createGain()
   engineTone.frequency.value=68;engineLevel.gain.value=0
@@ -234,6 +236,21 @@ export function railway(){
     scrape,
     hum,
     steps,
+    depart(){
+      const now=ctx.currentTime
+      rails.gain.setTargetAtTime(.29,now,1.55)
+      loop.playbackRate.setValueAtTime(.32,now)
+      loop.playbackRate.setTargetAtTime(.9,now,3.7)
+    },
+    // Muffled by the carriage glass. The last contact is cloth on snow.
+    platformStep(landing){
+      const source=noise(landing?.27:.12,t=>Math.exp(-6*t))
+      const filter=ctx.createBiquadFilter(),gain=ctx.createGain()
+      filter.frequency.value=landing?1050:690
+      gain.gain.value=landing?1.04:.78
+      source.connect(filter).connect(gain).connect(volume)
+      source.start()
+    },
     footfall(snow,pan){
       const length=snow?.34:.14
       const source=noise(length,t=>Math.exp(-5*t)*(snow?.5+.5*Math.sin(19*t)**2:1))

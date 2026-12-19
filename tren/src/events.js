@@ -12,10 +12,10 @@ export function event(part,{s,scene,audio,story,button,add,panel,next,save,backg
   let update=null,key=null
   const card=(title,text,style='')=>panel(title,text,'task game '+style)
   const go=(c,text='Continuar →')=>button(c,text,next,'advance')
-  const animate=(seconds,frame,end)=>{
+  const animate=(seconds,frame,end,maxStep=Infinity)=>{
     let t=0
     update=dt=>{
-      t+=dt
+      t+=Math.min(dt,maxStep)
       frame(clamp(t/seconds),t)
       if(t>=seconds){update=null;end()}
     }
@@ -42,20 +42,71 @@ export function event(part,{s,scene,audio,story,button,add,panel,next,save,backg
       fadeMessage('Zúrich  ·  24 de diciembre  ·  20:36')
       animate(8,()=>{},next)
       break
-    case 'depart':
+    case 'depart':{
       story.replaceChildren()
       audio.hiss()
-      animate(4.9,()=>{},next)
+      audio.depart()
+      if(!scene)fadeMessage('Junto a la ventanilla, Cecilia ve a un niño correr saludando a su papá. El niño tropieza. Cecilia se inclina hacia el cristal. Su mamá lo ayuda a levantarse y él vuelve a saludar.')
+      const steps=[2.24,2.53,2.82,3.11,3.39,3.68,3.97,4.25,4.54,5.12]
+      let i=0
+      animate(part.seconds,(_,t)=>{
+        if(t>=steps[i]){
+          audio.platformStep(i===steps.length-1)
+          i++
+        }
+      },next)
       break
+    }
     case 'voicenote':{
       const c=card('Nota de voz','0:'+draftLength,'voice')
       const wave=add(c,'div','','wave')
+      wave.setAttribute('aria-hidden','true')
       for(let i=0;i<72;i++)add(wave,'i').style.height=(6+55*Math.abs(Math.sin(.175*i)*Math.sin(5*i)))+'px'
-      sound(null);audio.song('memo',s)
+      const duration=c.querySelector('p')
+      const memo={take:0,listen:0,played:0,tap:0,off:0}
+      if(scene)scene.memo=memo
+      sound(null)
+      let time=0,started=false,clock=null
+      const ease=(t,a,b)=>{
+        const u=clamp((t-a)/(b-a))
+        return u*u*(3-2*u)
+      }
+      // Only the recording uses the audio clock. Picking up and pocketing
+      // the phone must also work when audio is muted or still loading.
+      update=dt=>{
+        time+=Math.min(dt,.12)
+        memo.take=ease(time,.04,1)
+        memo.tap=ease(time,.94,1.08)-ease(time,1.08,1.2)
+        if(!started&&(!scene||time>=1.76)){
+          started=true
+          audio.song('memo',s).then(read=>{clock=read})
+        }
+        if(clock!==null){
+          memo.played=Math.max(memo.played,clock?.()??(memo.played+dt))
+          const progress=clamp(memo.played/draftLength)
+          wave.style.setProperty('--played',progress*100+'%')
+          const remaining='0:'+String(Math.ceil(draftLength*(1-progress))).padStart(2,'0')
+          if(duration.textContent!==remaining)duration.textContent=remaining
+        }
+        memo.listen=ease(time,1.16,1.82)*(1-ease(memo.played,draftLength+.12,draftLength+.74))
+      }
       const erase=button(c,'Borrar',()=>{
-        audio.stopSong();sound('anden')
-        audio.note(295,0,.08)
-        next()
+        audio.stopSong()
+        erase.disabled=true
+        if(!scene){audio.note(295,0,.08);sound('anden');next();return}
+        const {listen,take}=memo
+        const press=.45*listen+.32*(1-take)
+        animate(press+1.04,(_,t)=>{
+          memo.listen=listen*(1-ease(t,0,.45))
+          const after=t-press
+          memo.take=(take+(1-take)*ease(t,0,.32))*(1-ease(after,.26,1.04))
+          memo.tap=ease(after,0,.14)-ease(after,.14,.29)
+          if(after>=.14&&!memo.off){
+            memo.off=1
+            audio.note(295,0,.08)
+            c.classList.add('deleted')
+          }
+        },()=>{sound('anden');next()},.12)
       },'erase')
       key=k=>k===' '&&(erase.click(),true)
       break

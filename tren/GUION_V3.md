@@ -1,5 +1,116 @@
 # El tren de Sainte-Lyre · Guion v3
 
+## 24. Revisión 4.1 · Con mimo: quién es Cecilia por dentro
+
+**17 de diciembre de 2026 · Revisión 4.1 implementada.** Esta sección manda sobre la 23 donde no coincidan. Todos los cambios indican la escena, la línea de anclaje que ya existe en `src/story.js` (o en `thendones.js`) y el texto exacto. Después de implementarlos, regenerar [GUION_JUGABLE.md](GUION_JUGABLE.md) con `node tools/guion.mjs`. **No editar GUION_JUGABLE.md a mano**: es una transcripción del código.
+
+### 24.1. Lo que hay que saber de Cecilia para esta revisión
+
+Datos que aportó el creador, que es amigo de Thendo, y su lista pública de juegos. La ficha completa está en la carpeta privada del creador. No copiar aquí datos sensibles: este documento podría publicarse.
+
+- **Introvertida, pero con la gente correcta se abre muchísimo.** En directo puede hablar horas; en persona necesita un rato.
+- **Le cuesta un poco cantar en público**, aunque no le disgusta: es falta de costumbre. Le gusta sobre todo **cantar en coro**, más que componer.
+- **Se exige demasiado.** Sobrepiensa con algunos juegos (no con todos) y por eso a veces llora. Frase suya: «La paciencia no es mi mayor virtud».
+- **Hay un tema sensible**, anotado solo en la ficha privada del creador. Ver 24.6: aquí solo sirve para **dar consuelo**, nunca para asustar.
+
+### 24.2. Tres reglas para usar sus datos reales
+
+1. **Solo si la escena lo pide** y suena a cómo habla Cecilia: humor seco, en el momento justo. Un dato real tiene que poder decirse sin explicar de dónde sale.
+2. **La lista de juegos es una referencia menor**, no el eje de la historia. Como mucho, un guiño por escena, y en muchas escenas ninguno.
+3. **Celeste aparece una sola vez** (24.4). Repetirlo lo gastaría.
+
+Se descartan a propósito: el guiño a *SEASON: A Letter to the Future* (no hay un sitio natural, y la carta de Odenht ya funciona sola), cualquier nombre del chat, y meter juegos en el banco o en la canción.
+
+### 24.3. Introversión y cantar en público: el arco de «a oscuras es más fácil»
+
+Sostiene el clímax sin cambiar la historia: Cecilia solo puede cantar delante de otros cuando esos otros la acompañan, no cuando la miran.
+
+| # | Escena | Anclaje (línea que ya existe) | Cambio |
+|---|---|---|---|
+| 1 | Reflejo (`espejo`) | Después de `Cecilia\|Hola, Mateo. No. «¡Mateo!», con abrazo. ¿O sin abrazo? Quince años sin vernos.` | **Añadir:** `Cecilia · Piensa\|En directo hablo horas. En persona necesito diez minutos de calentamiento.` |
+| 2 | Mateo (`amigo`) | `Andén\|No hace falta ensayar nada. Se abrazan. El panetón queda un poco aplastado.` | **Sustituir por:** `Andén\|No hace falta ensayar nada. Ni los diez minutos de calentamiento. Se abrazan. El panetón queda un poco aplastado.` |
+| 3 | Apagón (`apagon`) | Después de `Cecilia\|Cantando. Bueno, cantamos las dos.` | **Añadir:** `Cecilia · Piensa\|A oscuras es más fácil cantar. Nadie te mira.` |
+| 4 | Taller (`caja`) | Antes de `Taller\|Faltan segundos para las doce. Cecilia cierra los ojos…` | **Añadir:** `Cecilia · Piensa\|Cierro los ojos. Como en el túnel: a oscuras es más fácil.` |
+
+### 24.4. El coro del final: no cantar sola
+
+Es la propuesta 3, adaptada: como le cuesta cantar en público, **el coro no es público, es compañía**. Nadie se planta delante a mirarla. Se suman voces a su lado, sin que ella abra los ojos, y la letra se cumple: «y no estaba sola en el frío». **Recurso:** cobro de lo plantado (Chéjov). Mateo avisó en la posdata de su carta: «Sigo desafinando hasta cuando silbo. **No me pidas los coros.**»
+
+**Línea de tiempo dentro de `complete`** (tiempo de la canción; el corte de los 10 s y el «¿Y luego, hijita?» de la §23.4 no cambian):
+
+| Tiempo | Verso | Qué pasa | Texto en pantalla (en el `small` de la canción) |
+|---|---|---|---|
+| 10–16 s | «…que yo no conozco el frío» | Sigue el montaje de recuerdos, como ahora. | Las citas actuales. |
+| 16 s | «Gira, gira, zumbayllu» (2.ª vez) | **Entra Mateo en los coros**: voz grave, una octava por debajo, un pelín desafinada y algo tarde en cada frase. | `Mateo hace los coros. Desafina. No para.` |
+| 20 s | «ya llegó mi voz al río» | La foto de Mateo con la silla vacía (§23.4, sin cambios). | Texto actual de la foto. |
+| 24 s | «me bajé del tren de nieve» | **Fuera, al otro lado del escaparate**, se suma un murmullo bajito: la vecina de la panadería y Herr Baumann, que esta vez está despierto. No se ven caras, solo siluetas empañadas. | `Al otro lado del escaparate, alguien tararea bajito. Luego otro. Herr Baumann, despierto.` |
+| 28 s | «y no estaba sola en el frío» | **Odenht canta este último verso con ella**, con la voz vieja (modo `old` de `song.js`), mientras se desvanece como ya está programado. | `Odenht canta el último verso con ella.` |
+
+**Audio para GPT** (`song.js` / `render`, modo `full`):
+- Desde la frase 4: una segunda voz de Mateo, una octava por debajo, amplitud ~0,35, con un retraso de ~60 ms y una desafinación de −15 a −25 cents.
+- Desde la frase 6: un coro de «m» (boca cerrada) a dos voces, terceras por debajo, amplitud ~0,2.
+- En la frase 7: la voz de Odenht al unísono, con el vibrato y el ruido del modo `old` pero **sin** su bajada de 5 semitonos (`pitch-=5`): mismo tono que Cecilia. Que se apague junto con `seated`.
+- Mantener la voz de Cecilia siempre delante. Las descargas «Guardar canción» y «Pista para cantar» no llevan el coro: es solo del momento.
+
+**Después de la canción** (escena `caja`):
+
+| # | Anclaje | Cambio |
+|---|---|---|
+| 5 | Después de `Cecilia\|(abre los ojos) ¿Oíste? Al final sí me salió el…` y antes de `Taller\|La silla junto a la estufa está vacía…` | **Añadir:** `Taller\|En el escaparate, empañado, quedan las marcas de varias narices. Quien fuera, ya se ha ido. Igual de tímido que ella.` |
+| 6 | Después de `Mateo\|Es mi instrumento. No me juzgues.` | **Añadir:** `Cecilia\|Y cantaste los coros.` / `Mateo\|Te dije que no me los pidieras.` / `Cecilia\|No te los pedí.` |
+
+### 24.5. Datos reales solo donde son naturales (propuestas 1, 2, 4, 5 y 6)
+
+Cada uno tiene su razón para estar ahí.
+
+| # | Escena | Anclaje | Cambio | Por qué ahí |
+|---|---|---|---|---|
+| 7 | Llamada de Mateo (`llamada`) | Entre `Mateo\|Porque la estás mirando con los ojos… Aguanta quieta tres segundos. Después me cuentas.` y `Cecilia\|¿Qué tiene de especial tu cámara?` | **Añadir:** `Cecilia\|Tres segundos. La paciencia no es mi mayor virtud.` / `Mateo\|Ya lo sé. Por eso te mandé una cámara que tarda.` | Es su frase, dicha con su humor, y prepara «Lo especial es esperar». |
+| 8 | Misterio del panetón (`paneton`) | Después de `Cecilia\|Tres datos antes de acusar a nadie. Uno a la vez.` | **Añadir:** `Cecilia · Piensa\|Como en Ace Attorney, pero con migas.` | Es un juicio de broma; le encantaron los «chistes malos» de Phoenix Wright. |
+| 9 | Leyenda (`leyenda`) | Después de `Coche 01\|Se vuelve a dormir. En dos segundos ronca.` | **Añadir:** `Cecilia · Piensa\|No, el cerdito se durmió de nuevo.` | Su frase de *The Last Campfire*. Humor de agotamiento justo antes de «Atar cabos». |
+| 10 | Taller (`caja`) | Después de `Mateo\|Tetera afinada. Hay diferencia.` | **Añadir:** `Mateo\|(señala la foto clavada) Ese verano me ganaste al Mario Kart con Wario. Todavía no lo entiendo.` / `Cecilia\|Wario no se explica. Se respeta.` / `Mateo\|Y encontraste todos los Poes del Zelda. Yo ni uno, y eso que me los señalabas en la pantalla.` / `Cecilia\|Con el dedo. Pegado al vidrio.` | Es la foto del último verano en el barrio: los recuerdos salen de un objeto, no de una lista. Datos reales: Wario es su favorito y de niña encontró todos los Poes de Twilight Princess. |
+| 11 | Avalancha de los Thendones (`thendones.js`, `flood`) | `Un Thendon\|Gracias por enseñarme que se puede llorar con un juego y volver al día siguiente a terminarlo.` | **Sustituir por:** `Un Thendon\|Lloraste con GRIS, con Before Your Eyes y hasta con Minecraft. Y al día siguiente volviste.` | Son los Thendones quienes recuerdan, y llega cuando Cecilia acaba de llorar porque no le sale. |
+| 12 | Avalancha (`flood`) | Después de la línea anterior | **Añadir:** `Otra Thendon\|De todas las veces que te caíste en Celeste, no nos acordamos de ninguna. Nos acordamos de la cima.` | **El único momento de Celeste.** Es exacto: Cecilia acaba de fallar dos veces en la misma nota y se siente insuficiente. Una montaña que se sube cayéndose miles de veces es lo que necesita oír. Ella no dice nada al respecto; su respuesta ya escrita («Me están usando mi propia frase») sirve igual. |
+| 13 | Tablón «Para un día difícil» (`tablon`) | `Siempre le encuentras una salida a todo. Hasta a un jefe final imposible.` | **Sustituir por:** `Todas las estrellas del castillo de Mario «para ser principiante». Eres mejor de lo que te crees.` | El tablón es para los días en que teme no ser suficiente. Cita su propia reseña. |
+
+**Decisión del creador.** Usar los guiños sin cifras de partidas ni nombres del chat.
+
+### 24.6. Lo sensible: consuelo, no miedo (propuesta 7)
+
+**Principio:** que llore por cariño, no por angustia. El juego nunca nombra enfermedades, nunca insinúa que a la abuelita o al papá les pase algo, y en ningún futuro posible falta la abuelita. El tema de la memoria aparece al revés: **se guarda, se canta, no se pierde**.
+
+| # | Escena | Anclaje | Cambio | Por qué |
+|---|---|---|---|---|
+| 14 | Banco (`grandmaMemory`, línea 1 de `story.js`) | `Revisora\|¿Sabes lo que más me ha gustado? Cuando tu abuelita me dijo «cuídemela». Hacía muchísimos años que no oía su voz.` | **Sustituir por:** `Revisora\|¿Sabes lo que más me ha gustado? Cuando tu abuelita me dijo «cuídemela». Se me había olvidado lo bonito que lo dice.` | La versión actual da a entender que en el futuro la abuelita ya no está, justo su miedo. La nueva dice lo contrario: sigue ahí. **Conservar la variable `grandmaMemory`**: `finale.js` y `debug.js` la usan para cambiar la imagen. |
+| 15 | Banco (variante `tale` 1) | `Revisora\|En el salón, cuando contaste lo del patio, por un momento volví a oír a la abuela.` | **Sustituir por:** `Revisora\|En el salón, cuando contaste lo del patio, me acordé de su «¿y luego?». Lo sigue preguntando, ¿sabes? Nunca se cansa.` | En el futuro de Odenht, la abuelita **sigue preguntando**. |
+| 16 | Amanecer (`caja`, 06:00) | Después de `Taller · 06:00\|Cecilia contesta… Por encima de todos, su abuelita pregunta si ya llegó.` y **antes** de `Cecilia\|Ya llegué, abuelita.` | **Añadir:** `Taller · 06:00\|Al fondo, alguien ha puesto la nota 13 en el altavoz. Su abuelita la canta por encima, entera, sin equivocarse en el luego.` | La memoria celebrada: la abuelita se sabe la canción entera. Es solo narración: **no** usar audio de su voz ni sintetizarla. |
+
+**Revisado y que se queda igual:**
+- «Hasta que un año ya no hubo nadie en el banco» habla del amigo de Odenht, no de la familia, y es ambiguo.
+- La llamada del balcón, la nota de voz de la abuelita y el papá no se tocan.
+- El balcón sigue terminando en «Llámame cuando llegues».
+
+### 24.7. Lo que no cambia
+
+- El corte en la nota de siempre y el «¿Y luego, hijita?».
+- Las campanas.
+- El nombre de Odenht en el billete y el anagrama de Thendo.
+- Las dos medianoches.
+- Los regalos.
+- La dedicatoria final.
+
+La lista de juegos no entra en el banco, ni en la canción, ni en la carta de Odenht.
+
+### 24.8. Notas técnicas para GPT
+
+- **`caja` (`finale.js`, `direction`):** los índices fijos `[1,4,7]` (`closeDetail`) y `[3,10,11,12]` (`rack`/`box`) cuentan desde el inicio de la escena. Las cuatro líneas nuevas del 24.5 (#10) van **después** de la línea 6 (`Tetera afinada`): revisar que los planos del cajón y de la estantería siguen cayendo en las líneas correctas. Lo más seguro es buscar por texto, como ya se hace con `launch` y `whistle`.
+- **Amanecer:** se localiza por el prefijo `Taller · 06:00|`; añadir líneas no rompe nada.
+- **`flood`:** pasa de 15 a 16 mensajes; el ritmo se ajusta solo.
+- **Coro:** ver la tabla del 24.4. Si el banco de timbres no da para dos voces más, basta con la de Mateo en los coros y el texto del escaparate.
+- **Pruebas:** F8 → «Canción y desaparición» (coro) y «Las doce en Lima» (#16). Luego, `node tools/guion.mjs --check`.
+
+---
+
 ## 23. Revisión 4.0 · Para que llore: Odenht, las dos medianoches y el luego
 
 **17 de diciembre de 2026.** Esta revisión ya está aplicada en el código (`src/story.js`, `finale.js`, `sound.js`, `epilogue.js`, `lastLeg.js`, `main.js`, `debug.js`) y en [GUION_JUGABLE.md](GUION_JUGABLE.md), regenerado con `node tools/guion.mjs`. **Manda sobre todo lo anterior**, incluidas la sección 20 y el apartado 22.3: la revisora ya no es literalmente Cecilia.
@@ -2850,7 +2961,7 @@ Ya están cambiadas en el juego y en las secciones anteriores.
 | Epílogo · Inés | «para que haga juego» | «para que haga juego con el primero» | Recuerda el punto mal del primer gorro. |
 
 ### 21.6 Cómo leer este documento
-Las secciones se fueron sumando. Cuando dos no coinciden, **manda la más nueva**: 23 > 22 > 21 > 20 > 19 > 18 > 17 > 16 > 15 > 12 > 11 > 1–10. La versión más fiel de la historia completa es el propio `src/story.js`, que ya incluye todas las revisiones.
+Las secciones se fueron sumando. Cuando dos no coinciden, **manda la más nueva**: 24 > 23 > 22 > 21 > 20 > 19 > 18 > 17 > 16 > 15 > 12 > 11 > 1–10. La versión más fiel de la historia completa es el propio `src/story.js`, que ya incluye todas las revisiones.
 
 ---
 

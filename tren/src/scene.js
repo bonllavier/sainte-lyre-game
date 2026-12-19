@@ -1,3 +1,6 @@
+import {passengers} from './passengers.js'
+import {carriageCast} from './carriageCast.js'
+import {firs,skyPanel,textureView} from './railwayArt.js'
 import {tunnel,entryDuration} from './tunnel.js'
 import {workshop} from './workshop.js'
 import {procession} from './procession.js'
@@ -11,7 +14,8 @@ import {person} from './people.js'
 import * as T from 'three'
 import {coach,spacing,length} from './coach.js'
 
-function landscape(scene){
+const panoramaDistance=48
+function landscape(scene,doorHaze){
   const outside=new T.Group()
   scene.add(outside)
   const moving=[]
@@ -26,60 +30,77 @@ function landscape(scene){
     outside.add(mesh)
     moving.push({mesh,speed,span})
   }
+  // The end door looks down the line. Sleepers use the speed of the
+  // closest snow, while the village moves by a fraction of a window.
+  const line=new T.Group()
+  outside.add(line)
+  for(const x of [-.735,.735]){
+    const rail=new T.Mesh(new T.BoxGeometry(.095,.16,68),new T.MeshBasicMaterial({color:0xbbcde2}))
+    rail.position.set(x,-.26,-38)
+    line.add(rail)
+  }
+  const ties=new T.InstancedMesh(new T.BoxGeometry(2.34,.09,.22),new T.MeshBasicMaterial({color:0x19283d}),90)
+  for(let i=0;i<90;i++)ties.setMatrixAt(i,new T.Matrix4().makeTranslation(0,-.376,-5-.72*i))
+  line.add(ties)
+  const bed=new T.Mesh(new T.BoxGeometry(9,.65,68),new T.MeshBasicMaterial({color:0x607faa}))
+  bed.position.set(0,-.71,-38);line.add(bed)
+  const beyond=new T.Mesh(new T.PlaneGeometry(82,27),skyPanel('rail/aldeas',0x9ebdd0,scene.background,.37))
+  beyond.position.set(0,2,-panoramaDistance)
+  line.add(beyond)
+  const views=[]
   for(const side of [-1,1]){
-    for(let i=0;i<2;i++){
-      const ridge=(o,j)=>{
-        const height=12+Math.sin(j*4.8)*6+Math.sin(j*.83)*4
-        o.position.set(side*(55-i*18),-14-i*2,j*7-157)
-        o.rotation.y=j
-        o.scale.set(14,2*(height+10-i*4),13)
+    const mat=skyPanel('rail/aldeas',0xa2c5e0,scene.background,.46)
+    // Independent UV transforms share the decoded panorama. Mapping by
+    // heading instead of linear distance avoids stretched houses at a glance.
+    mat.map=textureView('rail/aldeas')
+    mat.map.wrapS=T.MirroredRepeatWrapping
+    const panel=new T.PlaneGeometry(152,37,64,1)
+    const uv=panel.attributes.uv
+    for(let i=0;i<uv.count;i++)uv.setX(i,.5+Math.atan(panel.attributes.position.getX(i)/36)/2.21)
+    const alps=new T.Mesh(panel,mat)
+    views.push(alps)
+    alps.rotation.y=-side*Math.PI/2
+    alps.position.set(side*36,3.85,0)
+    outside.add(alps)
+    for(const [depth,count,speed] of [[8,11,8],[15,13,6.6],[26,16,4.4]]){
+      const trees=[],span=56
+      for(let k=-2;k<2;k++)for(let j=0;j<count;j++){
+        const h=3.25+.068*depth+Math.sin(81*j+side)*1.78
+        const z=(j/count+k)*span+Math.sin(j*4+side)*1.75
+        trees.push([side*(depth+Math.cos(4*j)*1.95),-1.65,z,h,-side*Math.PI/2])
       }
-      scatter(new T.ConeGeometry(1,1,5),i?0x264566:0x6384a1,45,ridge,.6,32)
-      scatter(new T.ConeGeometry(1,1,5),i?0xa7bed3:0xdde8ef,45,(o,j)=>{
-        ridge(o,j)
-        o.position.y+=o.scale.y*.39
-        o.scale.multiplyScalar(.238)
-      },.6,32)
+      moving.push({mesh:firs(outside,trees,depth<10?0x819ab5:0x9dbada),speed,span})
     }
-    // Alternate open stretches of track with dense stands of snow-laden firs.
-    const tree=new T.LatheGeometry([
-      [0,-.44],[.97,-.43],[.51,-.22],[.87,-.29],[.36,-.03],
-      [.72,-.11],[.26,.14],[.54,.045],[.16,.29],[.34,.2],[0,.5]
-    ].map(v=>new T.Vector2(...v)),7)
-    const colors=[]
-    const coords=tree.attributes.position
-    for(let k=0;k<coords.count;k++){
-      const level=k%11
-      const snow=[3,5,7,9,10].includes(level)
-      const tint=new T.Color(snow?0x839db6:0x081828)
-      tint.multiplyScalar(.53+.36*Math.cos(k*.8))
-      colors.push(...tint)
-    }
-    tree.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-    scatter(tree,0xffffff,105,(o,j)=>{
-      const i=j%21
-      const height=6.2+Math.sin(i*77)*2.5
-      o.position.set(side*(9+Math.cos(i)*2.8),height*.43-1.65,j*2.1-110)
-      o.scale.set(1.1,height,1.1)
-    },8,44.1)
-    scatter(new T.BoxGeometry(.013,.009,.063),0xe7f6ff,650,(o,j)=>{
+    scatter(new T.BoxGeometry(.013,.012,.046),0xe7f6ff,800,(o,j)=>{
       const n=j%130
       o.position.set(side*(3.5+Math.cos(n*1337)*1.2),1.6+Math.sin(n*87)*2.2,j*.085-31)
-      o.rotation.x=.085
+      o.rotation.x=.18
     },10,11.05)
   }
-  const bank=new T.Mesh(new T.PlaneGeometry(250,250),new T.MeshBasicMaterial({color:0x809ab6}))
+  // Stop the snow below the painted hills. Otherwise the ground draws
+  // a straight horizon across the distant meadows and hides the track.
+  const drifts=new T.PlaneGeometry(74,178,42,24)
+  const pts=drifts.attributes.position,shades=[]
+  for(let i=0;i<pts.count;i++){
+    const x=pts.getX(i),z=pts.getY(i)
+    const slope=T.MathUtils.smoothstep(Math.abs(x),4,9)
+    const rise=.24*Math.sin(x*1.05+z*.38)+.18*Math.sin(z*.58-x*.67)
+    pts.setZ(i,rise*slope-5*T.MathUtils.smoothstep(Math.abs(x),26,37))
+    const shade=.75+rise*.36
+    shades.push(.129*shade,.233*shade,.373*shade)
+  }
+  drifts.setAttribute('color',new T.Float32BufferAttribute(shades,3))
+  const bank=new T.Mesh(drifts,new T.MeshBasicMaterial({vertexColors:true}))
   bank.rotation.x=-Math.PI/2
-  bank.position.y=-1.5
+  bank.position.y=-1.28
   outside.add(bank)
   // Blend only the distant scenery into the clear color, after tone mapping.
   // View depth alone would leave the ground visible at the edges of wide screens.
-  const horizon={value:new T.Color()}
-  const mist={value:0}
+  const horizon={value:new T.Color(0x506783).convertLinearToSRGB()}
   for(const mesh of outside.children){
+    if(!mesh.material?.fog)continue
     mesh.material.onBeforeCompile=shader=>{
       shader.uniforms.horizonColor=horizon
-      shader.uniforms.mistStrength=mist
       shader.vertexShader='varying vec3 landscapePosition;\n'+shader.vertexShader.replace(
         '#include <project_vertex>',
         '#include <project_vertex>\nlandscapePosition = mvPosition.xyz;'
@@ -87,19 +108,26 @@ function landscape(scene){
       shader.fragmentShader=`
         varying vec3 landscapePosition;
         uniform vec3 horizonColor;
-        uniform float mistStrength;
       `+shader.fragmentShader.replace('#include <fog_fragment>',`
         #include <fog_fragment>
-        float distanceFade = smoothstep(12.0, 51.0, length(landscapePosition));
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, horizonColor, distanceFade * mistStrength);
+        float distanceFade = smoothstep(5.0, 41.0, length(landscapePosition));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, horizonColor, distanceFade);
       `)
     }
   }
-  return (t,dark,bridge,inCoach)=>{
+  return (t,dark,bridge,inCoach,camZ,shift)=>{
     outside.visible=!dark&&!bridge
-    horizon.value.copyLinearToSRGB(scene.background)
-    mist.value=inCoach ? 1 : 0
-    for(const {mesh,speed,span} of moving) mesh.position.z=t*speed%span
+    line.visible=inCoach
+    ties.position.z=t*8%.72
+    // Crossing recentres both coaches. Keep the far ridge at infinity and
+    // carry the same origin shift into the near layers in both directions.
+    for(const view of views)view.position.z=camZ
+    views[0].material.map.offset.x=.26+t*.004
+    views[1].material.map.offset.x=-.12-t*.004
+    bank.position.z=camZ
+    const {r,g,b}=horizon.value
+    doorHaze.horizon.value.set(r,g,b,outside.visible&&inCoach?panoramaDistance:0)
+    for(const {mesh,speed,span} of moving)mesh.position.z=T.MathUtils.euclideanModulo(t*speed+shift,span)
   }
 }
 
@@ -188,6 +216,10 @@ export function createScene(canvas){
     actor.group.position.set(0,0,z)
     actor.animate(elapsed,false)
     actor.head.rotation.set(-Math.atan2(height,distance)+.014*Math.sin(elapsed*2),.036*Math.sin(elapsed*.87),.026*Math.sin(elapsed*.53))
+    const respond=Math.max(0,Math.sin(elapsed*1.79))**4
+    actor.head.rotation.x+=.071*respond
+    actor.body.rotation.z=.016*Math.sin(elapsed*1.55)
+    actor.arms[0].rotation.x-=.42*respond
     if(actor.lantern)actor.lantern.material.color.set(outside||state.room==='night'?0xff250d:state.green?0x47fc81:0xffc253)
     camera.position.set(0,eyes+height,z+distance)
     camera.lookAt(0,eyes-.144*scale,z)
@@ -198,6 +230,7 @@ export function createScene(canvas){
     bounce.intensity=(dark?.26:1.05)*scale*scale
   }
   const cabins=new Map()
+  const doorHaze={horizon:{value:new T.Vector4()},condensation:{value:0}}
   let interior,platform,walk,desk,elapsed=0
   function changeRoom(room){
     if(room==='station'){platform??=station();state.room=room;return}
@@ -214,26 +247,21 @@ export function createScene(canvas){
     if(!cabins.has(room)){
       const group=new T.Group()
       scene.add(group)
-      const guests=[]
-      const people={coach:[[.24,4,'guide'],[-.25,.2,'singer']],dining:[[.31,3.5,'clerk'],[-.24,4,'singer'],[-.24,.25,'child'],[.25,-3.9,'guide']],night:[[.25,4,'author'],[-.25,.2,'singer'],[-.25,-3.9,'guide']],music:[[.27,-3.9,'guide']]}
-      for(const [x,z,kind] of people[room]||[]){
-        const guest=person(group,x,z,kind)
-        guest.group.rotation.y=-x*.55
-        guests.push(guest)
-      }
-      cabins.set(room,{group,guests,stage:staging(group,room),animate:details(group,room),...coach(group,room)})
+      const cast=carriageCast(group,room)
+      const lampColor=new T.Color(room==='night'?0x99dcff:room==='dining'?0xffce86:0xffb873)
+      cabins.set(room,{group,lampColor,...cast,crowd:passengers(group,room),stage:staging(group,room),animate:details(group,room),...coach(group,room,doorHaze)})
     }
     return cabins.get(room)
   }
-  const move=landscape(scene)
   const sky=aurora(scene)
   const flash=new T.PointLight(0xffe8a5,0,14,1)
   scene.add(flash)
 
-  const blue=new T.Color(0x35597b)
+  const blue=new T.Color(0x1a3353)
   const night=new T.Color(0x0a162b)
   const black=new T.Color(0x01030b)
   scene.background=blue.clone()
+  const move=landscape(scene,doorHaze)
   scene.fog=new T.FogExp2(0x324961,.034)
   const fill=new T.HemisphereLight(0xb9d7f6,0x88614a,.73)
   const moon=new T.DirectionalLight(0x80bfff,1.18)
@@ -249,21 +277,32 @@ export function createScene(canvas){
   const bounce=new T.PointLight(0xffbd78,1.2,3.5)
   scene.add(bounce)
   let time=0,targetYaw=0,targetPitch=-.075,darkness=0
-  const state={entryDuration,flash,quality(low){renderer.setPixelRatio(low?.65:Math.min(1.4,devicePixelRatio));resize()},z:6.17,tunnel:false,goal:6.25,changeRoom,speed:1,shake:0}
+  const state={entryDuration,flash,quality(low){state.low=low;renderer.setPixelRatio(low?.65:Math.min(1.4,devicePixelRatio));resize()},z:6.17,tunnel:false,goal:6.25,changeRoom,speed:1,shake:0}
   function passengerVisible(kind,arrival=false){
     if(kind==='singer')return !state.inesLeft
     return kind!=='guide'||!arrival
   }
-  let deck,pass,balcony,bore,winter
-  state.cross=(room,dir,chapter,audio)=>{
-    deck??=makePlatform(scene)
-    const to=prepare(room)
-    for(const guest of to.guests)guest.group.visible=passengerVisible(guest.kind)
-    pass=crossing({deck,from:interior,to,dir,start:state.z,chapter,audio,bulbs})
-    pass.time=0
+  let deck,pass,incoming,balcony,bore,winter
+  let sceneryShift=0,clearing=0
+  state.cross=(room,dir,chapter,audio,arrival=false)=>{
+    // Let the glass cloud over before we build the adjacent car. The passage
+    // clock also pauses with the menu and bounds the cost of a slow first frame.
+    state.center()
+    pass={time:-.44,duration:Infinity,preview:{arrival,green:state.green},mount(){
+      deck??=makePlatform(scene)
+      incoming=prepare(room)
+      Object.assign(pass,crossing({deck,from:interior,to:incoming,dir,start:state.z,chapter,audio,bulbs}))
+    }}
     return pass
   }
-  state.endCrossing=()=>{pass?.clear();pass=null}
+  state.endCrossing=()=>{
+    if(pass&&pass.time>=pass.duration){
+      sceneryShift+=interior.group.position.z
+      clearing=.52
+    }else clearing=0
+    pass?.clear?.()
+    pass=incoming=null
+  }
   function resize(){
     if(!canvas.clientWidth) return
     camera.aspect=canvas.clientWidth/canvas.clientHeight
@@ -273,6 +312,34 @@ export function createScene(canvas){
   }
   new ResizeObserver(resize).observe(canvas)
   resize()
+  // Project after rendering so a pin uses the exact pose of the visible
+  // character. Offscreen actions remain available in the lower controls.
+  const point=new T.Vector3()
+  state.projectTargets=({targets,tray})=>{
+    const height=canvas.clientHeight,width=canvas.clientWidth
+    const bar=tray.getBoundingClientRect()
+    for(const {subject,pin} of targets){
+      const actor=typeof subject==='string'
+      const target=actor?interior.guests.find(g=>g.kind===subject)?.group:interior.group
+      if(!target?.visible||Math.abs(state.z-state.goal)>.48){
+        pin.hidden=true
+        continue
+      }
+      // Only the student's shoulders and head clear the seat back.
+      if(actor)point.set(0,subject==='man'?1.36:1.16,0)
+      else point.fromArray(subject)
+      point.applyMatrix4(target.matrixWorld).project(camera)
+      const x=(1+point.x)*.5,y=(1-point.y)*.5
+      const overBar=x*width>bar.left-24&&x*width<bar.right+24&&y*height>bar.top-24
+      pin.hidden=point.z>=1||point.z<=-1||x*width<24||x*width>width-24||y<.16||y*height>height-70||overBar
+      if(pin.hidden)continue
+      const scale=actor?height*camera.projectionMatrix.elements[5]*target.scale.y/(2*Math.abs(state.z-target.position.z)):0
+      pin.style.left=(100*x).toFixed(2)+'%'
+      pin.style.top=(100*y).toFixed(2)+'%'
+      pin.style.width=Math.max(48,Math.round(scale*.52))+'px'
+      pin.style.height=Math.max(48,Math.round(scale*1.26))+'px'
+    }
+  }
   state.pan=yaw=>{targetYaw=yaw}
   state.center=()=>{targetYaw=0;targetPitch=state.room==='bridge'?.16:-.075}
   // Aim the camera on the viewpoint: small steps left, right, up and down.
@@ -281,7 +348,7 @@ export function createScene(canvas){
     targetPitch=T.MathUtils.clamp(targetPitch+pitch,-.12,.62)
   }
   state.view=()=>({yaw:targetYaw,pitch:targetPitch})
-  state.update=dt=>{
+  state.update=(dt,interest)=>{
     elapsed+=dt
     if(state.balcony){
       balcony??=makeBalcony()
@@ -293,7 +360,7 @@ export function createScene(canvas){
     }
     if(state.film&&["rack","box"].includes(state.film.type)){desk??=workshop();return desk(renderer,camera.aspect,state.film,elapsed)}
     if(state.film){walk??=procession(aurora);return walk(renderer,camera.aspect,state.film)}
-    if(state.room==='station')return platform(renderer,camera.aspect,state.shot||1,state.travel||0,dt)
+    if(state.room==='station')return platform(renderer,camera.aspect,state.shot||1,state.travel||0,dt,state.low,state.memo)
     time+=dt*state.speed
     if(state.entry!=null||state.tunnel)bore??=tunnel(scene)
     bore?.update(state,dt)
@@ -305,7 +372,13 @@ export function createScene(canvas){
     scene.fog.color.copy(scene.background).multiplyScalar(.43)
     scene.fog.density=.032+darkness*.074
     if(state.room==='night')interior.glass.opacity=(state.entry!=null||state.tunnel) ? .085 : .34
-    move(time,dark||bore?.covered(),state.room==='bridge',!pass)
+    if(pass&&pass.time>=0&&!incoming)pass.mount()
+    const smooth=T.MathUtils.smoothstep
+    clearing=Math.max(0,clearing-dt)
+    doorHaze.condensation.value=pass?Math.max(
+      smooth(pass.time,-.44,-.08)-smooth(pass.time,.06,.68),
+      smooth(pass.time,pass.duration-.4,pass.duration-.1)
+    ):smooth(clearing,0,.52)
     state.z=T.MathUtils.damp(state.z,state.goal,4,dt)
 
     flash.position.set(.1,1.72,state.z-.68)
@@ -317,12 +390,13 @@ export function createScene(canvas){
     bounce.intensity=.48+dim*1.09
     bounce.color.set(dark?0x839dd8:0xffc188)
     bulbs.forEach((b,i)=>{
-      b.color.set(state.room==='night'?0x99dcff:state.room==='dining'?0xffce86:0xffb364)
+      b.color.copy(interior.lampColor)
       b.intensity=dark?(i%2?.24:1.54):3.3*dim
     })
     interior.light.color.set(dark?0x851c12:0xffdfab)
     interior.shade.color.set(dark?0x782114:0xffc16f)
-    interior.glow.opacity=dark?.14:.58
+    interior.glow.opacity=dark?.14:.68
+    if(interior.gleam)interior.gleam.opacity=dim*.5
     camera.position.set(.022*Math.sin(time*1.4),1.546+.008*Math.cos(time*2),state.z)
     camera.rotation.y=T.MathUtils.damp(camera.rotation.y,targetYaw,15,dt)
     camera.rotation.x=T.MathUtils.damp(camera.rotation.x,targetPitch,15,dt)
@@ -349,20 +423,40 @@ export function createScene(canvas){
       interior.light.color.set(0x220900)
       interior.shade.color.set(0x160900)
     }else bulbs.forEach(b=>b.position.y=2.36)
+    interior.play?.(elapsed,state,passengerVisible)
+    // Acknowledge Cecilia before the close-up. Keep the seated pose and
+    // don't turn the pianist or the student away from their activity.
     for(const guest of interior.guests){
-      guest.group.visible=passengerVisible(guest.kind,state.arrival)
-      const guide=guest.kind==='guide'
-      const sleep=guide&&state.sleeping
-      if(guide){
-        guest.lantern.material.color.set(state.room==='night'?0xff250d:state.green?0x47fc81:0xffc253)
-        if(state.room==='coach'){
-          guest.group.position.set(...(sleep?[1.08,-.336,-4.76]:[.25,0,1.3]))
-          guest.group.rotation.y=sleep?-.4:2.68
-        }
+      const {group,head}=guest
+      const interested=interest===guest.kind&&group.visible&&state.room!=='music'
+      if(!interested&&!guest.attention)continue
+      if(pass||state.focus||state.detail||state.moment||Math.abs(state.z-state.goal)>.48){
+        guest.attention=0
+        continue
       }
-      guest.animate(elapsed,false,sleep?'sleep':'')
+      const amount=T.MathUtils.damp(guest.attention||0,interested?1:0,6,dt)
+      guest.attention=amount<.002?0:amount
+      const yaw=Math.atan2(camera.position.x-group.position.x,camera.position.z-group.position.z)
+      if(group.position.y===0)group.rotation.y=T.MathUtils.lerp(group.rotation.y,yaw,.8*amount)
+      const turn=T.MathUtils.clamp(yaw-group.rotation.y,-.65,.65)
+      head.rotation.y=T.MathUtils.lerp(head.rotation.y,turn,amount)
+      head.rotation.x=T.MathUtils.lerp(head.rotation.x,group.position.y<0?-.16:-.03,amount)
+    }
+    if(incoming){
+      // Stage Vale and the conductor before the player sees through the glass.
+      incoming.play?.(elapsed,pass.preview,passengerVisible)
+      incoming.stage?.(pass.preview,camera,elapsed,dt,incoming.guests)
+      incoming.animate?.(elapsed,pass.preview)
     }
     interior.animate?.(elapsed,state)
+    // Leave shoulder room while moving between two stops in the same car.
+    if(!pass&&!state.detail&&!state.chase&&!state.focus&&!state.moment){
+      for(const {group} of interior.guests){
+        if(!group.visible||Math.abs(group.position.x)>.51)continue
+        const gap=Math.abs(camera.position.z-group.position.z)
+        camera.position.x-=Math.sign(group.position.x)*.165*(1-T.MathUtils.smoothstep(gap,.15,.91))
+      }
+    }
     if(views[state.detail]){
       const [from,to]=views[state.detail]
       camera.position.set(...from)
@@ -400,7 +494,10 @@ export function createScene(canvas){
       }
     }
     if(state.entry!=null)bore.windowView(camera,state.entry)
-    if(pass)pass.pose(pass.time,camera,bounce)
+    if(incoming)pass.pose(pass.time,camera,bounce)
+    move(time,dark||bore?.covered(),state.room==='bridge',!incoming,camera.position.z,sceneryShift+interior.group.position.z)
+    interior.crowd?.(elapsed,state,camera.position.z-interior.group.position.z,!pass&&Math.abs(camera.rotation.y)<.55)
+    if(incoming)incoming.crowd?.(elapsed,state,camera.position.z-incoming.group.position.z)
     const exposing=!!(state.capture&&state.exposure)
     sky(time+performance.now()/1000,state.room==='bridge',exposing)
     renderer.toneMappingExposure=exposing?1.5:1.19

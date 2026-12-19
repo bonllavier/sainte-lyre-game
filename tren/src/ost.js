@@ -4,12 +4,13 @@ const tracks = [
   ['martes','Una silla más'], ['puente','La ventana en blanco'],
   ['vuelta','Sainte-Lyre'], ['llegada','Lo que estaba ahí'],
   ['zumbayllu','Gira, gira · Canción de Cecilia · 35 s'], ['para-cantar','Gira, gira · Para cantar'],
-  ['viaducto','Luz en el viaducto · Portada']
+  ['viaducto','Luz en el viaducto · Portada'],
+  ['cabos','La misma pregunta']
 ]
 
 function url(slug) {
   if (slug==='viaducto') return document.getElementById('opening').src
-  return import.meta.env.BASE_URL + 'ost/' + slug + '.mp3?v=lyre4'
+  return import.meta.env.BASE_URL + 'ost/' + slug + '.mp3?v=lyre7'
 }
 
 export function soundtrack(ctx) {

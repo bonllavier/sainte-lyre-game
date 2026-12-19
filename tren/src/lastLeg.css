@@ -59,3 +59,44 @@
     background-size:auto 58%;background-position:46% top
   }
 }
+
+/* Mateo's print develops over the live scene, leaving the passenger visible. */
+#view .memory.developingPhoto{
+  background:linear-gradient(90deg,#120d09b8,transparent 64%);
+  place-content:center start;padding:0 0 10vh 6vw
+}
+#view .memory.developingPhoto img{max-width:45vw;max-height:52dvh}
+.postcardFade{position:absolute;inset:0;z-index:1;background:#050912;opacity:0;pointer-events:none}
+/* The baby's face is low on the left, just above Inés's hands. */
+@media(min-aspect-ratio:1/1){
+  #ride:has(#view[data-image="parada"]) #story .dialogue{margin-left:auto;width:min(810px,48vw)}
+  #ride:has(#view[data-image^="recuerdos/"]) #story .dialogue{padding:14px 22px}
+}
+@media(max-aspect-ratio:1/1){
+  #ride #view[data-image="parada"]{background-position:center 17%;background-size:100% auto;background-color:#091320}
+}
+#view.greenSignal:after{
+  content:"";position:absolute;inset:0;background:inherit;filter:hue-rotate(82deg);
+  mask-image:radial-gradient(ellipse max(6vw,10.7dvh) max(9vw,16dvh) at calc(50% + max(36vw,64dvh)) calc(50% + max(12.375vw,22dvh)),black 48%,transparent);
+  animation:show .9s ease both
+}
+#view[data-image="amanecer"]{background-position:center 30%}
+.songLines .holdSing{touch-action:none;user-select:none}
+@media(max-aspect-ratio:1/1){
+  #ride.finalChapter #view:is([data-image="canto"],[data-image="revelado"],[data-image="gorra"],[data-image="amanecer"]){
+    background-position:center 18%;background-size:100% auto;background-color:#0e0b0a
+  }
+  #view .memory.developingPhoto{background:none;place-content:start center;padding:43dvh 0 0}
+  #view .memory.developingPhoto img{max-width:71vw;max-height:27dvh;border-width:6px 6px 18px}
+  #view.greenSignal:after{mask-image:radial-gradient(ellipse 6vw 9vw at 86% calc(18% + 30vw),black 48%,transparent)}
+}
+@media(max-height:500px){
+  #story .songLines{padding:4vh 7vw 2vh}
+  #story .songLines small{font-size:15px;margin-bottom:4px}
+  #story .songLines p{margin:0}
+}
+/* Keep Mateo's handwritten label inside the close-up. */
+#view.fluteDetail{transform:scale(1.25);transform-origin:14% 32%}
+@media(max-aspect-ratio:1/1){
+  #view.fluteDetail{transform-origin:22% 23%}
+}

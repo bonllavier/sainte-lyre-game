@@ -12,7 +12,7 @@ export function conversation(place,index,line){
   if(id==='revisora'&&index===lines.length-1||id==='butaca'&&index>1||
      id==='dibujo'&&index<4||id==='tren'&&index>=lines.findIndex(l=>l.view==='coach'))return null
   if(id==='despedidas'&&index>5&&index<11)return 'child'
-  if(id==='espejo'&&index>=4)return 'child'
+  if(id==='espejo'&&index>=lines.length-2)return 'child'
   if(id==='apagon'&&index<lines.findIndex(l=>l.dark===false)){
     // Let the chase camera show the hiding places and the blackout.
     if(index>7 && !line.startsWith('Chica del cuaderno|'))return null

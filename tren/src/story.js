@@ -1,4 +1,4 @@
-export const grandmaMemory="Revisora|¿Sabes lo que más me ha gustado? Cuando tu abuelita me dijo «cuídemela». Hacía muchísimos años que no oía su voz."
+export const grandmaMemory="Revisora|¿Sabes lo que más me ha gustado? Cuando tu abuelita me dijo «cuídemela». Se me había olvidado lo bonito que lo dice."
 import {napkin} from './vale.js'
 // Each stop has several places to inspect. `needs` lists the notebook ids that must be read first.
 // A room can open with an `arrive` place, which plays on its own the first time the player enters.
@@ -23,6 +23,7 @@ Ah, y no prepares nada. Esta vez invito yo.
 Mateo  ·  Sainte-Lyre
 
 PD: Sí, sigo desafinando hasta cuando silbo. No me pidas los coros.`
+export const departureTime=9.4
 export const prologue=[
  fx({view:'station',shot:1,wind:true,speed:0,track:null}),
  {type:'title'},
@@ -53,9 +54,9 @@ export const prologue=[
  fx({view:'station',shot:8,wind:true,speed:0,track:'anden'}),
  "Voz desde la puerta|Cuidado, que el estribo resbala.",
  "Voz desde la puerta|¿Ve? Lo difícil era el primer escalón.",
- fx({view:'station',shot:9,wind:true,speed:0,track:'anden'}),
- {type:'depart'}, fx({view:'coach',wind:false,speed:1,shot:0}),
- "Coche 01|El tren arranca y Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.",
+ fx({view:'station',shot:9,wind:false,speed:0,track:'anden'}),
+ {type:'depart',seconds:departureTime-1.1}, fx({view:'coach',wind:false,speed:1,shot:0}),
+ "Coche 01|Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.",
  "Coche 01|En el asiento de al lado, el 12, hay una tarjeta: «Reservado · Zúrich → Sainte-Lyre». Las puertas se cerraron hace rato y no ha venido nadie.",
 ]
 export const signature='Hace dos años que veo tus directos. Casi nunca escribo. Pero cuando te despides, siempre te mando esto. 🍉'
@@ -95,6 +96,7 @@ export const mystery=place('paneton','El último trozo','','Resolví el misterio
  "Estudiante|(desde el asiento de enfrente, con un paquete de galletas) Como en las novelas de detectives: nadie sale de este vagón.",
  "Vale|(señalando a Cecilia) ¡Ella aparta las verdes! ¡La vi!",
  "Cecilia|Tres datos antes de acusar a nadie. Uno a la vez.",
+ "Cecilia · Piensa|Como en Ace Attorney, pero con migas.",
  {type:'clues',cards:[
   "Pista 1 · El plato|Las frutitas verdes están apartadas una por una, en fila. Quien se lo comió las separa igual que Cecilia.",
   "Pista 2 · Las migas de Vale|Vale tiene migas en la ropa, pero son de galleta de jengibre. Las del estudiante.",
@@ -338,6 +340,7 @@ arrive:place('apagon','Apagón en el túnel','','Apagón en el túnel. Vale lo c
  "Cecilia · Piensa|Doce notas de voz borradas. Yo también me escondo muy bien.",
  "Mamá de Vale|¡Vale! Gracias, de verdad. ¿Cómo la encontró con todo apagado?",
  "Cecilia|Cantando. Bueno, cantamos las dos.",
+ "Cecilia · Piensa|A oscuras es más fácil cantar. Nadie te mira.",
  "Mamá de Vale|Le debo una.",
  "Cecilia|Con otra tacita de chocolate estamos en paz.",
  "Vale|(bajito) La próxima vez te escondes tú y yo te encuentro.",
@@ -347,6 +350,7 @@ stops:[
 place('espejo','Reflejo','','Ensayé cómo saludar a Mateo en el reflejo de la ventanilla. Vale me imitó. Lo hizo mejor que yo.',[
  'Ventanilla|Afuera es noche cerrada. Con las luces encendidas, la ventanilla funciona como un espejo.',
  'Cecilia|Hola, Mateo. No. «¡Mateo!», con abrazo. ¿O sin abrazo? Quince años sin vernos.',
+ "Cecilia · Piensa|En directo hablo horas. En persona necesito diez minutos de calentamiento.",
  'Cecilia · Piensa|¿Y si en persona no tenemos nada que decirnos? ¿Y si se acuerda de una Ceci más divertida?',
  'Ventanilla|En el reflejo, detrás de ella, aparece Vale con los brazos abiertos: «¡Mateo!».',
  'Cecilia|Gracias, Vale. Muy útil.',
@@ -464,6 +468,8 @@ place('llamada','Llamada de Mateo','','Mateo me llamó desde Sainte-Lyre: todo e
  'Mateo|¿La estás viendo? Aquí en Sainte-Lyre todo el pueblo está en la calle.',
  'Cecilia|Desde el tren parece una nube sucia.',
  'Mateo|Porque la estás mirando con los ojos. Sácale una foto con la cámara de mi papá. Aguanta quieta tres segundos. Después me cuentas.',
+ "Cecilia|Tres segundos. La paciencia no es mi mayor virtud.",
+ "Mateo|Ya lo sé. Por eso te mandé una cámara que tarda.",
  'Cecilia|¿Qué tiene de especial tu cámara?',
  'Mateo|Nada. Lo especial es esperar.'
 ])
@@ -559,6 +565,7 @@ place('leyenda','La leyenda','despedidas',"Herr Baumann dice que en Nochebuena v
  "Cecilia|Es un cuento de pueblo.",
  "Señor de la corona|(se acomoda la corona) Claro. Los cuentos de pueblo también pasan.  [Natürlich. Auch Dorfgeschichten werden wahr.]",
  "Coche 01|Se vuelve a dormir. En dos segundos ronca.",
+ "Cecilia · Piensa|No, el cerdito se durmió de nuevo.",
  "Cecilia · Piensa|«Me sé este viaje de memoria», me dijo en el comedor. Y lo primero que me dijo al subir fue: «Que nadie se quede en el andén»."
 ]),
 place('cabos','Atar cabos','leyenda',"Até cabos. No lo voy a escribir porque es imposible. Pero los hilos van todos al mismo sitio.",[
@@ -568,7 +575,7 @@ place('cabos','Atar cabos','leyenda',"Até cabos. No lo voy a escribir porque es
  "Cecilia|No puede ser.",
  "Cecilia · Piensa|Lo pienso una vez. Dos. Tres. Y los hilos siguen yendo al mismo sitio.",
  "Cecilia · Piensa|Me va a tocar preguntárselo a ella."
-]),
+],{track:'cabos'}),
 place('reflejo','El reflejo','cabos',"La revisora tararea mi canción. A ella también le preguntaban «¿Y luego?» en el patio. Dijo: \"Aquí no puedo. En el andén.\"",[
  "Coche 01|En el reflejo, la revisora se despierta. No sabe que la miran. Se quita la gorra y se alisa el pelo: gris, casi blanco, con la misma raya al lado.",
  "Coche 01|Mira por la ventanilla y, muy bajito, tararea.",
@@ -611,7 +618,7 @@ place('amigo','Mateo','','Hace un mes, Mateo oyó media canción en mi directo y
  "Mateo|¿Ves? Te lo dije. Lo especial es esperar.",
  "Cecilia|Oye, esa sandía es para despedirse.",
  "Mateo|Hoy es para darte la bienvenida.",
- "Andén|No hace falta ensayar nada. Se abrazan. El panetón queda un poco aplastado.",
+ "Andén|No hace falta ensayar nada. Ni los diez minutos de calentamiento. Se abrazan. El panetón queda un poco aplastado.",
  "Mateo|Te prometí contarte algo aquí, en el andén. Hace un mes estaba cerrando el taller de mi papá. Para siempre. Ya había vendido las herramientas.",
  "Mateo|Tenía tu directo puesto. Se te colgó el juego y, mientras cargaba, tarareaste el principio de una canción sin darte cuenta.",
  "Mateo|Era la del banco del barrio. La última tarde. Me la estabas cantando cuando mi mamá me llamó desde el taxi.",
@@ -640,7 +647,7 @@ place('banco','El banco','amigo','La revisora es la que sería yo si me bajaba a
  "Cecilia|¿Y quién te esperaba?",
  "Revisora|Alguien muy parecido a tu Mateo. El nombre da igual: el banco es el mismo.",
  "Cecilia|¿Por qué te bajaste?",
- "Revisora|Por lo mismo que tú. Por si llegaba y no era suficiente.",
+ s=>left(s)?'Revisora|Por lo mismo que tú. Por si llegaba y no era suficiente.':'Revisora|Me dio miedo que, después de esperarme tanto, me viera bajar y pensara «¿eso era todo?».',
  "Revisora|Me esperó muchas Navidades. Yo siempre decía «el año que viene».",
  "Revisora|Hasta que un año ya no hubo nadie en el banco.",
  {type:'pause',seconds:3},
@@ -655,7 +662,7 @@ place('banco','El banco','amigo','La revisora es la que sería yo si me bajaba a
  "Revisora|Un día dejé de encender la cámara «para descansar». Pensé que nadie lo iba a notar.",
  "Revisora|Me equivoqué. Pero eso lo supe tarde.",
  "Cecilia|Herr Baumann dice que vienes de una Navidad que todavía no ha pasado.",
- "Revisora|La tuya, dentro de muchos años, si te bajabas en la cuarta parada. Si llegas, no pasa nunca.",
+ "Revisora|La tuya, dentro de muchos años, si hubieras vuelto a Zúrich. Pero estás aquí, Ceci.",
  "Revisora|Por eso me sé este viaje de memoria. Y por eso las frutitas verdes. Lo siento: eso no se quita con los años.",
  "Revisora|¿Y tú? En Zúrich te preguntabas para qué habías subido. ¿Ya lo sabes?",
  "Cecilia|Pensé que me haría bien. Salir un poco.",
@@ -684,7 +691,7 @@ place('banco','El banco','amigo','La revisora es la que sería yo si me bajaba a
  "Revisora|Ponlo junto al tuyo. El mío nunca llegó a Sainte-Lyre. Que llegue con el tuyo.",
  s=>[
   'Revisora|Cuando contaste lo de aquella pantalla, pensé en mí. Yo me quedé toda la vida en la misma.',
-  'Revisora|En el salón, cuando contaste lo del patio, por un momento volví a oír a la abuela.',
+  'Revisora|En el salón, cuando contaste lo del patio, me acordé de su «¿y luego?». Lo sigue preguntando, ¿sabes? Nunca se cansa.',
   'Revisora|Me gustó el cuento de tu papá. A mí también me «cuidaba» la computadora.'
  ][s.tale],
  grandmaMemory,
@@ -702,7 +709,7 @@ place('banco','El banco','amigo','La revisora es la que sería yo si me bajaba a
 ],{track:'llegada'}),
 place('calle','Camino al taller','banco','La revisora se quedó un momento mirando el taller desde la calle.',[
  {type:'street',seconds:40,words:["Vecina|(desde la puerta de la panadería) ¡Mateo! ¿Es ella? ¿La de la canción?", "Mateo|Es ella.", "Cecilia|¿«La de la canción»? ¿Qué les contaste?", "Mateo|Nada. Que venía alguien. Este pueblo tiene cuarenta y un habitantes: no hace falta contar nada.", "Nieta|¿Te la quitaste?  [Hast du sie abgenommen?]", "Señor de la corona|Ni un milímetro.  [Keinen Millimeter.]", "Cecilia · Piensa|Ni un milímetro. Yo también tengo una promesa pendiente: cantarle a mi abuelita la canción entera.", "Revisora|(sin que la oigan, mirando el escaparate) Así que era aquí."]}]),
-place('caja','La caja de música','calle','Esta noche terminé la canción. La segunda parte la hice sin prepararla. Mateo también dejó la música el día del taxi. Esta noche hizo bailar el trompo de su abuelo mientras yo cantaba. Como antes. Me paré en la nota de siempre y me acordé de mi abuelita: «¿Y luego, hijita?». Seguí. Odenht se quedó hasta la última nota y se llevó la foto verde. Su nombre tiene las letras de Thendo, desordenadas. A las seis de la mañana, en Lima dieron las doce y les dije: «Ya llegué». Este año tuve dos Navidades.',[
+place('caja','La caja de música','calle','Esta noche terminé la canción. La segunda parte la hice sin prepararla. Mateo también dejó la música el día del taxi. Esta noche hizo bailar el trompo de su abuelo mientras yo cantaba. Como antes. Me paré en la nota de siempre y me acordé de mi abuelita: «¿Y luego, hijita?». Seguí. Y ahí estaba Mateo, el que no hacía coros. Odenht cantó conmigo hasta la última nota y se llevó la foto verde. Su nombre tiene las letras de Thendo, desordenadas. A las seis de la mañana, en Lima dieron las doce y les dije: «Ya llegué». Este año tuve dos Navidades.',[
  "Taller|Huele a madera y a aceite. Una estufa de leña, una mesa de trabajo, un reloj de pared.",
  "Taller|En la pared, las siluetas pintadas de herramientas que ya no están. Las vendió. Solo han vuelto unas pocas, colgadas en su sitio.",
  "Taller|Clavada encima de la mesa, la misma foto que estaba en la funda de la cámara: dos niños en un banco, con los ojos entrecerrados por el sol.",
@@ -710,6 +717,10 @@ place('caja','La caja de música','calle','Esta noche terminé la canción. La s
  "Taller|En un cajón entreabierto, una flauta dulce de colegio. En un trozo de cinta adhesiva, con letra de niño: «MATEO · 4.º B».",
  "Cecilia|¡La tetera!",
  "Mateo|Tetera afinada. Hay diferencia.",
+ "Mateo|(señala la foto clavada) Ese verano me ganaste al Mario Kart con Wario. Todavía no lo entiendo.",
+ "Cecilia|Wario no se explica. Se respeta.",
+ "Mateo|Y encontraste todos los Poes del Zelda. Yo ni uno, y eso que me los señalabas en la pantalla.",
+ "Cecilia|Con el dedo. Pegado al vidrio.",
  "Taller|Al lado, envuelto en un pañuelo, un zumbayllu viejo con la pintura gastada.",
  "Cecilia|¿Es el de tu abuelo?",
  "Mateo|El mismo. No lo hago bailar desde aquel banco del barrio.",
@@ -767,6 +778,7 @@ place('caja','La caja de música','calle','Esta noche terminé la canción. La s
  {type:'pause',seconds:2},
  "Cecilia|¿Te quedas a escucharla entera?",
  "Revisora|Hasta la última nota. Te lo prometo.",
+ "Cecilia · Piensa|Cierro los ojos. Como en el túnel: a oscuras es más fácil.",
  "Taller|Faltan segundos para las doce. Cecilia cierra los ojos. La revisora marca el compás con los dedos sobre la gorra.",
  {"type": "compose"},
  {"type": "complete"},
@@ -793,6 +805,9 @@ place('caja','La caja de música','calle','Esta noche terminé la canción. La s
  "Mateo|(mira el trompo, ya quieto en la mesa) Hace quince años que no tocaba nada.",
  "Cecilia|Tocaste un trompo.",
  "Mateo|Es mi instrumento. No me juzgues.",
+ "Cecilia|Y cantaste los coros.",
+ "Mateo|Te dije que no me los pidieras.",
+ "Cecilia|No te los pedí.",
  "Taller|En la mesa, el móvil de Cecilia sigue grabando. Mateo le dio a grabar cuando ella empezó a cantar.",
  "Móvil|Nota de voz 13 · 0:35. No se corta.",
  "Cecilia · Piensa|La número 13. La primera que no borro. Mary estaría orgullosísima. E insoportable.",
@@ -803,9 +818,10 @@ place('caja','La caja de música','calle','Esta noche terminé la canción. La s
  "Abuelita|(voz de llamada, con ruido de cocina detrás) … Ese es el luego, hijita. Feliz Navidad.",
  "Cecilia|Feliz Navidad, abuelita.",
  {type:'farewell'},
- "Taller · 06:00|Seis horas después. La estufa está casi apagada. Mateo duerme sobre la mesa de trabajo, con la flauta de colegio en la mano. Del panetón solo quedan las frutitas verdes, apartadas en fila en el borde del plato.",
+ "Taller · 06:00|Casi seis horas después. La estufa está casi apagada. Mateo duerme sobre la mesa de trabajo, con la flauta de colegio en la mano. Del panetón solo quedan las frutitas verdes, apartadas en fila en el borde del plato.",
  "Móvil|Videollamada · Abuelita ❤️. En Lima están dando las doce.",
  "Taller · 06:00|Cecilia contesta. Al otro lado se oyen cohetes, villancicos en la radio y a toda la familia hablando a la vez. Por encima de todos, su abuelita pregunta si ya llegó.",
+ "Taller · 06:00|Al fondo, alguien ha puesto la nota 13 en el altavoz. Su abuelita la canta por encima, entera, sin equivocarse en el luego.",
  "Cecilia|Ya llegué, abuelita.",
  {type:'pause',seconds:3},
  "Taller · 06:00|Alguien acerca el teléfono al nacimiento. El Niño ya está en su sitio. Al lado, en un plato, han dejado un trozo de panetón con una servilleta encima. En la servilleta pone «Ceci».",
@@ -824,4 +840,11 @@ export const seen=[
  ['Los Thendones','«Me acuerdo de cuando perdías y te reías igual.»'],
  ['Mateo','«Lo especial es esperar.»'],
  ['La revisora','«Hasta la última nota. Te lo prometo.»']
+]
+
+export const chorus=[
+ 'Mateo hace los coros. Desafina. No para.',
+ 'Mateo levanta la cámara de su papá y dispara sin hacer ruido. En el revelado, la silla junto a la estufa ya está vacía.',
+ 'Mateo baja la cámara. La revisora toma aire con Cecilia.',
+ 'Odenht canta el último verso con ella.'
 ]

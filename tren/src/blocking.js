@@ -43,8 +43,6 @@ export function staging(parent,room){
     red.visible=false
     vale.group.visible=st.arrival
     const mary=guests[0].group
-    mary.rotation.y=0
-    mary.position.set(.25,0,4)
     if(!chase){vale.animate(t,false);return}
     const {round:r,yaw,peek,found,rescue}=chase
     if(chase.first)chase.run=Math.min(1,chase.run+dt*.6)
@@ -60,6 +58,7 @@ export function staging(parent,room){
     const dark=r===4&&rescue==null
     body.visible=!dark&&!st.focus
     if(r===3){
+      guests[0].animate(t,false)
       mary.position.set(.29,0,4.4)
       mary.rotation.y=Math.PI
     }

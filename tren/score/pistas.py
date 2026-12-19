@@ -1,4 +1,4 @@
-"""The eight tracks heard inside the train. Run: python3 score/pistas.py [slug ...] [--stems dir]
+"""The tracks heard inside the train. Run: python3 score/pistas.py [slug ...] [--stems dir]
 
 One idea ties them together. Cecilia's song breaks off on the word 'tren', a semitone
 below home. The pieces quote it and stop on that same note (in 'Una silla mas' it is the
@@ -9,7 +9,7 @@ Each function declares its form, its tunes, and then its layers.
 """
 import sys
 
-from orquesta import Song
+from orquesta import Song, midi
 
 # Cecilia's song, an octave above her voice. WALTZ keeps her rhythm, SONG is in 4/4.
 WALTZ = [
@@ -359,7 +359,64 @@ def llegada():
                    master=[(1, 0, .95), (17, 0, 1.02), (25, 0, .95), (37, 0, 1.06), (42, 3, .95)])
 
 
-TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada)
+def cabos():
+    """La misma pregunta. Cecilia ties the threads and every thread plays one note of her
+    song (F#4 A3 G4 A3 E4 A4 F#4 D4, in lastLeg.js). The music leaves that register as
+    free as it can and floats around it.
+
+    Two women play the same phrase and stop in the same place. Then every line converges
+    on one A, the axis of the score, and a B flat slides in under it: the same note, the
+    same question, another colour. The tonic only returns as fog, at the loop."""
+    s = Song('cabos', 'La misma pregunta', 12, 'M3 Dsus2|Gmaj9/D|Dsus2|Em9/D|Bm11/D|Gmaj9/D|Em7/D|A9sus/D|'
+             'Dmaj9|Aadd9/C#|Bm11|Gmaj9|Gmaj7#11|Gmaj7#11|F#m7|F#m7|'
+             'Em7|D/F#|Gmaj9|Gmaj7#11|A9sus|Asus2|Aone|Aone|'
+             'Bbmaj7#11|Bbmaj7#11|Gmaj7#11|Gmaj7#11|A9sus|A9sus|Gmaj9/D|Asus2/D', 52,
+             [(1, 0, .9), (8, 2, .88), (9, 0, 1), (13, 1.5, .86), (14, 2.5, .8), (15, 0, 1), (15, 1.5, .86), (16, 2.5, .8),
+              (17, 0, 1), (21, 0, 1.04), (22, 2, .95), (23, 0, .86), (24, 2.5, .74), (25, 0, .9), (26, 2.5, .84),
+              (27, 0, .95), (27, 1.5, .8), (28, 2.5, .74), (29, 0, .9), (30, 2.5, .8), (31, 0, .88), (32, 2.9, .9)], .008)
+    # Pinned memories: the song in single notes, high above the threads.
+    memories = tune(s, 1, 'r:3|r:1 F#5:2~|r:.5 A5:2.5~|r:1 G5:2~|r:3|r:.5 E5:1 A5:1.5~|F#5:3~|r:3')
+    # She plays it two octaves down, older. Cecilia answers with the same notes.
+    her = tune(s, 9, WALTZ[0], -24) + tune(s, 13, STOP + '|r:3', -24)
+    me = tune(s, 11, WALTZ[0]) + tune(s, 15, STOP + '|r:3')
+    # The threads: the bass climbs E F# G A, the voicings thin out, the guitar arrives on A.
+    lead = tune(s, 17, 'r:1 B4:.5d D5:.5h E5:1|F#5:1.5~ E5:.5h B4:1|D5:.5 E5:.5 F#5:.5 A5:.5h B5:1~|A5:2~ F#5:1|'
+                       'G5:1 E5:.5 D5:.5h E5:1|D5:1 F#5:1h G5:1h|A5:3~<')
+    # The answer: the violins leave the A and rise over the B flat, into the light.
+    axis = s.line(23, 'A5:6~') + tune(s, 25, 'A5:1.5 C6:1.5|D6:2~ E6:1')
+    axis_low = s.line(23, 'A4:9~')
+    question = s.line(27, 'D5:.5 E5:.5 F#5:.5 C#6:4.5~<')
+    answer = tune(s, 29, 'r:.5 B4:.5 A4:1 F#4:1|E4:3~', -12)
+    s.voice(47, 66)
+    # The B flat goes low, so the held A is its major seventh and not a rub.
+    for seg in s.segments(25, 26):
+        seg['bass'] = 34
+    s.haze([(1, 32)], -24, curve=[(1, 0, .85), (8, 3, .9), (9, 0, .72), (16, 3, .78), (17, 0, .9), (22, 3, 1.15),
+                                     (23, 0, 1.2), (25, 0, 1.35), (26, 3, 1.25), (27, 0, 1), (30, 3, .85), (32, 3, .85)])
+    s.haze([(1, 32)], -33, name='glass', up=12, low=False, floor=57, bright=520, air=0, tail=8, wet=.75,
+           curve=[(1, 0, 1), (16, 3, .8), (23, 0, 1.3), (26, 3, 1.3), (27, 0, .9), (32, 3, 1)])
+    s.play('memories', 'piano', memories, -30.5, send=.7, pan=72, ring=1.7, lift=-.1)
+    s.play('her', 'piano', her + answer, -27.5, send=.6, pan=50, ring=1.6, lift=-.1)
+    s.guitar('me', me, 'nilon', -27, send=.55, pan=.28, ring=1.7)
+    s.guitar('electric', lead + question, 'electrica', -25, send=.5, ring=1.6)
+    s.play('violins', 'violins', axis, -22, send=.55, ring=1)
+    s.play('voices', 'ooh', axis_low, -25, send=.6, ring=1)
+    # The orchestra is there from the start, far away, and comes closer with every thread.
+    s.chords('strings', 'strings', [(1, 32)], -26, curve=[(1, 0, .4), (8, 3, .5), (9, 0, .55), (16, 3, .7), (17, 0, .75),
+                                                         (22, 3, 1.15), (23, 0, .9), (24, 3, .9), (25, 0, 1.25), (26, 3, 1.25),
+                                                         (27, 0, .95), (30, 3, .7), (32, 3, .4)])
+    s.chords('high strings', 'violins', [(9, 22), (25, 30)], -29, up=12, top=81,
+             curve=[(9, 0, .45), (12, 0, .7), (16, 3, .8), (22, 3, 1.2), (25, 0, 1.3), (26, 3, 1.3), (27, 0, .9), (30, 3, .5)])
+    s.low([(9, 30)], 'r:3', -25, 'celli', name='celli', curve=[(9, 0, .35), (16, 3, .5), (17, 0, .6), (23, 0, 1), (26, 3, 1.1), (29, 0, .8), (30, 3, .6)])
+    s.swell([(21, 1, 23, 0)], -35)
+    # The pads and the orchestra keep the level they had; only the soloists went down.
+    return s, dict(room=3.6, delay=40, gain=.375616,
+                   master=[(1, 0, .9), (9, 0, .95), (17, 0, 1), (23, 0, 1.06), (26, 3, 1.06), (29, 0, .95), (32, 3, .9)],
+                   sections=[(1, 'cuaderno'), (9, 'ella y yo'), (17, 'los hilos'), (23, 'el mismo sitio'),
+                             (25, 'la misma pregunta'), (29, 'nunca me lo supe'), (31, 'niebla')])
+
+
+TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada, cabos=cabos)
 
 if __name__ == '__main__':
     args = sys.argv[1:]

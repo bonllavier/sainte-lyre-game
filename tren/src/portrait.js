@@ -1,3 +1,4 @@
+import {texture} from './railwayArt.js'
 import {styleHair} from './hair.js'
 import * as T from 'three'
 
@@ -13,9 +14,8 @@ const cast={
   king:  [5,1.09,1.05,0x888480,0xd5caba],
   man:   [5,1.06,1.03,0x2f201e,0x69493a]
 }
-const atlas=new T.TextureLoader().load(import.meta.env.BASE_URL+'rostros.webp')
-atlas.colorSpace=T.SRGBColorSpace
-atlas.anisotropy=4
+const atlas=texture('rostros')
+const travellerAtlas=texture('rail/viajeros')
 const heads=new Map()
 const profile=[
   [-.023,.008,.054,.008],[-.016,.032,.049,.033],[0,.05,.062,.026],
@@ -76,7 +76,17 @@ function skull(kind){
     shader.vertexShader='varying float temple;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntemple=smoothstep(.119,.155,position.y);')
     shader.fragmentShader='varying float temple;\n'+shader.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, temple*3.5);')
   }
-  const mesh=new T.Mesh(g,mat)
+  // Reuse the sculpted normals and UVs when the face is only a few pixels high.
+  const reduced=new T.BufferGeometry(),coarse=[]
+  for(const [name,attr] of Object.entries(g.attributes))reduced.setAttribute(name,attr)
+  for(let i=0;i<96;i+=3)for(let j=0;j<sides;j+=2){
+    const a=i*sides+j,b=i*sides+(j+2)%sides
+    coarse.push(a,b,a+sides*3,a+sides*3,b,b+sides*3)
+  }
+  reduced.setIndex(coarse)
+  const mesh=new T.LOD()
+  mesh.addLevel(new T.Mesh(g,mat),0)
+  mesh.addLevel(new T.Mesh(reduced,mat),3.1,.09)
   heads.set(kind,mesh)
   return mesh
 }
@@ -137,7 +147,39 @@ export function portrait(head,kind,skin,jacket,{piece,oval,line,section}){
     oval(head,0x91441c,-.09,.144,.086,.013,.013,.006)
   }
   if(kind==='player'){
-    piece(head,section([[.169,.109,.109],[.19,.12,.12],[.226,.119,.121],[.26,.086,.097,-.016],[.273,.024,.031,-.022]],40),0x8a263b)
-    piece(head,new T.CylinderGeometry(.122,.116,.029,40),0xb43741,0,.188,0)
+    const beret=new T.Group()
+    beret.name='beret'
+    head.add(beret)
+    piece(beret,section([[.169,.109,.109],[.19,.12,.12],[.226,.119,.121],[.26,.086,.097,-.016],[.273,.024,.031,-.022]],40),0x8a263b)
+    piece(beret,new T.CylinderGeometry(.122,.116,.029,40),0xb43741,0,.188,0)
   }
+}
+
+// Reuse the distant facial contours, but give the background cast their own
+// atlas and UV coordinates. Only the reduced index is submitted to the GPU.
+const travellers=new Map()
+export function passengerFace(cell){
+  if(!travellers.has(cell)){
+    const template=skull([0,2,4].includes(cell)?'man':'clerk').levels[1].object.geometry
+    const g=new T.BufferGeometry(),pos=template.attributes.position,uv=[]
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),y=pos.getY(i)
+      const u=T.MathUtils.clamp(.5+x/.134,.02,.98)
+      const v=T.MathUtils.clamp(.225+(.088-y)*8.2,.02,.97)
+      uv.push((cell%3+u)/3,1-(Math.floor(cell/3)+v)/2)
+    }
+    g.setAttribute('position',pos)
+    g.setAttribute('normal',template.attributes.normal)
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    const triangles=[]
+    const sides=80
+    for(let i=0;i<96;i+=4)for(let j=0;j<sides;j+=4){
+      const a=i*sides+j,b=i*sides+(j+4)%sides
+      triangles.push(a,b,a+4*sides,a+4*sides,b,b+4*sides)
+    }
+    g.setIndex(triangles)
+    const material=new T.MeshLambertMaterial({map:travellerAtlas,color:0xf0e0d6})
+    travellers.set(cell,new T.Mesh(g,material))
+  }
+  return travellers.get(cell).clone()
 }

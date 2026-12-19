@@ -1,9 +1,9 @@
 import {translated,subtitle} from './lastLeg.js'
 import {messageText} from './emote.js'
-import {lyrics,fullLength,draftLength,phraseLength,glassLength} from './song.js'
+import {lyrics,fullLength,draftLength,phraseLength,glassLength,presence} from './song.js'
 import {epilogue,rainMelons} from './epilogue.js'
 import {flood} from './thendones.js'
-import {seen,grandmaMemory} from './story.js'
+import {seen,grandmaMemory,chorus} from './story.js'
 
 export const sequence=['llegada','amigo','banco','calle','caja','end']
 export function timed(seconds,frame,end){
@@ -47,8 +47,8 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     const returnAt=p.lines.length-2
     if(scene&&i>=returnAt){
       image(null);scene.film={type:'bench',sat:true,wrap:true,still:i>returnAt}
-    }else if(i<at('reveal')){
-      if(scene){image(null);scene.film={type:'bench',t:40,sat:true}}
+    }else if(i<at('reveal')||scene&&type==='reveal'){
+      if(scene){image(null);scene.film={type:'bench',sat:true,reveal:type==='reveal'}}
       else image('sainte-lyre')
     }else{
       const memoryAt=p.lines.indexOf(grandmaMemory)
@@ -61,25 +61,34 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
   if(id==='caja'){
     const finish=at('complete'),motif=at('motif'),send=at('sendnote')
     const green=p.lines.findIndex(x=>x.color==='green')
-    const launch=p.lines.findIndex(l=>l.startsWith?.('Taller|Mateo lanza'))
-    const whistle=p.lines.findIndex(l=>l.startsWith?.('Taller|A lo lejos pita'))
-    const paper=at('paper')
-    // Keep the camera on the seat from the last chord through the unanswered thanks.
-    let shot='taller'
-    if(i>=4&&i<=9||i>=launch-3&&i<launch)shot='cajon'
+    const cue=prefix=>p.lines.findIndex(l=>l.startsWith?.(prefix))
+    const launch=cue('Taller|Mateo lanza'),whistle=cue('Taller|A lo lejos pita')
+    const rack=cue('Taller|En una estantería'),drawer=cue('Taller|En un cajón')
+    const summer=cue('Mateo|(señala la foto'),top=cue('Taller|Al lado, envuelto')
+    const cylinders=cue('Cecilia|¿Y los treinta'),dawn=cue('Taller · 06:00|')
     const red=i>=at('signal')&&i<at('tears')
+    let shot='taller'
+    if(i>=drawer&&i<summer||i>=top&&i<cylinders||i>=cue('Taller|Mateo desenvuelve')&&i<launch)shot='cajon'
     if(red||(i>=green&&i<finish&&shot!=='cajon'))shot='junto-al-fuego'
     if(red)view.classList.add('redSignal')
     if(i===finish)shot='canto'
     if(i>finish&&i<whistle)shot='silla-vacia'
+    if(i>=cue('Taller|Sobre la mesa se termina')&&i<cue('Mateo|¿La conocías'))shot='revelado'
+    if(i>=whistle&&i<cue('Taller|En la mesa, el móvil')){
+      shot='gorra'
+      if(i>whistle)view.classList.add('greenSignal')
+    }
     if(type==='farewell')shot='despedida'
+    if(i>=dawn&&i<=at('postcards'))shot='amanecer'
     image(shot)
-    if(i===paper-1)add(view,'div','Reservado · 12','reserved38')
-    if(i===2)view.classList.add('pin')
-    if([1,4,7].includes(i))view.classList.add('closeDetail')
-    if(scene&&([3,10,11,12].includes(i)||i>=motif-1&&i<=motif+3)){
+    if(i===at('paper')-1)add(view,'div','Reservado · 12','reserved38')
+    if(i===cue('Taller|Clavada encima')||i>=summer&&i<top)view.classList.add('pin')
+    if(i===drawer)view.classList.add('fluteDetail')
+    if(i===cue('Taller|En la pared')||i===top)view.classList.add('closeDetail')
+    const shelf=i===rack||i>=cylinders&&i<cue('Mateo|De chico')
+    if(scene&&(shelf||i>=motif-1&&i<=motif+3)){
       image(null)
-      scene.film={type:i<13?'rack':'box',t:0,playing:type==='motif'}
+      scene.film={type:shelf?'rack':'box',t:0,playing:type==='motif'}
     }
     audio.drone(i>=launch&&i<=finish)
     if(i>launch&&i<finish)view.classList.add('faintSleeve')
@@ -106,25 +115,41 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     story.replaceChildren()
     sound(null)
     audio.song('quai',s);audio.wind(true)
-    if(scene){image(null);scene.film={type:'bench',t:0}}
+    if(scene){image(null);scene.film={type:'bench',t:0,duration:part.seconds}}
     else image('sainte-lyre')
     const c=add(story,'article','','caption')
     const words=add(c,'p','Caminar hacia el banco')
     const walk=add(c,'button','Avanzar','advance')
-    let moving=false,elapsed=0
+    const duration=part.seconds
+    let moving=false,elapsed=0,seating=false
     walk.onclick=()=>{
-      if(elapsed>=40){audio.wind(false);next();return}
+      if(elapsed>=duration){
+        audio.wind(false)
+        if(!scene||matchMedia('(prefers-reduced-motion: reduce)').matches){next();return}
+        seating=true
+        scene.film={type:'bench',sat:true,enter:true,t:0}
+        walk.disabled=true
+        c.hidden=true
+        return
+      }
       moving=!moving
       walk.textContent=moving?'Detenerse':'Avanzar'
     }
     return {press:k=>{if(k!=='ArrowUp')return false;walk.click();return true},tick(dt){
+      if(seating){
+        const film=scene.film,prev=film.t
+        film.t+=Math.min(.32,dt)
+        for(const at of [.22,.81,1.34])if(prev<at&&film.t>=at)audio.steps(-.13)
+        if(film.t>=3.36)next()
+        return
+      }
       if(!moving)return
       const prev=elapsed
-      elapsed=Math.min(40,elapsed+dt)
+      elapsed=Math.min(duration,elapsed+dt)
       if(scene)scene.film.t=elapsed
       if(Math.floor(prev*1.55)!==Math.floor(elapsed*1.55))audio.steps(.18*Math.sin(elapsed*5))
-      words.textContent=elapsed>=40?'Que personne ne reste sur le quai.\nQue nadie se quede en el andén.':part.words[elapsed<13?0:elapsed<27?1:2].split('|')[1]
-      if(elapsed===40){moving=false;walk.textContent='Sentarse a su lado'}
+      words.textContent=elapsed>=duration?'Que personne ne reste sur le quai.\nQue nadie se quede en el andén.':part.words[elapsed<13?0:elapsed<27?1:2].split('|')[1]
+      if(elapsed===duration){moving=false;walk.textContent='Sentarse a su lado'}
     }}
   }
   if(['walkFilm','street','steps'].includes(type)){
@@ -140,14 +165,9 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     const caption=add(story,'article','','caption subtitleFilm')
     let prev=-1,sec=-1
     return timed(part.seconds,t=>{
-      if(street&&t>=34&&view.dataset.image!=='taller-ventana'){
-        if(scene)scene.film=null
-        view.classList.remove('street')
-        image('taller-ventana')
-      }else if(street&&scene&&t<34){
-        if(t>=17&&t<34){
-          if(!scene.film){image(null);scene.film={type:'town'}}
-        }else if(scene.film){scene.film=null;image('calle')}
+      if(street&&scene&&t>=17&&!scene.film){
+        image(null)
+        scene.film={type:'town'}
       }
       if(scene?.film)scene.film.t=t
       if(sec!==Math.floor(t)){
@@ -184,99 +204,92 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     story.replaceChildren()
     // Use the audio clock once the sample bank has loaded. Muted games use frame time.
     let ready=false,elapsed
-    const play=(offset=0)=>audio.song('full',s,false,offset).then(clock=>{elapsed=clock;ready=true})
-    play()
+    const play=(offset=0)=>audio.song('finale',s,false,offset).then(clock=>{
+      elapsed=clock
+      ready=true
+      if(offset&&caption.isConnected)audio.bells()
+    })
+    // Preload the cuts so a slow connection cannot reveal them a verse late.
+    for(const name of ['revelado','junto-al-fuego','silla-vacia'])new Image().src=base+name+'.webp'
     const empty=add(view,'div','','chairAfter')
     const seated=add(view,'div','','chairBefore')
     empty.style.opacity=seated.style.opacity=0
-    const memories=['parada','dibujo',s.photos.tercera||s.photos.pagina||'interior','chat',...s.aurora.slice(0,3).map(a=>a.src),s.aurora[3]?.src||'foto-grupo']
+    const memories=['parada','dibujo',s.photos.tercera||s.photos.pagina||'interior','chat',...s.aurora.slice(0,3).map(a=>a.src)]
     const caption=add(story,'div','','songLines'),quote=add(caption,'small'),lyric=add(caption,'p')
-    let last=-1,atChair=false
-    const lastVerse=phraseLength*(lyrics.length-1)
-    const lastChord=lastVerse+phraseLength
-    let t=0
-    // The song stops by itself where every draft stopped. Silence, then her
-    // grandmother's question, and the player holds on to sing the rest.
-    let halted=false,resumed=false,waited=0,hold=null,finder=false
-    function resume(){
-      resumed=true;hold?.remove();hold=null
-      caption.classList.remove('halted')
-      lyric.textContent='';quote.textContent=''
-      ready=false;play(draftLength)
-      audio.bells()
+    play()
+    let last=null,t=0,halted=false,resumed=false,waited=0,hold=null,fill,held=0,input=null
+    const clear=()=>view.querySelectorAll('.memory').forEach(card=>card.remove())
+    function begin(key){
+      if(!hold||input!==null)return false
+      input=key
+      return true
+    }
+    function release(key){
+      if(!hold||key!=null&&key!==input)return
+      input=null
+      held=0
+      fill.style.transform='scaleX(0)'
     }
     function holdOn(){
       hold=add(caption,'button','','shutter holdSing')
-      const fill=add(hold,'i')
+      fill=add(hold,'i')
       add(hold,'span','Mantén pulsado para seguir cantando')
-      let began=0,raf=0
-      const grow=()=>{
-        const k=Math.min(1,(performance.now()-began)/1800)
-        fill.style.transform='scaleX('+k+')'
-        if(k<1)raf=requestAnimationFrame(grow)
-        else if(!resumed)resume()
+      hold.onpointerdown=e=>{
+        e.preventDefault()
+        if(e.button===0&&begin(e.pointerId))hold.setPointerCapture(e.pointerId)
       }
-      const press=e=>{e?.preventDefault?.();if(began||resumed)return;began=performance.now();raf=requestAnimationFrame(grow)}
-      const release=()=>{if(!began||resumed)return;cancelAnimationFrame(raf);began=0;fill.style.transform='scaleX(0)'}
-      hold.onpointerdown=press
-      hold.onpointerup=hold.onpointerleave=hold.onpointercancel=release
-      hold.focus()
-      return press
+      hold.onpointerup=hold.onpointercancel=hold.onlostpointercapture=e=>release(e.pointerId)
+      hold.focus({preventScroll:true})
     }
-    let keyPress=null
-    return {press:k=>{
-      if(!keyPress||![' ','Enter','ArrowUp'].includes(k))return false
-      keyPress();return true
-    },tick(dt){
+    return {release,press:k=>[' ','Enter','ArrowUp'].includes(k)&&begin(k),tick(dt){
       if(halted&&!resumed){
         waited+=dt
-        if(waited>=3.2&&!lyric.dataset.asked){
-          lyric.dataset.asked='1'
-          lyric.textContent='«¿Y luego, hijita?»'
+        if(waited>=3&&!lyric.textContent)lyric.textContent='«¿Y luego, hijita?»'
+        if(waited>=4.8&&!hold)holdOn()
+        if(input!==null){
+          held+=dt
+          fill.style.transform='scaleX('+Math.min(1,held/1.8)+')'
+          if(held>=1.8){
+            resumed=true
+            hold.remove();hold=null
+            caption.classList.remove('halted')
+            lyric.textContent=''
+            ready=false
+            play(draftLength)
+          }
         }
-        if(waited>=4.8&&!hold)keyPress=holdOn()
         return
       }
       if(!ready)return
-      t=elapsed?.()??t+dt
-      if(!halted&&t>=draftLength-.04){
+      t=Math.max(t,elapsed?.()??t+dt)
+      if(!halted&&t>=draftLength){
         halted=true;t=draftLength
         audio.stopSong()
-        view.querySelectorAll('.memory').forEach(card=>card.remove())
-        quote.textContent=''
+        clear()
+        quote.textContent=lyric.textContent=''
         caption.classList.add('halted')
         return
       }
-      lyric.textContent=lyrics[Math.floor(t/phraseLength)]||''
-      if(t>=lastVerse){
-        if(!atChair){
-          view.querySelectorAll('.memory').forEach(card=>card.remove())
-          quote.textContent=''
-          atChair=true
-        }
+      const verse=Math.floor(t/phraseLength)
+      const k=verse<4?Math.floor(2*t/phraseLength)-1:verse+3
+      if(verse>=7){
         empty.style.opacity=1
-        // She keeps her promise through the last sung syllable.
-        seated.style.opacity=1-Math.min(1,Math.max(0,(t-lastChord)/2.3))
-        if(t>=fullLength){audio.drone(false);next()}
-        return
+        seated.style.opacity=presence(t)
+        if(t>=fullLength){audio.drone(false);next();return}
       }
-      // Mateo's father's camera sees the empty chair before anyone else does.
-      if(t>=5*phraseLength){
-        if(!finder){
-          finder=true
-          view.querySelectorAll('.memory').forEach(card=>card.remove())
-          const card=add(view,'div','','memory finder')
-          const img=add(card,'img');img.src=base+'silla-vacia.webp'
-          quote.textContent='Mateo levanta la cámara de su papá y dispara sin hacer ruido. En el revelado, la silla junto a la estufa ya está vacía.'
-        }
-        return
-      }
-      const k=Math.floor(2*t/phraseLength)-1
       if(last===k)return
       last=k
-      if(k>=memories.length){
-        view.querySelectorAll('.memory').forEach(card=>card.remove())
-        quote.textContent=''
+      lyric.textContent=verse===2&&!resumed?'súbela al tren…':lyrics[verse]||''
+      if(verse>=4){
+        clear()
+        quote.textContent=chorus[verse-4]||''
+        if(verse===5){
+          // The print appears on the left while Odenht is still there on the right.
+          const card=add(view,'div','','memory developingPhoto')
+          const img=add(card,'img')
+          img.alt='Cecilia canta con los ojos cerrados. La gorra y el farol ocupan la silla.'
+          img.src=base+'revelado.webp'
+        }
         return
       }
       const src=memories[k]
@@ -290,7 +303,7 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
         const img=add(card,'img')
         img.src=/^(data:|\/|\.\/)/.test(src)?src:base+src+'.webp'
       }
-      const [who,line]=seen[k===memories.length-1?5:Math.min(k,4)]
+      const [who,line]=seen[k===6?5:Math.min(k,4)]
       quote.textContent=k===3?'Los Thendones · Aquí estamos.':who+'   ·   '+line
       const cards=view.querySelectorAll('.memory')
       if(cards.length>2)cards[0].remove()

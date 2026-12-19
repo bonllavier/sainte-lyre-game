@@ -6,7 +6,8 @@ export const flood=[
   "Otra Thendon|Gracias por cada directo. Hasta los de tres personas. Sobre todo esos.",
   "Un Thendon|Gracias por acordarte de mi nombre desde el segundo día.",
   "Otra Thendon|Me acompañaste en el peor año de mi vida y ni lo sabías.",
-  "Un Thendon|Gracias por enseñarme que se puede llorar con un juego y volver al día siguiente a terminarlo.",
+  "Un Thendon|Lloraste con GRIS, con Before Your Eyes y hasta con Minecraft. Y al día siguiente volviste.",
+  "Otra Thendon|De todas las veces que te caíste en Celeste, no nos acordamos de ninguna. Nos acordamos de la cima.",
   "Otra Thendon|Tu video de hoy ya lo vi. El de mañana también lo voy a ver.",
   "Un Thendon|Eres igual en directo que fuera. Eso no se encuentra en cualquier parte.",
   "Otra Thendon|Gracias por parar el directo cada vez que te llama tu abuelita. Nos enseñaste algo con eso.",
@@ -26,7 +27,7 @@ export const tablon=[
     "firma": ""
   },
   {
-    "texto": "Siempre le encuentras una salida a todo. Hasta a un jefe final imposible.",
+    "texto": "Todas las estrellas del castillo de Mario «para ser principiante». Eres mejor de lo que te crees.",
     "firma": ""
   },
   {

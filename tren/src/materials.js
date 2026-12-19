@@ -37,8 +37,17 @@ export function plate(text){
 }
 export function fabric(kind){
   return paint(256,256,(c,w,h)=>{
-    c.fillStyle={walnut:'#804122',pine:'#11443c',runner:'#78202b',curtain:'#831528',plaster:'#d1bda0'}[kind]
+    c.fillStyle={walnut:'#653019',pine:'#194439',runner:'#60212d',curtain:'#68132a',plaster:'#c6aa86',silk:'#fff1d8'}[kind]
     c.fillRect(0,0,w,h)
+    if(kind==='silk'){
+      for(let i=0;i<64;i++){
+        c.fillStyle=i%2?'#ce783b77':'#fff7cb'
+        c.fillRect(i*4,0,3,256)
+      }
+      const light=c.createLinearGradient(0,0,0,256)
+      for(const [stop,color] of [[0,'#973813a1'],[.3,'#fff9bd5e'],[.62,'#ffffcdbb'],[1,'#ad44135c']])light.addColorStop(stop,color)
+      c.fillStyle=light;c.fillRect(0,0,256,256)
+    }
     if(kind==='walnut'){
       for(let i=0;i<480;i++){
         c.strokeStyle=i%3?'#250e0833':'#f7ab681e'

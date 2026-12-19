@@ -28,6 +28,20 @@ Las pistas citan la canción y se paran en esa misma nota, y cada una le da otro
 | 8 | Lo que estaba ahí | El banco, hasta «Hasta esta noche, no» | Dos guitarras, la misma melodía en dos octavas. Un La quieto atraviesa los acordes de todas las pistas y cada una deja su gesto. Al final, la canción entera | todos los anteriores |
 | 9–10 | Gira, gira | Créditos y álbum | La canción de muestra, con y sin voz | el eje |
 | 11 | Luz en el viaducto | Portada | La noche entera en pequeño | ver abajo |
+| 12 | La misma pregunta | Atar cabos | La revisora y Cecilia tocan la misma frase y se paran en el mismo sitio. Todas las líneas convergen en un solo La | todas las voces a la vez, y luego séptima mayor de Si♭ |
+
+En «La misma pregunta» cada hilo que se une toca una nota de la canción (Fa♯4, La3, Sol4, La3, Mi4, La4, Fa♯4 y Re4, en `src/lastLeg.js`). La música deja libre lo que puede de ese registro y flota alrededor. Son 32 compases de 3/4 a unas 52 negras por minuto, con rubato (124 s):
+
+| Compases | Momento | Qué pasa |
+|---|---|---|
+| 1–8 | Cuaderno | Niebla sobre un pedal de Re y la orquesta de cuerdas, lejos. El piano agudo deja, bajito, notas sueltas de la canción, como recuerdos clavados en el corcho |
+| 9–16 | Ella y yo | La revisora toca la frase dos octavas abajo; Cecilia contesta con las mismas notas en el nylon, sobre otros acordes. Las dos se paran en «tren», sobre Do♯: «Yo también me paro ahí» |
+| 17–24 | Los hilos | Las cuerdas se acercan con cada hilo. El bajo sube Mi, Fa♯, Sol, La; los acordes pierden notas y la guitarra eléctrica llega a un La que se queda solo, en todas las octavas: todos los hilos van al mismo sitio |
+| 25–26 | La respuesta | Bajo el La entra un Si♭ grave: la misma nota se vuelve séptima mayor. Los violines dejan el La y suben, Do, Re, Mi: la alegría de entender |
+| 27–30 | ¿Y luego? | La guitarra repite «súbela al tren» y se queda en Do♯ sobre Sol lidio. La revisora contesta bajito, cuatro notas que bajan: «Nunca me lo supe» |
+| 31–32 | Niebla | Vuelve el pedal de Re y el bucle empieza otra vez |
+
+El ánimo es de reflexión que se va iluminando. La tónica solo vuelve como niebla, al cerrar el bucle. El pad ambiental es `Song.haze` en `orquesta.py`: ataques lentos, un filtro que respira cada diez o veinte segundos, cuatro voces desafinadas que derivan por el estéreo, un brillo una octava arriba y una cola larga propia, circular como el resto de la mezcla. Los pads y la orquesta mandan: el piano y las guitarras quedan por debajo de ellos, de 6 a 9 dB en lo habitual. La mezcla usa una ganancia final fija (`gain` en `finish`) para que bajar a los solistas no suba el fondo. Queda en unos −21 LUFS, por debajo de las demás pistas, para que las notas de los hilos se oigan encima.
 
 Silencio a propósito: el frenazo y el apagón del túnel, la caja de música antes de componer y la línea «Hasta esta noche, no», donde solo suenan Re, La y Re. El viento, el zumbido y los pasos se generan en `src/sound.js`.
 
@@ -38,7 +52,8 @@ Desde `tren`, con Python (NumPy y SciPy), FluidSynth, FFmpeg y Node:
 ```sh
 python3 score/song.py                # banco de timbres de la canción
 node score/arrival.mjs               # zumbayllu.mp3 y para-cantar.mp3
-python3 score/pistas.py              # pistas 1 a 8; acepta nombres: pistas.py gira foto
+python3 score/pistas.py              # pistas 1 a 8 y 12
+python3 score/pistas.py cabos        # solo La misma pregunta
 python3 score/viaducto.py            # portada
 ```
 

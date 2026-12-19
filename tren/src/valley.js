@@ -24,9 +24,11 @@ const lights=[
   ['papa','Ventana azul',14,53],['comunidad','Casas',31,43],['pasitos','Cocina',54,56],
   ['montana','Refugio',71,29],['llorar','Destello',87,60]
 ]
+const dropAt=scripts.llorar.findIndex(part=>part.cue==='drop')
+const pickupAt=scripts.llorar.findIndex(part=>part.cue==='pickup')
 export function balcony({s,story,save,view,panel,add,button,next,background,audio,scene}){
   const v=s.valley??={id:'balcon',i:0,pct:2}
-  let tick,pan,callWindow
+  let tick,pan,callWindow,mobile
   const step=()=>{v.i++;draw()}
   function jump(id,i=0){
     v.id=id;v.i=i;draw()
@@ -48,7 +50,8 @@ export function balcony({s,story,save,view,panel,add,button,next,background,audi
     const map=part.type==='lights',call=id==='abuela',end=id==='salida'
     const inside=id==='balcon'&&i<6
     const glass=end&&i>=7
-    const failed=id==='llorar'&&i>=9
+    const failed=id==='llorar'&&i>pickupAt
+    const onFloor=id==='llorar'&&i>=dropAt&&i<pickupAt
     if(id==='balcon'&&i>=13)v.pct=Math.max(3,v.pct)
     if(id==='llorar')v.pct=61
     if(!map&&!end&&!call&&id!=='balcon'&&typeof part==='string'&&part.startsWith('Móvil')){
@@ -70,11 +73,12 @@ export function balcony({s,story,save,view,panel,add,button,next,background,audi
       view.hidden=inside
     }else background(inside?'interior':glass?'cristal-vale':'valle')
     const calling=call&&i<19
-    audio.wind(!inside&&!(glass&&i>=10),calling ? .38 : 1)
+    audio.wind(!inside&&!(glass&&i>=10),calling ? .38 : .7,calling ? .09 : .9)
     audio.music.duck(calling ? .32 : 1)
     view.className=scene?'':inside?'':glass?'knock':'valley winter'
     const connected=calling&&i>0
     for(const child of [...view.children]){
+      if(child===mobile&&!inside)continue
       if(child===callWindow&&connected)continue
       if(child===pan&&!inside&&!glass)continue
       child.remove()
@@ -107,9 +111,12 @@ export function balcony({s,story,save,view,panel,add,button,next,background,audi
       })
     }
     if(!inside){
-      const mobile=add(view,'div',failed?'Sin conexión':end&&i>=18?'1 visualización':v.pct===100?'Subido ✓':(call?'Ⅱ  ':'▂  ')+ 'Video de hoy · '+v.pct+' %','upload')
+      // Keep the phone across dialogue turns. Only the two script cues
+      // change its position, including when resuming a saved conversation.
+      if(!mobile?.isConnected)mobile=add(view,'div','','upload')
+      mobile.textContent=failed?'Sin conexión':end&&i>=18?'1 visualización':v.pct===100?'Subido ✓':(call?'Ⅱ  ':'▂  ')+ 'Video de hoy · '+v.pct+' %'
       add(mobile,'i').style.width=(failed?0:v.pct)+'%'
-      if(id==='llorar'&&i>=2&&i<8)mobile.classList.add('dropped')
+      mobile.classList.toggle('dropped',onFloor)
     }
     if(map){
       const c=panel('Las luces del valle',v.called?count<5?'Aún puedes mirar otras luces.':'Ya has visto las cinco luces.':'Elige tres luces en el valle.  ·  '+count+' / 3','dialogue valleyHint')

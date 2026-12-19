@@ -6,9 +6,9 @@ const postcards=[
   'Le estoy tejiendo otro. Con dos puntos mal, para que haga juego con el primero. — Inés',
   'Ya me sé la canción entera. Ahora inventa otra. ¿Y luego? — Vale (7 años y medio)',
   '«Nadie en este tren sabe que tengo miedo.»\n«Mentira. Ella lo sabía. Y se quedó igual.»\nPara C., que sujetó el papel. — Mary',
-  'Se arreglan cosas que cantan.\nLe estoy enseñando flauta. Ya suena mejor que yo. No era difícil. — Mateo 🍉',
+  'Saqué la flauta del cajón, Ceci. Ya me sale la parte en la que te parabas. ¿Me enseñas el luego? — Mateo 🍉',
   'Una chica perdió el último tren. Le da cuerda a una caja que dice «Para quien viaje con una duda. 🍉» En un banco duerme Herr Baumann. La corona nueva está un poco más torcida. La hizo su nieta, un año mayor. Debajo de la placa del banco ya no está la carta de Odenht.',
-  'Nochebuena, un año después · «Esta Nochebuena sí hay directo»\n🍉 🍉 🍉   Papá · HIJA SE ESCUCHA BIEN'
+  'Nochebuena en Lima, Perú · Cecilia, en directo en Twitch desde su cuarto.\n«Papá, ¿se me oye?»\n🍉 Papá · HIJA SE ESCUCHA BIEN'
 ]
 function clock(update){return {press:()=>false,tick:update}}
 export function epilogue({scene,s,view,part,story,add,audio,base,next,image}){
@@ -64,7 +64,9 @@ export function epilogue({scene,s,view,part,story,add,audio,base,next,image}){
         add(m,'small',name);icon(m,'p',line)
         feed.scrollTop=feed.scrollHeight
         audio.note(980,0,.17,.32/(1+n*.22))
-        due+=Math.max(.48,2-Math.max(0,n-4)*.17);n++
+        // Let longer memories breathe before the repeated closing messages.
+        due+=Math.max(.48,2-Math.max(0,n-4)*.17,line.length>55?line.length*.034:0)
+        n++
       }
       if(n===flood.length&&time>=due){
         n++
@@ -84,27 +86,56 @@ export function epilogue({scene,s,view,part,story,add,audio,base,next,image}){
     return clock(()=>{})
   }
   if(type==='postcards'){
-    audio.song('glass',s)
-    let index=0
+    // Keep the last dawn shot until the screen is dark. The game clock pauses with the menu.
+    const fade=add(story,'div','','postcardFade')
+    const duration=1.6
+    const ease=t=>t*t*(3-2*t)
+    let index=-1,firstButton
+    const preload=i=>{
+      const card=new Image()
+      card.src=base+'recuerdos/'+i+'.webp'
+      return card
+    }
+    const first=preload(0)
     function show(){
       story.replaceChildren()
-      view.style.backgroundImage='url("'+base+'recuerdos/'+index+'.webp")'
-      if(scene){
-        scene.film=index===4?{type:'waiting'}:null
-        view.hidden=index===4
-      }
+      const waiting=scene&&index===4
+      if(scene)scene.film=waiting?{type:'waiting'}:null
+      image(waiting?null:'recuerdos/'+index)
+      if(index+1<postcards.length)preload(index+1)
       const c=add(story,'article','','dialogue')
-      add(c,'b','Un año después  ·  '+(index+1)+' / 6')
+      add(c,'b','Un año después  ·  '+(index+1)+' / '+postcards.length)
       icon(c,'p',postcards[index])
-      action(c,'Siguiente →',advance)
+      return action(c,'Siguiente →',advance)
     }
     function advance(){
       time=0
       if(++index===postcards.length)next()
       else show()
     }
-    show()
-    return clock(dt=>{if((time+=dt)>=6)advance()})
+    return clock(dt=>{
+      time+=dt
+      if(index<0){
+        const t=Math.min(1,Math.max(0,time/duration-1))
+        fade.style.opacity=ease(t)
+        if(t<1||(!first.complete&&time<6))return
+        index=0
+        time=0
+        firstButton=show()
+        firstButton.disabled=true
+        story.append(fade)
+        audio.song('glass',s)
+      }
+      if(firstButton){
+        fade.style.opacity=1-ease(Math.min(1,time/duration))
+        if(time<duration)return
+        fade.remove()
+        firstButton.disabled=false
+        firstButton=null
+        time=0
+      }
+      if(time>=6)advance()
+    })
   }
   if(type==='thanks'){
     audio.song('credits',s)

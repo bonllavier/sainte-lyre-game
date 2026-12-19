@@ -26,7 +26,7 @@ export function styleHair(head,kind,base,accent){
   const player=kind==='player',mary=kind==='author',vale=kind==='child'
   const guide=kind==='guide',ines=kind==='singer',man=kind==='man'
   const cropped=guide||ines||man
-  const pos=[],colors=[],uv=[],indices=[]
+  const pos=[],colors=[],uv=[],indices=[],distant=[]
   let seed=872
   function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
   const mix=t=>new T.Color(base).lerp(new T.Color(accent),t)
@@ -38,6 +38,12 @@ export function styleHair(head,kind,base,accent){
     const axis=new T.Vector3(0,0,1)
     const shade=mix(tone),start=rand(),shine=.24+.33*rand()
     const first=pos.length/3
+    // Skip flyaways and use every third ring beyond conversational distance.
+    if(!fine)for(let i=0;i<count;i+=3)for(let j=0;j<sides;j++){
+      const a=first+i*sides+j,b=first+i*sides+(j+1)%sides
+      const step=Math.min(3,count-i)*sides
+      distant.push(a,b,a+step,a+step,b,b+step)
+    }
     for(let i=0;i<=count;i++){
       const t=i/count,center=curve.getPoint(t),dir=curve.getTangent(t)
       const across=new T.Vector3().crossVectors(axis,dir).normalize()
@@ -76,7 +82,7 @@ export function styleHair(head,kind,base,accent){
       colors.push(c.r*.8,c.g*.8,c.b*.8)
       uv.push(4*g.attributes.uv.getX(i),g.attributes.uv.getY(i))
     }
-    for(const k of g.index.array)indices.push(offset+k)
+    for(const k of g.index.array){indices.push(offset+k);distant.push(offset+k)}
     g.dispose()
   }
   core(0,128,-38,94,108,player||guide?73:87)
@@ -184,5 +190,11 @@ export function styleHair(head,kind,base,accent){
     g.setAttribute(name,new T.Float32BufferAttribute(data,size))
   g.setIndex(indices)
   g.computeVertexNormals()
-  head.add(new T.Mesh(g,surface))
+  const simple=new T.BufferGeometry()
+  for(const [name,attr] of Object.entries(g.attributes))simple.setAttribute(name,attr)
+  simple.setIndex(distant)
+  const lod=new T.LOD()
+  lod.addLevel(new T.Mesh(g,surface),0)
+  lod.addLevel(new T.Mesh(simple,surface),2.85,.09)
+  head.add(lod)
 }

@@ -45,19 +45,9 @@ export function platform(scene){
   surface.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   surface.computeVertexNormals()
   put(root,surface,new T.MeshLambertMaterial({vertexColors:true}),0,0,-gap/2)
-  const mountains=new T.TextureLoader().load(import.meta.env.BASE_URL+'valle.webp')
-  mountains.colorSpace=T.SRGBColorSpace
-  const distant=new T.MeshBasicMaterial({map:mountains,fog:false,toneMapped:false,transparent:true,depthWrite:false})
-  const ridge=distant.clone()
-  ridge.map=new T.TextureLoader().load(import.meta.env.BASE_URL+'cover/valle.webp')
-  ridge.map.colorSpace=T.SRGBColorSpace
-  const vistas=[]
+  // Leave the sides open onto the same moving forest seen from the seats.
   for(const side of [-1,1]){
     const x=.89*side
-    const view=put(root,new T.PlaneGeometry(30,12.75),distant,side*6.1,1.38,-gap/2)
-    view.rotation.y=-side*pi/2
-    view.renderOrder=-2
-    vistas.push(view)
     for(let i=0;i<=6;i++){
       const z=-.15-i*(gap-.3)/6
       box(steel,x,.55,z,.047,1.1,.047)
@@ -135,7 +125,7 @@ export function platform(scene){
     lace.scale.set(.084,.007,.006)
     lace.rotation.y=side*.24
   }
-  return {root,arm,boot,balance,vistas,ridge,distant,weather(t,dir){
+  return {root,arm,boot,balance,weather(t,dir){
     for(let j=0;j<dots.length;j+=3){
       dots[j]=seeds[j]*10-5+.19*Math.sin(t*2+seeds[j+1]*11)
       dots[j+1]=3.45-(seeds[j+1]*3.45+t*(.68+seeds[j]))%3.45
@@ -146,7 +136,7 @@ export function platform(scene){
 }
 
 export function crossing({deck,from,to,dir,start,chapter,audio,bulbs}){
-  const {root,arm,boot,vistas}=deck
+  const {root,arm,boot}=deck
   const reverse=dir<0,turn=reverse?1.15:0
   const approach=turn+Math.max(.95,(half+dir*start-.61)/1.84+.32)
   const target=reverse?-1.6:6.25
@@ -156,9 +146,6 @@ export function crossing({deck,from,to,dir,start,chapter,audio,bulbs}){
   const side=(chapter%2?1:-1)*dir
   root.visible=to.group.visible=true
   root.rotation.y=reverse?pi:0
-  // The valley remains on the same side of the train on the return trip.
-  vistas[0].material=side>0?deck.distant:deck.ridge
-  vistas[1].material=side>0?deck.ridge:deck.distant
   const cold=new T.Color(0x96caff)
   let foot=0,previous=-approach-.01
   function pose(t,camera,bounce){
@@ -178,15 +165,15 @@ export function crossing({deck,from,to,dir,start,chapter,audio,bulbs}){
     to.group.position.z=dir*(shift-length-gap)
     first.position.x=-.995*(smooth(u,.18,.86)-smooth(u,1.6,2.23))
     last.position.x=-.995*(smooth(u,4.99,5.68)-smooth(u,6.39,6.99))
-    // Split the existing pool of warm carriage lights between the two doorways.
+    // Share the six lights and bring each to the next car's colour as it crosses.
     const transfer=enter*(1-exit)
     for(const [i,lamp] of bulbs.entries()){
       const normal=(i-2.5)*spacing
       const near=dir*(i<3?shift-(2.5-i)*spacing:shift-length-gap+(5.5-i)*spacing)
       lamp.position.z=mix(normal,near,transfer)
+      lamp.color.lerp(to.lampColor,i<3?exit:enter)
     }
     const look=smooth(u,2.46,3.48)-smooth(u,3.81,4.78)
-    deck.distant.opacity=deck.ridge.opacity=smooth(u,-1.15,.21)-smooth(u,5.73,6.64)
     const reach=(at)=>smooth(u,at-.27,at+.18)-smooth(u,at+.52,at+.94)
     const grip=reach(0)+reach(4.81)
     const second=u>4
@@ -214,9 +201,8 @@ export function crossing({deck,from,to,dir,start,chapter,audio,bulbs}){
     arm.visible=grip>.01
     arm.position.set(mix(.32,dir*handle,grip),mix(.58,1.102,grip),mix(-d+.08,(second?-gap:0)+.108,grip))
     arm.scale.x=dir
-    bounce.position.copy(camera.position);bounce.position.y+=.23
-    bounce.color.set(0xffd19c).lerp(cold,sway)
-    vistas.forEach(v=>v.position.z=-gap/2+(chapter-1)*2.45+dir*(u-3)*.28)
+    bounce.position.set(mix(.2,x,sway),mix(1.68,camera.position.y+.23,sway),z-.23*(1-sway))
+    bounce.color.lerp(cold,sway)
     deck.weather(t,dir)
     const step=Math.floor((d+half+dir*start)/.67)
     if(step>foot){foot=step;audio.footfall(d>0&&d<gap,step%2?.19:-.19)}
