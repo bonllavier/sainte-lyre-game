@@ -251,6 +251,32 @@ export function railway(){
       source.connect(filter).connect(gain).connect(volume)
       source.start()
     },
+    // Passing train heard from the street. Keep it separate from the in-car loop.
+    crossing(){
+      const wheels=ctx.createBufferSource(),rush=noise(3,()=>1)
+      wheels.buffer=track
+      // The night train is almost in the station: slow joints.
+      wheels.playbackRate.value=1.08
+      const filter=ctx.createBiquadFilter(),gain=ctx.createGain(),pan=ctx.createStereoPanner()
+      filter.frequency.value=260
+      gain.gain.value=0
+      rush.connect(filter).connect(gain)
+      wheels.connect(gain)
+      gain.connect(pan).connect(volume)
+      wheels.loop=rush.loop=true
+      wheels.start();rush.start()
+      return {
+        mix(level,nose){
+          gain.gain.setTargetAtTime(level*1.6,ctx.currentTime,.08)
+          filter.frequency.setTargetAtTime(210+level*560+150*Math.cos(nose*.503),ctx.currentTime,.09)
+          pan.pan.setTargetAtTime(.72*Math.tanh((nose-22)/23),ctx.currentTime,.12)
+        },
+        stop(){
+          gain.gain.setTargetAtTime(0,ctx.currentTime,.025)
+          wheels.stop(ctx.currentTime+.15);rush.stop(ctx.currentTime+.15)
+        }
+      }
+    },
     footfall(snow,pan){
       const length=snow?.34:.14
       const source=noise(length,t=>Math.exp(-5*t)*(snow?.5+.5*Math.sin(19*t)**2:1))

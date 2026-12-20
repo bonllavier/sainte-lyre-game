@@ -49,7 +49,7 @@ const actions={
  interrupt:'Dos tonos de notificación, 790 y 932 Hz. Continúa sin pedir clic.',
  curve:'«Prepararme». Hay 6 s para sujetar dos tazas y el panetón. El trompo rueda siempre. Se conservan cups y cake.',
  count:'Cuenta hasta diez en 4 s. Si Cecilia mira antes, Vale protesta «¡Tramposa! ¡Te vi mirando!».',
- rescue:'Acercamiento de 4 s. Aparece «Acercarme →».',
+ rescue:'Plano de 7 s. Un farol rojo ilumina a Vale y se aleja hacia la puerta. Quien lo lleva permanece en sombra. Vale levanta la mirada. Aparece «Acercarme →».',
  timer:'Zürich HB · 22:52. Elegir «Bajar al andén» o «Quedarme en mi asiento». La cuenta ya corre desde la orden clock. Al llegar a cero se queda.',
  selfie:'Temporizador de 10 s. Correr o pulsar Espacio varias veces. El hielo resta avance. Bajo 31 % cae, desde 31 % llega a medias, desde 80 % llega a su sitio. Sin WebGL se usa la pose intermedia.',
  pagePhoto:'La tercera página de Mary. Se puede seguir sin foto. Si se fotografía, se usa la primera aurora o la foto de grupo de respaldo.',

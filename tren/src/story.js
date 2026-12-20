@@ -301,7 +301,7 @@ place('dibujo','Dibujo de Vale','tazas trompo ventano postal','Vale me dibujó: 
 ])
 ]]},
 {title:'El túnel',time:'22:15',room:'night',track:'hielo',goal:'mensajes',next:'Salón',
-arrive:place('apagon','Apagón en el túnel','','Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. Alguien con un farol tapado se quedó con ella hasta que llegué.',[
+arrive:place('apagon','Apagón en el túnel','','Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. No estaba sola. Vi un farol rojo a su lado. ¿Quién lo llevaba?',[
  "Coche 03|Cecilia cruza al coche siguiente detrás de Vale. Las luces son azuladas y casi no hay nadie: una chica que escribe en un cuaderno cerca de la puerta y la señora del abrigo, que dormita.",
  "Cecilia|Vale, tu mamá te está llamando.",
  {type:'tunnelEntry',caption:'El tren entra en un túnel largo. De pronto, frena de golpe.'},
@@ -407,12 +407,12 @@ place('pagina','Página de Mary','mary','Mary escribe como mínimo una página a
  'Ventanilla|Cecilia ve alejarse el tren de Zúrich.'
 ],{lamp:'Verde'})
 ],[
-place('rojo','Revisora','','Farol rojo. La revisora tiene gafas redondas como las mías. Ella era el punto rojo del apagón: se quedó con Vale hasta que llegué.',[
+place('rojo','Revisora','','Farol rojo. La revisora tiene gafas redondas como las mías. Era ella quien sostenía el farol. Se quedó con Vale hasta que llegué.',[
  'Coche 03|La revisora recorre el pasillo con el farol. Ahora la luz es roja.',
  'Revisora|¿Fue usted la que cantó en el túnel?',
  'Cecilia|Sí. Perdón. Desafiné un montón.',
  'Revisora|Un poco. Pero la niña la encontró.',
- "Cecilia|Usted estaba con ella, ¿no? Vi su farol, tapado.",
+ "Cecilia|Era usted la que estaba con Vale, ¿no? Reconocí el farol.",
  "Revisora|Alguien tenía que quedarse quieta a su lado. Encontrarla le tocaba a usted.",
  "Cecilia|¿Por qué a mí?",
  "Revisora|Porque usted sabía la canción.",

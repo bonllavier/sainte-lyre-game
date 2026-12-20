@@ -5,7 +5,7 @@ const tracks = [
   ['vuelta','Sainte-Lyre'], ['llegada','Lo que estaba ahí'],
   ['zumbayllu','Gira, gira · Canción de Cecilia · 35 s'], ['para-cantar','Gira, gira · Para cantar'],
   ['viaducto','Luz en el viaducto · Portada'],
-  ['cabos','La misma pregunta']
+  ['cabos','La misma pregunta'], ['cruce','Antes de cruzar · Paso a nivel']
 ]
 
 function url(slug) {
@@ -18,7 +18,64 @@ export function soundtrack(ctx) {
   const focus=ctx.createGain()
   bus.connect(focus).connect(ctx.destination)
   const offsets = new Map()
-  let current, pending
+  const buffers = new Map()
+  let current, pending, lingering
+  // Decoded once: the opening cue is fetched while the station textures load.
+  function load(name){
+    if(!buffers.has(name)){
+      buffers.set(name, fetch(url(name)).then(r=>{
+        if(!r.ok) throw new Error('HTTP '+r.status)
+        return r.arrayBuffer()
+      }).then(bytes=>ctx.decodeAudioData(bytes)).catch(error=>{
+        buffers.delete(name)
+        console.warn('No se pudo cargar la pista', name, error)
+        return null
+      }))
+    }
+    return buffers.get(name)
+  }
+  // A cue that plays once and follows a film clock. It seeks instead of drifting when the
+  // clock stops (hidden tab, slow frame) and lets its last chord ring after release.
+  function cue(name){
+    let buffer=null, source=null, gain=null, anchor=0, done=false
+    load(name).then(b=>{buffer=b})
+    function halt(seconds=.12){
+      if(!source) return
+      const now=ctx.currentTime
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(gain.gain.value, now)
+      gain.gain.linearRampToValueAtTime(0, now+seconds)
+      source.stop(now+seconds+.02)
+      source=null
+    }
+    const self={
+      sync(at){
+        if(done || !buffer) return
+        if(at>=buffer.duration) return halt()
+        const now=ctx.currentTime
+        if(source && Math.abs(now-anchor-at)<.2) return
+        halt()
+        source=ctx.createBufferSource()
+        gain=ctx.createGain()
+        source.buffer=buffer
+        source.connect(gain).connect(bus)
+        gain.gain.setValueAtTime(0, now)
+        gain.gain.linearRampToValueAtTime(1, now+(at>.3 ? .35 : .02))
+        source.start(now, at)
+        anchor=now-at
+      },
+      stop(seconds=.6){
+        done=true
+        halt(seconds)
+        if(lingering===self) lingering=null
+      },
+      release(){
+        done=true
+        lingering=self
+      }
+    }
+    return self
+  }
   let deciding=false
   const slowRate=2 ** (-1.5 / 12)
   // Integrate the exponential glide so resuming a loop keeps its musical position.
@@ -53,6 +110,7 @@ export function soundtrack(ctx) {
   }
   async function switchTo(name) {
     if (pending && pending.name === name) return
+    if (name) lingering?.stop(1.2)
     pending?.cancel.abort()
     pending = null
     if (!name) {
@@ -92,6 +150,8 @@ export function soundtrack(ctx) {
   }
   return {
     switchTo,
+    cue,
+    prefetch(name){load(name)},
     decision,
     duck(amount){focus.gain.setTargetAtTime(amount,ctx.currentTime,.32)},
     level(value) {

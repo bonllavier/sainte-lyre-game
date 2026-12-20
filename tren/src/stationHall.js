@@ -4,7 +4,7 @@ import {texture} from './railwayArt.js'
 // One 20 m section for both halls. Across each bay, s runs from -150 to
 // 150. Heights follow the rows of the 1536 × 512 stonework atlas. Depth is
 // measured in metres from the masonry towards the platform.
-function arcade(fine){
+export function arcade(fine){
   const positions=[],uv=[],colors=[],indices=[]
   let centre
   function vertex(s,row,depth,x,y,light=1){

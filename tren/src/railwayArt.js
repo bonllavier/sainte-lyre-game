@@ -34,7 +34,7 @@ export function textureView(name){
 // Start decoding while the unlocked cover is up. Never block the story
 // indefinitely on an unavailable image or a slow first visit.
 export function stationArt(){
-  const names=['rail/hall','rail/paving','cover/coach','valle','cover/engine','interior','rostros']
+  const names=['rail/hall','rail/paving','cover/coach','valle','cover/engine','cover/front','rail/fir','interior','rostros']
   return Promise.all(names.map(name=>{
     texture(name)
     return loads.get(name)

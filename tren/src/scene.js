@@ -7,6 +7,7 @@ import {procession} from './procession.js'
 import {platform as makePlatform,crossing} from './passage.js'
 import {makeBalcony} from './balcony3d.js'
 import {station} from './station.js'
+import {levelCrossing} from './levelCrossing.js'
 import {staging} from './blocking.js'
 import {views,details} from './details.js'
 import {winterScenes} from './winterScenes.js'
@@ -231,7 +232,7 @@ export function createScene(canvas){
   }
   const cabins=new Map()
   const doorHaze={horizon:{value:new T.Vector4()},condensation:{value:0}}
-  let interior,platform,walk,desk,elapsed=0
+  let interior,platform,approach,walk,desk,elapsed=0
   function changeRoom(room){
     if(room==='station'){platform??=station();state.room=room;return}
     interior=prepare(room)
@@ -299,7 +300,11 @@ export function createScene(canvas){
     if(pass&&pass.time>=pass.duration){
       sceneryShift+=interior.group.position.z
       clearing=.52
-    }else clearing=0
+    }else{
+      // Cancelling resumes in the same car, so changeRoom won't reset the turn.
+      clearing=0
+      camera.rotation.set(targetPitch,targetYaw,0,'YXZ')
+    }
     pass?.clear?.()
     pass=incoming=null
   }
@@ -350,6 +355,10 @@ export function createScene(canvas){
   state.view=()=>({yaw:targetYaw,pitch:targetPitch})
   state.update=(dt,interest)=>{
     elapsed+=dt
+    if(state.film?.type==='crossing'){
+      approach??=levelCrossing()
+      return approach(renderer,camera.aspect,state.film,state.low)
+    }
     if(state.balcony){
       balcony??=makeBalcony()
       return balcony(renderer,camera.aspect,dt,state.balcony)
@@ -464,7 +473,7 @@ export function createScene(canvas){
       bounce.position.copy(camera.position)
       bounce.intensity=.55
     }
-    interior.stage?.(state,camera,elapsed,dt,interior.guests)
+    interior.stage?.(state,camera,elapsed,dt,interior.guests,bounce)
     for(const actor of portraits.values())actor.group.visible=false
     const hidden=[]
     if(state.focus){

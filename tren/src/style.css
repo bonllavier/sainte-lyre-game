@@ -58,7 +58,17 @@ h1{font-size:min(9.4vw,14vh);line-height:.94}
   transition:opacity 1.35s ease-in-out;
 }
 @media(prefers-reduced-motion:reduce){#ride #periphery{transition:none}}
-.flat canvas{background:url('/interior.webp') center/cover}
+.flat>canvas:first-child{background:url('/interior.webp') center/cover}
+.illustrationSnow{position:absolute;inset:0;pointer-events:none}
+/* Match the visible painting, including the letterbox bars on narrow displays. */
+#view.helpingHand+.illustrationSnow{height:min(100%,52.32vw);top:50%;transform:translateY(-50%)}
+#view.windowPane+.illustrationSnow{mask-image:radial-gradient(ellipse 66% 66%,black 47%,transparent 85%)}
+@media(max-width:760px){
+  #view:not([hidden]):not([data-image]):not(.helpingHand)+.illustrationSnow{height:56.28vw;top:50%;transform:translateY(-50%)}
+}
+@media(max-aspect-ratio:1/1){
+  #view[data-image]:not([hidden])+.illustrationSnow{height:56.28vw;top:25%;transform:translateY(-25%)}
+}
 #world,#story{z-index:1}
 #ride header{top:3%;gap:7px}
 #phase{text-align:center}
@@ -389,7 +399,7 @@ article.dock{align-self:end;padding:12px 18px;background:#071322e3}
  .napkin .verseChoices button{min-height:39px;padding:6px}
 }
 #ride .boarding{position:absolute;inset:0;z-index:5;background:#050913;opacity:0;touch-action:none}
-#ride.crossing #phase{opacity:0} #phase{transition:opacity .4s}
+#ride.coachPassage #phase{opacity:0} #phase{transition:opacity .4s}
 /* The stop on the old note: the question stays alone, then a held button carries the song on. */
 .songLines.halted p{color:#ffd69d}
 .songLines .holdSing{max-width:520px;margin:18px auto 0;font-style:normal}
@@ -415,3 +425,22 @@ article.dock{align-self:end;padding:12px 18px;background:#071322e3}
   #cover:has(#departure:not([hidden])) h1{font-size:min(13vw,13vh)}
   #departure{margin-bottom:10px}
 }
+
+/* The film clock, including pause, controls the opening fade and the credits. */
+#ride.cinema.levelCrossing:before{border-block-width:clamp(0px,calc((100dvh - 44vw)/2),10dvh)}
+#ride.cinema.levelCrossing>canvas,#ride.cinema.levelCrossing #view,#ride.cinema.levelCrossing #story{opacity:var(--opening-light,1)}
+#ride.cinema.levelCrossing #story{padding:0 4vw 3.8dvh;background:linear-gradient(transparent 64%,#02051050 75%,#000d 98%)}
+.openingCredit{text-align:center;max-width:94vw;color:#ffefda;text-shadow:0 1px 6px #020610,0 0 15px #01040a}
+.openingCredit b{display:block;font-size:clamp(10px,1.2vw,14px);letter-spacing:.24em;color:#f3c68e;margin:0 0 .65em}
+.openingCredit p{font-size:clamp(18px,1.8vw,32px);line-height:1.25;text-wrap:balance}
+/* The last card is the title of the film, a little larger and wider spaced. */
+.openingCredit.title b{font-size:clamp(13px,1.7vw,22px);letter-spacing:.32em;color:#ffd9a2}
+.openingCredit.title p{font-size:clamp(16px,1.45vw,26px);font-style:italic;color:#ffe9cf}
+#ride .omit{position:absolute;right:3%;top:1.4%;background:#04091482;color:#ffebccaa;font-size:11px;border:1px solid #f5ddba42}
+#ride .omit:hover,#ride .omit:focus-visible{color:#ffe7ba;border-color:currentColor}
+@media(max-width:700px){
+  #ride.cinema.levelCrossing #story{padding-bottom:6dvh}
+  #ride.cinema.levelCrossing:has(~.debugToggle) #story{padding-bottom:max(6dvh,56px)}
+}
+#ride.platformReveal>canvas,#ride.platformReveal #view,#ride.platformReveal #story{animation:platformLight 1.1s ease-out both}
+@keyframes platformLight{from{opacity:0}to{opacity:1}}

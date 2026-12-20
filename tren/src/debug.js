@@ -75,6 +75,7 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
     }
     add(panel,'h2','Estación de Zúrich')
     const station=add(panel,'div','','debugLinks')
+    button(station,'Paso a nivel',()=>start('intro'))
     button(station,'Andén de Zúrich',()=>start('intro',at('intro','title')))
     button(station,'Nota de voz',()=>start('intro',at('intro','voicenote')))
     button(station,'Despedida en la ventanilla',()=>start('intro',at('intro','depart')))

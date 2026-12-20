@@ -701,7 +701,7 @@ Entrada automática · El túnel · Base musical `sin pista de fondo`
 
 **26** **Vale** — …lleva mi voz por el río.
 
-**27** `rescue` · Acercamiento de 4 s. Aparece «Acercarme →».
+**27** `rescue` · Plano de 7 s. Un farol rojo ilumina a Vale y se aleja hacia la puerta. Quien lo lleva permanece en sombra. Vale levanta la mirada. Aparece «Acercarme →».
 
 **28** `fx` · Orden interna, sin texto. `dark=false` · `black=false` · `track=hielo` · `speed=0.55`
 
@@ -737,7 +737,7 @@ Entrada automática · El túnel · Base musical `sin pista de fondo`
 
 **44** **Vale** — (bajito) La próxima vez te escondes tú y yo te encuentro. · _Plano de Vale._
 
-**Cuaderno** — Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. Alguien con un farol tapado se quedó con ella hasta que llegué.
+**Cuaderno** — Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. No estaba sola. Vi un farol rojo a su lado. ¿Quién lo llevaba?
 
 <a id="esc-espejo"></a>
 
@@ -1265,7 +1265,7 @@ Tramo 3 · El túnel · Base musical `hielo`
 
 **04** **Revisora** — Un poco. Pero la niña la encontró. · _Plano de Revisora._
 
-**05** **Cecilia** — Usted estaba con ella, ¿no? Vi su farol, tapado. · _Plano de Revisora._
+**05** **Cecilia** — Era usted la que estaba con Vale, ¿no? Reconocí el farol. · _Plano de Revisora._
 
 **06** **Revisora** — Alguien tenía que quedarse quieta a su lado. Encontrarla le tocaba a usted. · _Plano de Revisora._
 
@@ -1277,7 +1277,7 @@ Tramo 3 · El túnel · Base musical `hielo`
 
 **10** **Revisora** — Próximo coche, el salón. Abríguese. Esta noche el cielo va a dar trabajo. · _Plano de Revisora._
 
-**Cuaderno** — Farol rojo. La revisora tiene gafas redondas como las mías. Ella era el punto rojo del apagón: se quedó con Vale hasta que llegué.
+**Cuaderno** — Farol rojo. La revisora tiene gafas redondas como las mías. Era ella quien sostenía el farol. Se quedó con Vale hasta que llegué.
 
 <a id="esc-mensajes"></a>
 

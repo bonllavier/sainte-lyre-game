@@ -6,7 +6,7 @@ export const papers=[
   ['Chapter one, in which nothing happens.','Capítulo uno, en el que no pasa nada.','Honest, at least. · Por lo menos es sincero.'],
   ['Milk, bread, two apples.','Leche, pan, dos manzanas.','Ignore that. · Ignora eso.']
 ]
-export const hiding=[[.6,-1.3],[-1.1,1.3],[.35,4.7],[-.55,-6.9]]
+export const hiding=[[.6,-1.3],[-1.1,1.3],[.35,4.7],[-.41,-6.9]]
 const clamp=x=>Math.max(0,Math.min(1,x))
 export function event(part,{s,scene,audio,story,button,add,panel,next,save,background,sound,base}){
   let update=null,key=null
@@ -222,7 +222,7 @@ export function event(part,{s,scene,audio,story,button,add,panel,next,save,backg
       }
       const error=()=>Math.abs(Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw)))
       const turn=step=>{
-        if(wait>0)return
+        if(wait>0||chase.found||fourth&&misses>=2)return
         if(scene)scene.moment=null
         yaw+=step;chase.yaw=yaw
         if(!fourth){
@@ -248,15 +248,15 @@ export function event(part,{s,scene,audio,story,button,add,panel,next,save,backg
         select(box,['Llamarla más fuerte','Cantar la canción del zumbayllu','Disparar el flash a todos lados'],answer)
       }
       const shoot=()=>{
-        if(wait>0||chase.run<1)return
+        if(wait>0||chase.run<1||chase.found||fourth&&misses>=2)return
         if(scene)scene.moment=null
         audio.shutter();wait=.44
         if(scene)scene.burst=.42
         story.classList.remove('flashed');void story.offsetWidth;story.classList.add('flashed')
         if(!fourth&&error()<.25){
-          chase.found=true;audio.giggle(0)
+          chase.found=true;chase.reveal=0;audio.giggle(0)
           label.textContent='¡Aquí!'
-          key=null;animate(1.35,()=>{},next)
+          key=null;animate(1.35,k=>{chase.reveal=Math.min(1,k*2)},next)
         }else if(fourth){
           if(++misses===2){key=null;animate(.48,()=>{},sing)}
         }else{
@@ -290,9 +290,16 @@ export function event(part,{s,scene,audio,story,button,add,panel,next,save,backg
       break
     }
     case 'rescue':{
-      const c=card('Coche 03','…','dock')
-      if(scene)scene.chase={round:4,run:1,yaw:0,rescue:0}
-      animate(4,(k)=>{if(scene)scene.chase.rescue=k},()=>go(c,'Acercarme →'))
+      const c=card('Coche 03','Un farol rojo ilumina a Vale. Cuando Cecilia se acerca, la luz se aleja hacia la puerta. Es imposible distinguir quién lo lleva.','dock')
+      if(scene){
+        scene.chase={round:4,run:1,yaw:0,rescue:0}
+        c.hidden=true
+      }
+      animate(7,k=>{if(scene)scene.chase.rescue=k},()=>{
+        if(scene)c.querySelector('p').textContent='Vale levanta la mirada.'
+        c.hidden=false
+        go(c,'Acercarme →')
+      },.12)
       break
     }
     case 'timer':{

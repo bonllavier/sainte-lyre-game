@@ -79,7 +79,8 @@ export function winterScenes(){
     village.visible=type==='town'||type==='waiting'
     glass.visible=type==='glass'
     grove.visible=glass.visible
-    snow.visible=!stop.visible&&!bench.visible
+    // The street keeps the same light snowfall as the preceding illustration.
+    snow.visible=!stop.visible&&!bench.visible&&!village.visible
     grove.position.x=0
     const shift=glass.visible?now*3:0
     if(shift!==lastShift){
@@ -94,7 +95,6 @@ export function winterScenes(){
     if(village.visible){
       const background=type==='waiting'?waitingRoom:street
       if(background.image)world.background=background
-      snow.visible=type!=='waiting'
     }
     world.fog=outside?fog:null
     sun.intensity=1.42;fill.intensity=1.1

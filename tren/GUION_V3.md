@@ -398,7 +398,7 @@ No copiamos ninguna obra: tomamos estructuras e ideas y las contamos con nuestro
 | 0–3 | **Prólogo: el andén en la tormenta** | NUEVO · cinemática | ¿Por qué viaja? ¿De quién es esa mano? |
 | 3–9 | Cap. 1 · La carta | IGUAL + retoques | Asiento 12 reservado. «Te lo cuento en el andén.» |
 | 9–17 | Cap. 2 · El comedor | + 2 minijuegos | La revisora sabe cosas que no debería. Vale se escapa. |
-| 17–26 | Cap. 3 · El túnel | **Escondite** (NUEVO) + papeles de Mary + cuenta atrás | Punto rojo en la oscuridad. ¿Se vuelve a Zúrich? |
+| 17–26 | Cap. 3 · El túnel | **Escondite** (NUEVO) + papeles de Mary + cuenta atrás | ¿Quién lleva el farol rojo? ¿Se vuelve a Zúrich? |
 | 26–33 | Cap. 4 · La aurora | + foto de grupo | «¡Suba, Ceci…!». El billete del asiento 11. |
 | 33–40 | Cap. 5 · Sainte-Lyre | CAMBIA | Revelación y final. |
 
@@ -656,7 +656,7 @@ puzzle/elección: 'Vale está escondida y tiene miedo. Si gritas o la deslumbras
   Flash:     «El flash la deslumbra. Se oye un llanto, pero no sabes de dónde viene.»
   Cantar:    (suena el motivo) Cecilia canta bajito: «Gira, gira, zumbayllu…». Desde el fondo, una vocecita sigue: «…lleva mi voz por el río».
 ```
-`[ACCIÓN, VISIBLE]` Al final del coche, muy bajo, brilla un **punto rojo, como un farol tapado con la mano**. Cuando la cámara se acerca, el punto se aleja despacio hacia la puerta del fondo y desaparece. En su sitio queda Vale, sentada en el suelo abrazándose las rodillas.
+`[ACCIÓN, VISIBLE]` Al fondo del coche, Vale se abraza las rodillas. Un farol rojo le ilumina la cara. Quien lo sostiene queda en sombra, sin rasgos reconocibles ni gorra que lo delate. Al acercarse Cecilia, el farol se alza y se aleja hacia la puerta. Vale levanta la mirada.
 
 **Después (vuelve la luz)**
 ```
@@ -675,7 +675,7 @@ Mamá de Vale|¡Vale! Gracias, de verdad. ¿Cómo la encontró con todo apagado?
 Cecilia|Cantando. Bueno, cantamos las dos.
 Vale|(bajito) La próxima vez te escondes tú y yo te encuentro.
 ```
-*Entrada del cuaderno:* «Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. Alguien con un farol tapado se quedó con ella hasta que llegué.»
+*Entrada del cuaderno:* «Apagón en el túnel. Vale lo convirtió en un escondite. Al final dejó de contestar y la encontré cantando. Dice que lo bonito de esconderse es que te encuentren. No estaba sola. Vi un farol rojo a su lado. ¿Quién lo llevaba?»
 
 - **Reflejo** (`espejo`): IGUAL.
 - **La escritora** (`mary`): CAMBIA. Entra el minijuego **Las bolitas de papel** (7.4). Va después de «It has no ending» y antes de presentarse.
@@ -706,7 +706,7 @@ choose('El tren de vuelta sale en tres minutos.',['Bajar al andén','Quedarme en
 ```
 - **Revisora** (`rojo`): CAMBIA, con dos líneas nuevas al final del intercambio sobre el farol:
 ```
-Cecilia|Usted estaba con ella, ¿no? Vi su farol, tapado.
+Cecilia|Era usted la que estaba con Vale, ¿no? Reconocí el farol.
 Revisora|Alguien tenía que quedarse quieta a su lado. Encontrarla le tocaba a usted.
 Cecilia|¿Por qué a mí?
 Revisora|Porque usted sabía la canción.
@@ -873,7 +873,7 @@ Rótulo: `Sainte-Lyre · 25 de diciembre · 00:20`
 - **En la luz roja de emergencia** se tiene que ver su silueta corriendo de un escondite a otro **entre rondas**. Esto es lo que faltaba en la v2.
 - **El flash** dura unos 0,4 s y alcanza **todo el coche**. Hoy `scene.flash` es un PointLight con 3,9 m de alcance; hace falta unos 14 m, o un SpotLight en la dirección de la cámara.
 - **Mientras busca, la cámara se coloca en el centro del coche** (z ≈ 2,2, en el pasillo) y puede girar 360°. Hay un botón «↻ Mirar atrás» (gira 180°).
-- **La revisora no se ve en su sitio habitual durante el apagón.** En la ronda 4, su farol tapado es una luz roja baja (y ≈ 0,35 m) junto a Vale, que se aleja hacia la puerta del fondo en unos 3 s.
+- **La revisora no se ve en su sitio habitual durante el apagón.** En la ronda 4, después de la canción, solo se distingue el farol rojo en su mano. La figura permanece anónima hasta el cambio de plano.
 
 **Escondites (coordenadas aproximadas del coche, en metros)**
 
@@ -882,7 +882,7 @@ Rótulo: `Sainte-Lyre · 25 de diciembre · 00:20`
 | 1 | Entre los asientos de la derecha, delante | 0,6 · −1,3 | Agachada | La flor asoma por encima del reposabrazos |
 | 2 | Debajo de la mesa de la izquierda (la de los papeles) | −1,1 · 1,3 | Agachada | El zumbayllu zumba a su lado (sonido situado a la izquierda) |
 | 3 | Detrás de Mary, a la espalda de la cámara | 0,35 · 4,7 | Agachada tapada con un abrigo | Le asoman los zapatos; ella misma grita «¡No mires atrás!» |
-| 4 | Al fondo del coche, junto a la puerta | −0,55 · −6,9 | Sentada abrazándose las rodillas | Nada; solo la canción la encuentra |
+| 4 | Al fondo del coche, junto a la puerta | −0,41 · −6,9 | Sentada abrazándose las rodillas | Nada; solo la canción la encuentra |
 
 Referencias del coche (`src/coach.js`): 15,84 m de largo, las bahías cada 2,64 m con centros en ±1,32, ±3,96 y ±6,6, los asientos en x = ±1,074 y el pasillo en x = 0.
 
@@ -900,7 +900,7 @@ Referencias del coche (`src/coach.js`): 15,84 m de largo, las bahías cada 2,64 
    - **Fallo:** el flash ilumina asientos vacíos y Vale contesta «¡Frío! ¡Congelado!». Las variantes están en el guion.
 5. **Ayuda:** al tercer fallo, Vale da una pista graciosa («¡Estoy cerca de la mesa! Ups.»).
 
-**Ronda 4:** el «frío / caliente» se apaga y el flash ya no encuentra a nadie. Tras 2 flashes aparece la elección de tres botones. Cantar es la correcta: suena `playNotes(motif)`, la cámara avanza hasta z ≈ −4,6 y se ve a Vale y el punto rojo alejándose.
+**Ronda 4:** el «frío / caliente» se apaga y el flash ya no encuentra a nadie. Tras 2 flashes aparece la elección de tres botones. Al cantar, Vale responde. En un plano de 7 s la cámara avanza hasta z ≈ −4,82 y el farol se aleja hacia la puerta. «Acercarme →» devuelve la luz.
 
 **Datos propuestos**
 ```js
@@ -992,7 +992,7 @@ Son adicionales a la lista de [HISTORIA_Y_ASSETS.md §6](HISTORIA_Y_ASSETS.md), 
 - **Español natural**, sin imitar acentos y sin llenar las frases de jerga.
 - **Ningún personaje habla de teoría musical.**
 - **Cada enseñanza se hace antes de decirse.** Si una escena nueva explica su moraleja en voz alta, sobra esa línea.
-- **Coherencia texto–imagen:** si el texto dice que algo se ve (la flor, el punto rojo, la mano), tiene que verse; si el texto no lo dice (el tatuaje en el prólogo), tiene que verse sin subrayarse.
+- **Coherencia texto–imagen:** si el texto dice que algo se ve (la flor, el farol, la mano), tiene que verse; si el texto no lo dice (el tatuaje en el prólogo), tiene que verse sin subrayarse.
 
 ---
 

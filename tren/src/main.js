@@ -13,9 +13,10 @@ import {balcony} from './valley.js'
 import {log,thoughts} from './valleyStory.js'
 import {tablon} from './thendones.js'
 import {rooms,prologue,departureTime,dadScene,mystery,tales,ticketLines} from './story.js'
-import {snowfall} from './snow.js'
+import {snowfall,illustrationSnow} from './snow.js'
 import {player,coverTheme} from './ost.js'
 import {railway} from './sound.js'
+import {startCrossing} from './opening.js'
 
 const $=id=>document.getElementById(id)
 const world=$('world'),story=$('story'),menu=$('menu')
@@ -144,7 +145,10 @@ function ambience(st){
   audio.tunnel(st.dark,village()||st.speed===0)
   audio.wind(st.wind,st.windLevel)
 }
+const drawSnow=illustrationSnow($('view'))
+let illustration
 function background(name){
+  illustration=name
   $('view').style.backgroundImage=name?'url("'+base+name+'.webp'+(name==='mano'?'?sandia=1':'')+'")':''
   $('view').hidden=!name
   $('ride').classList.toggle('outside',!!name)
@@ -172,7 +176,6 @@ function redraw(){
   audio.drone(false)
   audio.stopSong()
   if(village()&&!s.active)s.active=sequence.find(id=>!done(id))||'end'
-  skyKeys=null
   save()
   $('phase').textContent=room().time+'  ·  '+room().title+lima(room().time)
   world.replaceChildren()
@@ -236,7 +239,7 @@ function cancelPassage(){
   if(!passage)return
   scene?.endCrossing()
   passage=null
-  $('ride').classList.remove('crossing')
+  $('ride').classList.remove('coachPassage')
 }
 function move(dir){
   if(s.active||menu.open||passage)return
@@ -251,7 +254,7 @@ function move(dir){
   }
   // Keep the original stop saved until both doors have been crossed.
   world.hidden=true
-  $('ride').classList.add('crossing')
+  $('ride').classList.add('coachPassage')
   const {room:nextRoom,arrive}=rooms[dest]
   passage=scene.cross(nextRoom,dir,Math.min(s.chapter,dest),audio,dir>0&&!!arrive&&!done(arrive.id))
   passage.arrive=()=>enterCoach(dest,dir)
@@ -265,7 +268,12 @@ function enterCoach(dest,dir){
   redraw()
   if(scene&&target!=null)scene.z=target
 }
+function releaseControls(){
+  game?.release?.()
+  skyKeys?.release()
+}
 function modal(title){
+  releaseControls()
   menu.replaceChildren()
   const h=add(menu,'header')
   add(h,'span',title)
@@ -389,6 +397,10 @@ function panel(title,text,cls=''){
   return card
 }
 function resetInput(deciding=false){
+  skyKeys?.release()
+  skyKeys=null
+  game?.dispose?.()
+  $('ride').classList.remove('platformReveal')
   $('ride').classList.toggle('deciding',deciding)
   audio?.music.decision(deciding)
   audio?.dialogue.stop()
@@ -534,6 +546,10 @@ function line(){
     const st=cues(p,s.line+1)
     if('view' in part)position(st.view)
     ambience(st)
+    if(p.id==='intro'&&s.line===0){
+      game=startCrossing({scene,audio,story,button,add,background,next})
+      return
+    }
     return advanceLine()
   }
   const st=cues(p)
@@ -586,7 +602,11 @@ function line(){
     if(p.id==='intro'&&!st.shot)scene.detail='asiento'
     scene.maryLine=papers[s.maryLine??2][0]
     scene.green=done('ventano')||p.id==='ventano'&&s.line>=8
-    if(p.id==='apagon'&&st.dark&&!scene.chase)scene.chase={round:1,run:1,yaw:0}
+    if(p.id==='apagon'&&st.dark&&!scene.chase){
+      // A save just after a flash resumes at that hiding place, not the first.
+      const lastSeek=p.lines.slice(0,s.line).findLast(cue=>cue.type==='seek')
+      scene.chase={round:lastSeek?.round??1,run:1,yaw:0,found:!!lastSeek&&!st.black}
+    }
     if(p.id==='apagon'&&typeof part==='string'&&part.includes('Se va la luz'))scene.chase={round:1,run:0,yaw:0,first:true}
     if(p.id==='apagon'&&st.black&&scene.chase?.round!==4)scene.chase={round:4,run:1,yaw:0}
     if(p.id==='apagon'&&!st.dark&&s.line>12)scene.chase={round:4,rescue:1,run:1,yaw:0}
@@ -729,7 +749,10 @@ function sky(part){
     }
     if(!scene)return keep(base+'exterior.webp')
     scene.exposure=true;scene.captureSize=[1200,750]
-    scene.capture=src=>{scene.exposure=false;scene.captureSize=null;keep(src)}
+    scene.capture=src=>{
+      if(scene){scene.exposure=false;scene.captureSize=null}
+      keep(src)
+    }
   }
   const tick=()=>{
     const k=Math.min(1,(performance.now()-start)/3000)
@@ -880,7 +903,7 @@ function coverButtons(){
   if(waitingForDeparture)return
   const progress=s.done.length>0||s.line>0||s.active!=='intro'
   if(!progress)warmStation()
-  $('board').textContent=s.active==='end'?'Volver al andén →':progress?'Continuar →':'Subir al tren →'
+  $('board').textContent=s.active==='end'?'Volver a los recuerdos →':progress?'Continuar →':'Subir al tren →'
   $('restart').hidden=!progress
   $('restart').textContent='↺ Empezar de cero'
   $('restart').classList.remove('confirm')
@@ -907,7 +930,6 @@ try{
   if(value>=0&&value<=1)murmurVolume=value
 }catch{}
 function pause(){
-  game?.release?.()
   paused=true
   const m=modal('Nocturno 026')
   add(m,'p','Toca a quien tenga un bocadillo de diálogo o elige una acción abajo. También puedes usar Q, E y R según la tecla indicada. El candado muestra lo que falta y ✓ abre un recuerdo. Recorre el coche con las flechas. Espacio avanza el diálogo. En el mirador, apunta con las flechas y mantén pulsado el disparador o la barra espaciadora.')
@@ -965,6 +987,8 @@ $('board').onclick=async()=>{
   theme.stop(true)
   $('board').disabled=true
   audio??=railway()
+  // The opening score decodes while the station textures load.
+  if(s.active==='intro'&&!s.line)audio.music.prefetch('cruce')
   audio.dialogue.level(murmurVolume)
   audio.play(s.sound)
   if(s.active==='intro'){
@@ -1004,7 +1028,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();story.querySelector('.advance').click()
   }
 })
-window.addEventListener('blur',()=>game?.release?.())
+window.addEventListener('blur',releaseControls)
 document.addEventListener('keyup',e=>{
   game?.release?.(e.key)
   if(skyKeys&&e.code==='Space')skyKeys.release()
@@ -1016,7 +1040,10 @@ document.querySelector('#ride canvas').addEventListener('webglcontextlost',e=>{
   finishBoarding()
   scene=null
   $('ride').classList.add('flat')
-  if(capture)capture(base+(s.active==='mirador'?'foto-grupo':'interior')+'.webp')
+  if(capture){
+    const aurora=places[s.active]?.lines[s.line]?.type==='aurora'
+    capture(base+(aurora?'exterior':s.active==='mirador'?'foto-grupo':'interior')+'.webp')
+  }
   if(running)redraw()
 })
 function clockText(){const n=Math.ceil(s.remaining);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
@@ -1043,8 +1070,10 @@ function frame(t){
         if(passage.time>=passage.duration)passage.arrive()
       }else if(boarding)boarding(dt)
       else game?.tick(step)
+      // The painted street becomes the backdrop of the 3D walk at 17 s.
+      drawSnow(scene?.film?.type==='town'?'calle':illustration,dt,s.low)
     }
-    if($('clock')){
+    if(!menu.open&&$('clock')){
       s.remaining=Math.max(0,s.remaining-dt)
       const sec=Math.ceil(s.remaining)
       if(sec!==clockLast){
@@ -1085,7 +1114,7 @@ if(debugging){
   $('cover').inert=false
   import('./debug.js').then(({install})=>install({
     rooms,places,initial,add,button,modal,menu,current:()=>s,
-    suspend(){game?.release?.();skyKeys?.release();paused=true;audio?.play(false);theme.stop()},
+    suspend(){releaseControls();paused=true;audio?.play(false);theme.stop()},
     jump(state){
       if(running)home()
       else menu.close()

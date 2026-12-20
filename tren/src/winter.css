@@ -116,5 +116,5 @@
  .valleyLights .beacon{position:static;translate:none;transform:none}
  .valleyLights .beacon:after{display:none}
  .valleyLights .beacon{padding:6px 9px}
- #view:has(+header+#world+#story .valleyLights) .upload{top:auto;bottom:28%}
+ #ride:has(#story .valleyLights) #view .upload{top:auto;bottom:28%}
 }

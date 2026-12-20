@@ -29,6 +29,7 @@ Las pistas citan la canción y se paran en esa misma nota, y cada una le da otro
 | 9–10 | Gira, gira | Créditos y álbum | La canción de muestra, con y sin voz | el eje |
 | 11 | Luz en el viaducto | Portada | La noche entera en pequeño | ver abajo |
 | 12 | La misma pregunta | Atar cabos | La revisora y Cecilia tocan la misma frase y se paran en el mismo sitio. Todas las líneas convergen en un solo La | todas las voces a la vez, y luego séptima mayor de Si♭ |
+| 13 | Antes de cruzar | Paso a nivel, antes del andén | Cecilia duda si emprender el viaje. La campana suena en La; el tren pasa con su motivo; la flauta dice «súbela al tren» y el Do♯ cambia de color | campana; luego raíz |
 
 En «La misma pregunta» cada hilo que se une toca una nota de la canción (Fa♯4, La3, Sol4, La3, Mi4, La4, Fa♯4 y Re4, en `src/lastLeg.js`). La música deja libre lo que puede de ese registro y flota alrededor. Son 32 compases de 3/4 a unas 52 negras por minuto, con rubato (124 s):
 
@@ -44,6 +45,20 @@ En «La misma pregunta» cada hilo que se une toca una nota de la canción (Fa�
 El ánimo es de reflexión que se va iluminando. La tónica solo vuelve como niebla, al cerrar el bucle. El pad ambiental es `Song.haze` en `orquesta.py`: ataques lentos, un filtro que respira cada diez o veinte segundos, cuatro voces desafinadas que derivan por el estéreo, un brillo una octava arriba y una cola larga propia, circular como el resto de la mezcla. Los pads y la orquesta mandan: el piano y las guitarras quedan por debajo de ellos, de 6 a 9 dB en lo habitual. La mezcla usa una ganancia final fija (`gain` en `finish`) para que bajar a los solistas no suba el fondo. Queda en unos −21 LUFS, por debajo de las demás pistas, para que las notas de los hilos se oigan encima.
 
 Silencio a propósito: el frenazo y el apagón del túnel, la caja de música antes de componer y la línea «Hasta esta noche, no», donde solo suenan Re, La y Re. El viento, el zumbido y los pasos se generan en `src/sound.js`.
+
+### 13 · Antes de cruzar
+
+La película del paso a nivel está montada sobre esta pista: 3/4 a 54 negras, un compás cada 3,33 s, tempo fijo hasta el compás 16 y ritardando al final. Empieza con una anacrusa muda de dos pulsos que `src/opening.js` salta. Dura 60 s y luego tiene una cola larga que suena bajo el rótulo de las 20:36. Los pads y la orquesta mandan, como en «La misma pregunta». Es la primera pieza del juego, corta y lenta: Cecilia todavía no sabe si quiere ir.
+
+| Compases | Película | Qué pasa |
+|---|---|---|
+| 1–2 | Camina hacia el cruce | Niebla sobre un La solo y luego Sol maj9. La celesta, lejos, recuerda «gira, gira» |
+| 3–6 | La campana, las barreras, la espera | La campana del paso a nivel suena en La5, en cada pulso. Debajo, Si♭maj7♯11, Solm9 y Mi♭maj7♯11: el La es séptima mayor, novena y oncena aumentada. El violonchelo sube Re–Mi–Fa y baja Do–Si♭–La: se para donde se para todo. Mi♭ salta a La9sus por tritono: llega un faro |
+| 7–10 | Pasa el tren | Re maj9: los violines y la trompa cantan el motivo de la portada (Fa♯, Mi, Re, La) y un segundo intento (Si, La, Sol, La) sobre Si m11, Sol maj9 y Fa maj9. El arpa ondula como las ventanas encendidas |
+| 11–14 | Las vías vacías | Las voces sostienen el La solo mientras el bajo se aleja: raíz, tercera de Fa♯m11 (mira atrás), séptima mayor de Si♭ (suspira), raíz de La9sus (levanta la vista). El violonchelo repite su pregunta y esta vez no baja: se queda en Mi |
+| 15–18 | Echa a andar | La flauta dice «súbela al tren» (Re, Mi, Fa♯, Do♯) y se para en Do♯. Esta vez el Do♯ cambia de color bajo ella: séptima mayor de Re, oncena aumentada de Sol, tercera de La. La trompa contesta bajito Si, La, Fa♯ y Mi, la frase de la revisora. La canción no termina: el viaje empieza en La |
+
+Se regenera con `python3 score/pistas.py cruce`.
 
 ## Cómo se hace
 

@@ -20,6 +20,8 @@ La despedida usa `public/junto-al-fuego.webp` y `public/silla-vacia.webp`. La an
 
 Abre [el panel local](http://127.0.0.1:8261/?debug=1) o añade `?debug=1` a la dirección del juego. Pulsa F8 o «Pruebas» para volver a elegir un momento. Cada salto prepara una partida temporal con decisiones de ejemplo y aprovecha las fotos y la melodía guardadas si están disponibles. «Salir de pruebas» vuelve al juego normal.
 
+Para comprobar los cambios de vagón, inicia `npm run dev`, abre la dirección de Vite con `?debug=1` y ejecuta en la consola del navegador `await (await import('/tools/probar-cruces.js')).probarCruces()`. Deja la pestaña activa con las animaciones habilitadas. La prueba pasa por la introducción, comprueba que el lienzo 3D siga visible durante los seis cruces y verifica el vagón y el tramo de llegada. Dura alrededor de un minuto y medio.
+
 ## Recorrido
 
 El camino al mirador se reproduce al salir del salón. Al volver al tren comienza «El último tramo». En el cuaderno se emparejan recuerdos de «Ella» y «Yo» con dos toques. Tras la llegada, pulsa «Avanzar» para caminar hasta el banco. Puedes detenerte y reanudar el paseo. El menú pausa las escenas. En Sainte-Lyre, tocar el texto completa la frase. El botón de avance aparece al cabo de un segundo y medio.

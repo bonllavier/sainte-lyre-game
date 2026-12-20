@@ -416,7 +416,75 @@ def cabos():
                              (25, 'la misma pregunta'), (29, 'nunca me lo supe'), (31, 'niebla')])
 
 
-TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada, cabos=cabos)
+def cruce():
+    """Antes de cruzar. The opening film at the level crossing, Christmas Eve in Zurich.
+    Cecilia is not sure she wants to go. The film is cut to this score: 3/4 at 54, one bar
+    every 3.333 s, after a two-beat pickup of silence (src/opening.js skips it).
+
+    The crossing bell rings A5 on the beat, the axis of the whole score, and the harmony
+    changes under it: major seventh of B flat, ninth of G minor, sharp eleventh of E flat.
+    The train passes with its own motif (F# E D A, from the title theme) and the violins
+    stop on A. The A is left alone, and keeps changing colour while she hesitates.
+    When she sets off, the flute plays 'subela al tren' and stops on C#, the note that
+    never resolves. This time the C# is not left hanging: it changes colour too, the
+    major seventh of D, the sharp eleventh of G, the third of A. The song is not finished;
+    the journey starts on A."""
+    b = lambda m: m + 1          # musical bar m, after the pickup
+    s = Song('cruce', 'Antes de cruzar', 13,
+             'M2 Aone|M3 Aone|Gmaj9|Bbmaj7#11|Gm9|Ebmaj7#11|A9sus|'
+             'Dmaj9|Bm11|Gmaj9|Fmaj9|'
+             'Aone|F#m11|Bbmaj7#11|A9sus|'
+             'Dmaj9|Gmaj7#11|Aadd9|Aadd9|Aone|Aone|Aone', 54,
+             [(1, 0, 1), (b(17), 0, 1), (b(18), 2, .84), (b(19), 0, .8), (22, 3, .8)], 0)
+    # 1-2 · Walking in. A music box memory of her song, far away: «gira, gira».
+    memory = tune(s, b(1), WALTZ[0])
+    # 3-6 · The bell. Her thought, a cello that climbs and sinks back to A.
+    thought = tune(s, b(3), 'r:1 D4:1 E4:1|F4:2~ E4:.5 D4:.5|C4:1.5 Bb3:.5 A3:1~|A3:2 r:1')
+    # 7-10 · The night train, with the title motif. The second attempt reaches the A.
+    train = s.line(b(7), 'F#5:2 E5:1 D5:1.5 A4:1.5~ B5:2 A5:1 G5:1 A5:5~')
+    horn = s.line(b(7), 'F#4:2 E4:1 D4:1.5 A3:1.5~ B4:2 A4:1 G4:1 A4:2~')
+    # 11-14 · Alone with the A, held by the voices while the bass moves away from it.
+    alone = s.line(b(11), 'A4:12~')
+    doubt = tune(s, b(12), 'r:1 C#4:1 E4:1|F4:2~ E4:.5 D4:.5|E4:3~')
+    # 15-18 · She sets off. «Súbela al tren», and the C# changes colour under her.
+    go = s.line(b(15), 'D5:.5 E5:.5 F#5:.5 C#6:4.5~')
+    held = s.line(b(17), 'C#6:6~')
+    answer = tune(s, b(16), 'r:.5 B4:.5 A4:1 F#4:1|E4:3~')
+    last = tune(s, b(18), 'r:1.5 A5:1.5~')
+    s.voice(48, 67)
+
+    s.haze([(b(1), b(18))], -23, curve=[(b(1), 0, .7), (b(3), 0, .95), (b(7), 0, 1.05), (b(10), 3, 1.1),
+                                        (b(11), 0, .9), (b(14), 3, .95), (b(15), 0, 1.05), (b(18), 3, 1)])
+    s.haze([(b(1), b(18))], -31, name='glass', up=12, low=False, floor=57, bright=520, air=0, tail=8, wet=.75,
+           curve=[(b(1), 0, 1.2), (b(6), 3, .9), (b(11), 0, 1.3), (b(14), 3, 1.2), (b(15), 0, .9), (b(18), 3, 1.1)])
+    s.play('memory', 'celesta', memory + last, -27, send=.75, pan=78, ring=1.8, lift=-.08)
+    s.play('thought', 'cello', thought + doubt, -24, send=.5, pan=54, ring=1)
+    s.play('violins', 'violins', train + held, -21, send=.55, ring=1.1)
+    s.play('horn', 'horn', horn + answer, -25, send=.6, pan=58, ring=1.2)
+    s.play('voices', 'ooh', alone, -25, send=.6, ring=1)
+    s.play('flute', 'flute', go, -23, send=.55, pan=70, ring=1)
+    # The orchestra arrives with the bell, opens with the train and steps back for the doubt.
+    s.chords('strings', 'strings', [(b(3), b(18))], -24,
+             curve=[(b(3), 0, .45), (b(6), 0, .65), (b(7), 0, 1.1), (b(10), 3, 1.15), (b(11), 0, .55),
+                    (b(14), 3, .7), (b(15), 0, 1), (b(17), 0, 1.15), (b(18), 3, .9)])
+    s.chords('high strings', 'violins', [(b(7), b(10)), (b(15), b(18))], -29, up=12, top=81,
+             curve=[(b(7), 0, .5), (b(9), 0, 1), (b(10), 3, 1), (b(15), 0, .5), (b(17), 0, 1.1), (b(18), 3, .9)])
+    s.chords('choir', 'ooh', [(b(15), b(18))], -30, curve=[(b(15), 0, .5), (b(17), 0, 1.1), (b(18), 3, 1)])
+    s.low([(b(3), b(18))], 'r:3', -24, 'celli', name='celli',
+          curve=[(b(3), 0, .5), (b(7), 0, 1), (b(10), 3, 1), (b(11), 0, .4), (b(12), 0, .7), (b(15), 0, 1), (b(18), 3, .9)])
+    # The lit windows go by: a slow harp ripple, the only movement in the piece.
+    s.arpeggio('windows', [(b(7), b(10))], '0 1 2 3 2 1', .5, 'harp', -31, .4, up=12, vel=.34, ring=2.2,
+               curve=[(b(7), 0, .6), (b(8), 0, 1), (b(10), 0, 1), (b(10), 3, .5)])
+    s.roll('harp', 'harp', [(b(7), 0), (b(9), 0), (b(15), 0), (b(17), 0)], -28, vel=50, spread=.06, up=12, top=84)
+    s.swell([(b(6), 1, b(7), 0)], -36)
+    return s, dict(room=3.4, delay=40, loud=-18,
+                   master=[(b(1), 0, .85), (b(3), 0, .92), (b(7), 0, 1.06), (b(10), 3, 1.06), (b(11), 0, .9),
+                           (b(14), 3, .93), (b(15), 0, 1), (b(17), 0, 1.04), (b(18), 3, .98), (22, 3, .95)],
+                   sections=[(b(1), 'andando'), (b(3), 'la campana'), (b(7), 'el tren'), (b(11), 'el la solo'),
+                             (b(15), 'subela al tren'), (20, 'cola')])
+
+
+TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada, cabos=cabos, cruce=cruce)
 
 if __name__ == '__main__':
     args = sys.argv[1:]
