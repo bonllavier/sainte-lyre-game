@@ -35,6 +35,7 @@ export function winterScenes(){
     const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
     const label=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
     label.position.set(x,y,z);g.add(label)
+    return label
   }
   const lantern=new T.MeshBasicMaterial({color:0xffedbb})
   function bulb(g,x,y,z){
@@ -65,8 +66,12 @@ export function winterScenes(){
   translucent(me.group,.68);translucent(other.group,.37)
   for(const x of [-1.14,1.14])box(glass,wood,x,1.33,.52,.13,2.3,.1)
   for(const y of [.52,2.1])box(glass,wood,0,y,.52,2.36,.125,.1)
-  for(const x of [-.31,.31])box(glass,0x142b2a,x,1.09,-.85,.58,1,.19)
-  sign(glass,['12'],.36,1.49,-.75,.2,.093)
+  // The seats are part of the reflection as well: faint like the people, so their
+  // hard edges never cut through a translucent face. Seat 12's number sits above it, on the rack.
+  const ghostSeat=new T.MeshStandardMaterial({color:0x142b2a,transparent:true,opacity:.4,depthWrite:false})
+  for(const x of [-.31,.31])box(glass,0x142b2a,x,1.09,-.85,.58,1,.19).material=ghostSeat
+  const plate=sign(glass,['12'],.31,1.92,-.75,.15,.07)
+  plate.material.transparent=true;plate.material.opacity=.55;plate.material.depthWrite=false
   const street=new T.TextureLoader().load(import.meta.env.BASE_URL+'calle.webp')
   const waitingRoom=new T.TextureLoader().load(import.meta.env.BASE_URL+'recuerdos/4.webp')
   street.colorSpace=waitingRoom.colorSpace=T.SRGBColorSpace

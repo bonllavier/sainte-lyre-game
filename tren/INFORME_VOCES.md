@@ -38,6 +38,12 @@ Los semitonos son relativos a la toma natural de cada banco. El ritmo indica ges
 | Vecina | Medio, +1,5 | 4,8 | Vocal proyectada, más distante desde la panadería |
 | Nieta | Agudo, 0 | 4,8 | Inicio sostenido y pregunta ascendente |
 | Megafonía | Medio, −2 | 3,8 | Cadencia regular, filtrada y distante |
+| Señor del paquete | Grave, 0 | 4 | Vocales redondas, remate paciente |
+| Chica del gorro | Agudo, −0,5 | 6,4 | Arranque rápido, sílabas cortas de entusiasmo |
+| Señora del termo | Medio, −1 | 3,4 | Lenta y cálida, vocales abiertas |
+| Jefe de andén | Grave, −1,5 | 5,1 | Cortante y regular, como quien da horarios |
+| Niño del abrigo amarillo | Agudo, +2 | 7,2 | Impulsos muy rápidos y finales altos |
+| Mamá del niño | Medio, 0 | 4,7 | Firme y en voz baja, para disculparse |
 
 ### Tres momentos para dirigir a mano
 

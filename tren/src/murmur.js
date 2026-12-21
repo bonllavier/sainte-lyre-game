@@ -11,7 +11,14 @@ const roles=new Map([
   ['Estudiante',        [149,.154,.96,'eianoa']],
   ['Vecina',            [211,.184,1.06,'aenioa']],
   ['Nieta',             [246,.166,1.16,'eiumae']],
-  ['Megafonía',         [145,.201,.95,'omauen']]
+  ['Megafonía',         [145,.201,.95,'omauen']],
+  // The playable platform in Zürich.
+  ['Señor del paquete', [117,.208,.9,'oaumen']],
+  ['Chica del gorro',   [236,.142,1.18,'eaioen']],
+  ['Señora del termo',  [181,.236,1.02,'aoumie']],
+  ['Jefe de andén',     [109,.176,.87,'aonume']],
+  ['Niño del abrigo amarillo',[292,.124,1.27,'aiueoa']],
+  ['Mamá del niño',     [199,.168,1.05,'enaoim']]
 ])
 roles.set('Voz desde la puerta',roles.get('Revisora'))
 roles.set('Chica del cuaderno',roles.get('Mary'))

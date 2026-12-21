@@ -4,7 +4,7 @@ const labels={
   reveal:"Reconocimiento",complete:"Canción y desaparición",compose:"Componer",pause:"Silencio",
   signal:"Farol",tears:"Lágrimas",sendnote:"Enviar la nota",postcards:"Postales",thanks:"Agradecimientos",
   farewell:"Despedida",flood:"Los Thendones",block:"Bloqueo",street:"Camino al taller",steps:"Caminar al banco",
-  timer:"Decisión",voicenote:"Nota de voz",threads:"Atar cabos",walkFilm:"Camino al mirador",fx:"Cambio de escena",
+  timer:"Decisión",voicenote:"Nota de voz",platform:"Andén jugable",threads:"Atar cabos",walkFilm:"Camino al mirador",fx:"Cambio de escena",
   aurora:"Fotografiar la aurora",selfie:"Foto de grupo",tunnelEntry:"Entrada al túnel",photo:"Fotografía",
   motif:"Melodía",choose:"Elección",quiz:"Acertijo",title:"Título",depart:"Salida",pagePhoto:"Foto de Mary",
   clues:"Pistas",papers:"Páginas",spin:"Trompo",curve:"Curva",rescue:"Rescate",balcon:"Las luces del valle"
@@ -30,7 +30,7 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
   })
   entry('end',5)
   const at=(id,type)=>places[id].lines.findIndex(l=>l.type===type)
-  function start(id,line=0,explore=false){
+  function start(id,line=0,explore=false,extra={}){
     const index=route.findIndex(r=>r.id===id)
     const {chapter,stop}=route[index]
     const done=route.slice(0,index).map(r=>r.id).filter(k=>k!=='intro')
@@ -50,6 +50,7 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
       state.notes=original.notes.length===4?[...original.notes]:[59,62,66,69]
     }
     if(explore)state.active=null
+    Object.assign(state,extra)
     jump(state)
   }
   const shortcuts=[
@@ -77,7 +78,10 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
     const station=add(panel,'div','','debugLinks')
     button(station,'Paso a nivel',()=>start('intro'))
     button(station,'Andén de Zúrich',()=>start('intro',at('intro','title')))
-    button(station,'Nota de voz',()=>start('intro',at('intro','voicenote')))
+    button(station,'Andén jugable',()=>start('intro',at('intro','platform')))
+    // The voice note starts as soon as she takes a step; the door needs the whole script.
+    button(station,'Nota de voz',()=>start('intro',at('intro','platform'),false,{walk:{x:2,z:-90,yaw:Math.PI,stage:3,talked:[],doubt:false}}))
+    button(station,'Puerta del coche 01',()=>start('intro',at('intro','platform'),false,{walk:{x:1.6,z:-186,yaw:Math.PI,stage:5,talked:[],doubt:true}}))
     button(station,'Despedida en la ventanilla',()=>start('intro',at('intro','depart')))
     add(panel,'h2','Final en Sainte-Lyre')
     const links=add(panel,'div','','debugLinks')

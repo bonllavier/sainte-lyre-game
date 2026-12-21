@@ -24,33 +24,13 @@ Mateo  ·  Sainte-Lyre
 
 PD: Sí, sigo desafinando hasta cuando silbo. No me pidas los coros.`
 export const departureTime=9.4
+// The platform is played: Cecilia walks to coach 01 while her thoughts, Mateo's messages
+// and the voice note happen around her (platformWalk.js). Everything after the door is a film.
 export const prologue=[
  fx({view:'station',shot:1,wind:true,speed:0,track:null}),
  {type:'title'},
-
- fx({view:'station',shot:2,wind:true,speed:0,track:null}),
- "Cecilia · Piensa|¿Qué hago aquí?",
  fx({view:'station',shot:3,wind:true,speed:0,track:'anden'}),
- "Cecilia · Piensa|Quince años sin ver a Mateo. Me escribe una carta, en papel y con sello, y yo cruzo media Europa en Nochebuena.",
- "Cecilia · Piensa|¿Quién hace eso? ¿Quién deja su casa, su gente y su silla de directos para ir a un pueblo de cuarenta y un habitantes?",
- "Cecilia · Piensa|Mi móvil tiene dos relojes: «Zúrich 20:36 · Lima 14:36». Allá todavía están almorzando. Yo, en un andén.",
- "Cecilia · Piensa|Hasta avisé en el canal: «Esta Nochebuena no hay directo». Los Thendones me llenaron el chat de corazones. Como si no pasara nada.",
- "Cecilia · Piensa|Pensé que me haría bien. Salir. Mirar algo que no tenga botón de pausa.",
- "Cecilia · Piensa|¿Y si no me hace bien? ¿Y si llego, lo veo y no sé qué decirle?",
- fx({view:'station',shot:4,wind:true,speed:0,track:'anden'}),
- "Mateo · Mensaje|¿Ya subiste? Yo ya estoy en la estación de Sainte-Lyre. Llegué tres horas antes. No me juzgues.",
- "Cecilia|Quince años sin vernos y me citas en un pueblo de 41 habitantes en plena Nochebuena. Muy tú.",
- "Cecilia|¿Me vas a decir qué es eso que no me puedes mandar por foto?",
- "Mateo · Mensaje|Si te lo mando por foto, lo miras dos segundos y me pones «qué lindo». Esto hay que verlo y oírlo en persona.",
- fx({view:'station',shot:5,wind:true,speed:0,track:'anden'}),
- {type:'voicenote'},
- "Cecilia|Doce intentos. Y en todos me paro en el mismo sitio.",
- fx({view:'station',shot:6,wind:true,speed:0,track:'anden'}),
- "Megafonía|Nocturno 026 con destino Sainte-Lyre. Cierre de puertas en dos minutos.",
- "Cecilia · Piensa|Coche 01. El primero, claro. Cruzo media Europa y me toca la otra punta del tren.",
- fx({view:'station',shot:7,wind:true,speed:0,track:'anden'}),
- "Cecilia · Piensa|Si me doy la vuelta ahora, nadie se entera.",
- "Cecilia · Piensa|Le digo a Mateo que hubo un problema con los trenes. Él no preguntaría.",
+ {type:'platform'},
  fx({view:'station',shot:8,wind:true,speed:0,track:'anden'}),
  "Voz desde la puerta|Cuidado, que el estribo resbala.",
  "Voz desde la puerta|¿Ve? Lo difícil era el primer escalón.",
@@ -59,6 +39,115 @@ export const prologue=[
  "Coche 01|Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.",
  "Coche 01|En el asiento de al lado, el 12, hay una tarjeta: «Reservado · Zúrich → Sainte-Lyre». Las puertas se cerraron hace rato y no ha venido nadie.",
 ]
+
+// Andén de Zúrich, jugable. Lines use the same «Quién|Texto» form as the rest of the script.
+// A conversation is a list of lines. {choose:[...],then:[[...],[...]]} offers a reply.
+export const platformScript={
+  start:"Cecilia · Piensa|¿Qué hago aquí?",
+  // Her monologue, while she walks. It waits during a conversation.
+  thoughts:[
+    "Cecilia · Piensa|Quince años sin ver a Mateo. Me escribe una carta, en papel y con sello, y yo cruzo media Europa en Nochebuena.",
+    "Cecilia · Piensa|¿Quién hace eso? ¿Quién deja su casa, su gente y su silla de directos para ir a un pueblo de cuarenta y un habitantes?",
+    "Cecilia · Piensa|Mi móvil tiene dos relojes: «Zúrich 20:36 · Lima 14:36». Allá todavía están almorzando. Yo, en un andén.",
+    "Cecilia · Piensa|Hasta avisé en el canal: «Esta Nochebuena no hay directo». Los Thendones me llenaron el chat de corazones. Como si no pasara nada.",
+    "Cecilia · Piensa|Pensé que me haría bien. Salir. Mirar algo que no tenga botón de pausa.",
+    "Cecilia · Piensa|¿Y si no me hace bien? ¿Y si llego, lo veo y no sé qué decirle?"
+  ],
+  // The phone vibrates. She reads and answers while she walks.
+  messages:[
+    "Mateo · Mensaje|¿Ya subiste? Yo ya estoy en la estación de Sainte-Lyre. Llegué tres horas antes. No me juzgues.",
+    "Cecilia|Quince años sin vernos y me citas en un pueblo de 41 habitantes en plena Nochebuena. Muy tú.",
+    "Cecilia|¿Me vas a decir qué es eso que no me puedes mandar por foto?",
+    "Mateo · Mensaje|Si te lo mando por foto, lo miras dos segundos y me pones «qué lindo». Esto hay que verlo y oírlo en persona."
+  ],
+  memo:"Cecilia|Doce intentos. Y en todos me paro en el mismo sitio.",
+  announcement:[
+    "Megafonía|Nocturno 026 con destino Sainte-Lyre. Cierre de puertas en dos minutos.",
+    "Cecilia · Piensa|Coche 01. El primero, claro. Cruzo media Europa y me toca la otra punta del tren."
+  ],
+  // The first time she walks back towards the hall, or at the door if she never does.
+  doubt:[
+    "Cecilia · Piensa|Si me doy la vuelta ahora, nadie se entera.",
+    "Cecilia · Piensa|Le digo a Mateo que hubo un problema con los trenes. Él no preguntaría."
+  ],
+  back:[
+    "Cecilia · Piensa|No. Ya estoy aquí.",
+    "Cecilia · Piensa|Llegó tres horas antes. Lo mínimo es que yo llegue.",
+    "Cecilia · Piensa|El vestíbulo sigue ahí. El tren, no por mucho tiempo."
+  ],
+  edge:[
+    "Cecilia · Piensa|La línea amarilla. Como en el metro, pero con nieve.",
+    "Cecilia · Piensa|Detrás de la línea. Lo que me faltaba: perder el tren por caerme a la vía."
+  ],
+  far:"Cecilia · Piensa|Más allá solo queda la locomotora. Y no creo que me deje conducir.",
+  // Six people on the platform, all optional. Each one says something about leaving or waiting.
+  people:[
+    {id:'paquete',name:'Señor del paquete',verb:'Hablar',lines:[
+      "Señor del paquete|¿También espera el de Berna? Viene con doce minutos de retraso. En Suiza eso es casi un escándalo.",
+      {choose:['No, yo me voy. En el nocturno.','¿Espera a alguien?'],then:[
+        ["Señor del paquete|Ah, entonces usted es de las que se van. Yo soy de los que esperan. Llevo una hora aquí, con este paquete."],
+        ["Señor del paquete|A mi hija. Seis Navidades sin venir. Llevo una hora aquí, con este paquete."]
+      ]},
+      "Cecilia|¿Una hora?",
+      "Señor del paquete|Ya lo sé. Mi mujer dice que exagero. Pero si llego tarde, ella baja del tren, no me ve y piensa que no vine. Y eso no se arregla con un regalo.",
+      "Cecilia · Piensa|Hay gente que llega una hora antes. Y gente que duda hasta el último minuto.",
+      "Señor del paquete|Buen viaje. Y si alguien la espera allá, no le haga esperar mucho."
+    ],after:"Señor del paquete|Doce minutos. Ahora once."},
+    // A teenager. Thendo's audience is young: nobody older recognises her on the platform.
+    {id:'chica',name:'Chica del gorro',verb:'Hablar',lines:[
+      "Cecilia|Perdona, ¿este es el nocturno a Sainte-Lyre?",
+      "Chica del gorro|Sí, el de la vía 7. Espera… esa voz. ¿Tú eres la de los directos? ¿La de la silla?",
+      {choose:['Sí, soy yo.','Depende de quién lo pregunte.'],then:[
+        ["Chica del gorro|¡Lo sabía! Mi hermano y yo te vemos desde Winterthur. En casa hablamos español: mi mamá es de Guayaquil. Bueno, él te ve. Yo te escucho mientras hago los deberes.",
+         "Cecilia|Eso cuenta. Eso cuenta mucho."],
+        ["Chica del gorro|Lo pregunta alguien que te vio llorar con un jefe final y no se rio. Bueno, un poquito.",
+         "Cecilia · Piensa|Mi chat, en persona. En un andén de Zúrich.",
+         "Cecilia|Está bien, soy yo. Pero no se lo digas a nadie."]
+      ]},
+      "Cecilia · Piensa|A veces somos cuatro en el directo. Y una de las cuatro está aquí.",
+      "Chica del gorro|Hoy no hay directo, ¿no? Lo vi en el canal. Te llenamos el chat de corazones.",
+      "Cecilia|Hoy no. Hoy me toca mirar algo que no tenga botón de pausa.",
+      "Chica del gorro|Qué bonito eso. Cuando vuelvas, lo pongo en el chat. Feliz Navidad."
+    ],after:"Chica del gorro|¡Mi hermano no se lo va a creer!"},
+    {id:'termo',name:'Señora del termo',verb:'Hablar',lines:[
+      "Señora del termo|¿Un poco de té? Es de manzanilla, con un chorrito de algo que no le voy a decir.",
+      {choose:['Un poquito, gracias.','No, gracias. Estoy bien.'],then:[
+        ["Cecilia|…Eso no es solo manzanilla.",
+         "Señora del termo|No. Pero es Nochebuena."],
+        ["Señora del termo|Nadie está bien a estas horas en un andén. Pero lo respeto."]
+      ]},
+      "Señora del termo|Voy a ver a mi hermana, como cada Nochebuena desde hace cuarenta años. Me espera en su andén con una linterna, aunque ya haya farolas.",
+      "Señora del termo|Una vez perdí el tren y llegué a la mañana siguiente. Seguía allí, con la linterna. Desde entonces llego a Zúrich con una hora de sobra.",
+      "Cecilia|¿Va hasta Sainte-Lyre?",
+      "Señora del termo|No, me bajo antes. Pero desde la ventanilla se ve el valle entero, con las luces de los pueblos. Mírelo, ¿eh? Prométamelo.",
+      "Cecilia|Se lo prometo."
+    ],after:"Señora del termo|El valle. No se le olvide."},
+    {id:'jefe',name:'Jefe de andén',verb:'Hablar',lines:[
+      "Jefe de andén|Nocturno a Sainte-Lyre, vía 7. Sale a las 20:40. Ni un minuto antes, ni uno después.",
+      "Cecilia|¿Y si alguien llega a las 20:41?",
+      "Jefe de andén|Entonces lo ve irse. Treinta años en este andén: los trenes salen a su hora. Las personas, no tanto.",
+      {choose:['¿Dónde queda el coche 01?','¿No se cansa del frío?'],then:[
+        ["Jefe de andén|Al fondo del todo, junto a la locomotora. El coche 01 siempre está al fondo del todo. Es una ley de la física ferroviaria."],
+        ["Jefe de andén|¿Del frío? No. De la gente que corre, sí. El tren no sale antes porque usted corra. Ni después."]
+      ]},
+      "Jefe de andén|Camine tranquila, señorita. Aún tiene tiempo. Pero no tanto como cree."
+    ],after:"Jefe de andén|Vía 7. Al fondo."},
+    {id:'nino',name:'Niño del abrigo amarillo',verb:'Hablar',lines:[
+      "Niño del abrigo amarillo|¿Tú también te vas en el tren grande?",
+      "Cecilia|Sí. Hasta Sainte-Lyre.",
+      "Niño del abrigo amarillo|Mi papá también se va. Vuelve pasado mañana. Le hice un dibujo del tren, pero le puse demasiadas ventanas.",
+      {choose:['Los trenes nunca tienen demasiadas ventanas.','A lo mejor es un tren muy largo.'],then:[
+        ["Niño del abrigo amarillo|¡Eso le dije a mamá!"],
+        ["Niño del abrigo amarillo|¡Sí! Llega hasta la luna."]
+      ]},
+      "Mamá del niño|Perdone. Con los trenes se emociona mucho.",
+      "Cecilia|No se preocupe. Yo también."
+    ],after:"Niño del abrigo amarillo|¡Adiós, señora del tren!"},
+    {id:'pareja',name:'Pareja que se despide',verb:'Mirar',lines:[
+      "Cecilia · Piensa|Unos se van y otros se quedan. Yo todavía no sé cuál de las dos soy."
+    ],after:"Cecilia · Piensa|Mejor los dejo tranquilos."}
+  ]
+}
 export const signature='Hace dos años que veo tus directos. Casi nunca escribo. Pero cuando te despides, siempre te mando esto. 🍉'
 export const ticketLines=[
   'Coche 01|La revisora pica el billete tres veces. Con un lápiz dibuja una tajada de sandía alrededor de los agujeritos. Al devolverle el billete, se le sube la manga. En la muñeca lleva tatuada la misma sandía, ya descolorida.',

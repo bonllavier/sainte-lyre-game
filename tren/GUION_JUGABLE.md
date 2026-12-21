@@ -2,7 +2,7 @@
 
 [Guion de diseño](GUION_V3.md) · [Dirección y continuidad](HISTORIA_Y_ASSETS.md) · [Abrir panel local](http://127.0.0.1:8261/?debug=1)
 
-40 accesos · 669 turnos principales · 141 turnos del balcón · 24 turnos condicionales del guion principal
+40 accesos · 648 turnos principales · 141 turnos del balcón · 24 turnos condicionales del guion principal
 
 **Contiene la revelación y las soluciones.** Para leer la historia sigue los números en negrita. Cada grupo de variantes se lee por separado. La lista sigue el orden del selector de pruebas. Durante la exploración puedes elegir otro orden si se cumplen los requisitos.
 
@@ -16,7 +16,7 @@ Documento generado con `node tools/guion.mjs`. Para corregir el texto edita las 
 
 | Capítulo | Escena | Acceso | Turnos |
 |---|---|---|---:|
-| Prólogo | [Andén de Zúrich](#esc-intro) | Subir al tren | 33 |
+| Prólogo | [Andén de Zúrich](#esc-intro) | Subir al tren | 12 |
 | La carta | [Carta de Mateo](#esc-sobre) | Tramo 1 | 6 |
 | La carta | [Revisora](#esc-revisora) | Tramo 1 | 19 |
 | La carta | [Papá](#esc-papa) | Interrupción al terminar dos lugares del primer coche, sean cuales sean | 11 |
@@ -67,67 +67,131 @@ Prólogo · Base musical `sin pista de fondo`
 
 **02** `title` · Zúrich · 24 de diciembre · 20:36. Rótulo durante 8 s.
 
-**03** `fx` · Orden interna, sin texto. `view=station` · `shot=2` · `wind=true` · `speed=0` · `track=null`
+**03** `fx` · Orden interna, sin texto. `view=station` · `shot=3` · `wind=true` · `speed=0` · `track=anden`
 
-**04** **Cecilia · Piensa** — ¿Qué hago aquí?
+**04** `platform` · Andén jugable en tercera persona, desde el final de la grúa hasta la puerta del coche 01. WASD o flechas, Mayús para correr, arrastrar para mirar y E para hablar. En pantalla táctil, el lado izquierdo es un joystick. Cecilia no puede salir del andén: la línea amarilla, el fondo del vestíbulo y la locomotora tienen su propio pensamiento. El guion avanza por distancia o por tiempo, y espera mientras dura una conversación.
 
-**05** `fx` · Orden interna, sin texto. `view=station` · `shot=3` · `wind=true` · `speed=0` · `track=anden`
+**1 · Al empezar** — **Cecilia · Piensa** — ¿Qué hago aquí?
 
-**06** **Cecilia · Piensa** — Quince años sin ver a Mateo. Me escribe una carta, en papel y con sello, y yo cruzo media Europa en Nochebuena.
+**2 · Por el camino** (al alejarse del vestíbulo o a los 7 s)
 
-**07** **Cecilia · Piensa** — ¿Quién hace eso? ¿Quién deja su casa, su gente y su silla de directos para ir a un pueblo de cuarenta y un habitantes?
+- **Cecilia · Piensa** — Quince años sin ver a Mateo. Me escribe una carta, en papel y con sello, y yo cruzo media Europa en Nochebuena.
+- **Cecilia · Piensa** — ¿Quién hace eso? ¿Quién deja su casa, su gente y su silla de directos para ir a un pueblo de cuarenta y un habitantes?
+- **Cecilia · Piensa** — Mi móvil tiene dos relojes: «Zúrich 20:36 · Lima 14:36». Allá todavía están almorzando. Yo, en un andén.
+- **Cecilia · Piensa** — Hasta avisé en el canal: «Esta Nochebuena no hay directo». Los Thendones me llenaron el chat de corazones. Como si no pasara nada.
+- **Cecilia · Piensa** — Pensé que me haría bien. Salir. Mirar algo que no tenga botón de pausa.
+- **Cecilia · Piensa** — ¿Y si no me hace bien? ¿Y si llego, lo veo y no sé qué decirle?
 
-**08** **Cecilia · Piensa** — Mi móvil tiene dos relojes: «Zúrich 20:36 · Lima 14:36». Allá todavía están almorzando. Yo, en un andén.
+**3 · Mensajes** — El móvil vibra pasados los 38 m o a los 16 s y repite cada 14 s. «📱 Leer el mensaje de Mateo». Cecilia camina con el móvil a media velocidad.
 
-**09** **Cecilia · Piensa** — Hasta avisé en el canal: «Esta Nochebuena no hay directo». Los Thendones me llenaron el chat de corazones. Como si no pasara nada.
+- **Mateo · Mensaje** — ¿Ya subiste? Yo ya estoy en la estación de Sainte-Lyre. Llegué tres horas antes. No me juzgues.
+- **Cecilia** — Quince años sin vernos y me citas en un pueblo de 41 habitantes en plena Nochebuena. Muy tú.
+- **Cecilia** — ¿Me vas a decir qué es eso que no me puedes mandar por foto?
+- **Mateo · Mensaje** — Si te lo mando por foto, lo miras dos segundos y me pones «qué lindo». Esto hay que verlo y oírlo en persona.
 
-**10** **Cecilia · Piensa** — Pensé que me haría bien. Salir. Mirar algo que no tenga botón de pausa.
+**4 · Nota de voz** — Automática pasados los 88 m o a los 20 s. Usa el evento `voicenote` con el encuadre del plano 5 y después: **Cecilia** — Doce intentos. Y en todos me paro en el mismo sitio.
 
-**11** **Cecilia · Piensa** — ¿Y si no me hace bien? ¿Y si llego, lo veo y no sé qué decirle?
+**5 · Aviso** — Pasados los 148 m o a los 32 s. Campanilla y tablero.
 
-**12** `fx` · Orden interna, sin texto. `view=station` · `shot=4` · `wind=true` · `speed=0` · `track=anden`
+- **Megafonía** — Nocturno 026 con destino Sainte-Lyre. Cierre de puertas en dos minutos.
+- **Cecilia · Piensa** — Coche 01. El primero, claro. Cruzo media Europa y me toca la otra punta del tren.
 
-**13** **Mateo · Mensaje** — ¿Ya subiste? Yo ya estoy en la estación de Sainte-Lyre. Llegué tres horas antes. No me juzgues.
+**6 · La duda** — La primera vez que vuelve hacia el vestíbulo, o al llegar a la puerta si nunca lo hizo.
 
-**14** **Cecilia** — Quince años sin vernos y me citas en un pueblo de 41 habitantes en plena Nochebuena. Muy tú.
+- **Cecilia · Piensa** — Si me doy la vuelta ahora, nadie se entera.
+- **Cecilia · Piensa** — Le digo a Mateo que hubo un problema con los trenes. Él no preguntaría.
 
-**15** **Cecilia** — ¿Me vas a decir qué es eso que no me puedes mandar por foto?
+**Límites** — Vestíbulo después de la duda: **Cecilia · Piensa** — No. Ya estoy aquí. / **Cecilia · Piensa** — Llegó tres horas antes. Lo mínimo es que yo llegue. / **Cecilia · Piensa** — El vestíbulo sigue ahí. El tren, no por mucho tiempo.
 
-**16** **Mateo · Mensaje** — Si te lo mando por foto, lo miras dos segundos y me pones «qué lindo». Esto hay que verlo y oírlo en persona.
+Línea amarilla: **Cecilia · Piensa** — La línea amarilla. Como en el metro, pero con nieve. / **Cecilia · Piensa** — Detrás de la línea. Lo que me faltaba: perder el tren por caerme a la vía.
 
-**17** `fx` · Orden interna, sin texto. `view=station` · `shot=5` · `wind=true` · `speed=0` · `track=anden`
+Locomotora: **Cecilia · Piensa** — Más allá solo queda la locomotora. Y no creo que me deje conducir.
 
-**18** `voicenote` · Cecilia saca el móvil del bolso, mira la pantalla y se lo acerca al oído. Suena la nota de diez segundos. Al terminar, baja el móvil y espera mirando la pantalla. «Borrar» o Espacio permite interrumpir la toma. Cecilia toca la pantalla, guarda el móvil en el bolso y vuelve a sonar el tema del andén.
+**Puerta** — A menos de 1,7 m de la puerta del coche 01: «Subir al coche 01». Cecilia camina sola hasta el estribo, se gira hacia la puerta, sube el primer peldaño y alza la mano hacia la puerta. A los 2,25 s de la subida termina el control y sigue el plano 8, la mano de la revisora.
 
-**19** **Cecilia** — Doce intentos. Y en todos me paro en el mismo sitio.
+**Pasajeros opcionales**. La segunda visita repite solo la última línea.
 
-**20** `fx` · Orden interna, sin texto. `view=station` · `shot=6` · `wind=true` · `speed=0` · `track=anden`
+_Señor del paquete · Hablar_
 
-**21** **Megafonía** — Nocturno 026 con destino Sainte-Lyre. Cierre de puertas en dos minutos.
+- **Señor del paquete** — ¿También espera el de Berna? Viene con doce minutos de retraso. En Suiza eso es casi un escándalo.
+- _Elegir_
+  - «No, yo me voy. En el nocturno.» → **Señor del paquete** — Ah, entonces usted es de las que se van. Yo soy de los que esperan. Llevo una hora aquí, con este paquete.
+  - «¿Espera a alguien?» → **Señor del paquete** — A mi hija. Seis Navidades sin venir. Llevo una hora aquí, con este paquete.
+- **Cecilia** — ¿Una hora?
+- **Señor del paquete** — Ya lo sé. Mi mujer dice que exagero. Pero si llego tarde, ella baja del tren, no me ve y piensa que no vine. Y eso no se arregla con un regalo.
+- **Cecilia · Piensa** — Hay gente que llega una hora antes. Y gente que duda hasta el último minuto.
+- **Señor del paquete** — Buen viaje. Y si alguien la espera allá, no le haga esperar mucho.
+- Otra vez → **Señor del paquete** — Doce minutos. Ahora once.
 
-**22** **Cecilia · Piensa** — Coche 01. El primero, claro. Cruzo media Europa y me toca la otra punta del tren.
+_Chica del gorro · Hablar_
 
-**23** `fx` · Orden interna, sin texto. `view=station` · `shot=7` · `wind=true` · `speed=0` · `track=anden`
+- **Cecilia** — Perdona, ¿este es el nocturno a Sainte-Lyre?
+- **Chica del gorro** — Sí, el de la vía 7. Espera… esa voz. ¿Tú eres la de los directos? ¿La de la silla?
+- _Elegir_
+  - «Sí, soy yo.» → **Chica del gorro** — ¡Lo sabía! Mi hermano y yo te vemos desde Winterthur. En casa hablamos español: mi mamá es de Guayaquil. Bueno, él te ve. Yo te escucho mientras hago los deberes. · **Cecilia** — Eso cuenta. Eso cuenta mucho.
+  - «Depende de quién lo pregunte.» → **Chica del gorro** — Lo pregunta alguien que te vio llorar con un jefe final y no se rio. Bueno, un poquito. · **Cecilia · Piensa** — Mi chat, en persona. En un andén de Zúrich. · **Cecilia** — Está bien, soy yo. Pero no se lo digas a nadie.
+- **Cecilia · Piensa** — A veces somos cuatro en el directo. Y una de las cuatro está aquí.
+- **Chica del gorro** — Hoy no hay directo, ¿no? Lo vi en el canal. Te llenamos el chat de corazones.
+- **Cecilia** — Hoy no. Hoy me toca mirar algo que no tenga botón de pausa.
+- **Chica del gorro** — Qué bonito eso. Cuando vuelvas, lo pongo en el chat. Feliz Navidad.
+- Otra vez → **Chica del gorro** — ¡Mi hermano no se lo va a creer!
 
-**24** **Cecilia · Piensa** — Si me doy la vuelta ahora, nadie se entera.
+_Señora del termo · Hablar_
 
-**25** **Cecilia · Piensa** — Le digo a Mateo que hubo un problema con los trenes. Él no preguntaría.
+- **Señora del termo** — ¿Un poco de té? Es de manzanilla, con un chorrito de algo que no le voy a decir.
+- _Elegir_
+  - «Un poquito, gracias.» → **Cecilia** — …Eso no es solo manzanilla. · **Señora del termo** — No. Pero es Nochebuena.
+  - «No, gracias. Estoy bien.» → **Señora del termo** — Nadie está bien a estas horas en un andén. Pero lo respeto.
+- **Señora del termo** — Voy a ver a mi hermana, como cada Nochebuena desde hace cuarenta años. Me espera en su andén con una linterna, aunque ya haya farolas.
+- **Señora del termo** — Una vez perdí el tren y llegué a la mañana siguiente. Seguía allí, con la linterna. Desde entonces llego a Zúrich con una hora de sobra.
+- **Cecilia** — ¿Va hasta Sainte-Lyre?
+- **Señora del termo** — No, me bajo antes. Pero desde la ventanilla se ve el valle entero, con las luces de los pueblos. Mírelo, ¿eh? Prométamelo.
+- **Cecilia** — Se lo prometo.
+- Otra vez → **Señora del termo** — El valle. No se le olvide.
 
-**26** `fx` · Orden interna, sin texto. `view=station` · `shot=8` · `wind=true` · `speed=0` · `track=anden`
+_Jefe de andén · Hablar_
 
-**27** **Voz desde la puerta** — Cuidado, que el estribo resbala.
+- **Jefe de andén** — Nocturno a Sainte-Lyre, vía 7. Sale a las 20:40. Ni un minuto antes, ni uno después.
+- **Cecilia** — ¿Y si alguien llega a las 20:41?
+- **Jefe de andén** — Entonces lo ve irse. Treinta años en este andén: los trenes salen a su hora. Las personas, no tanto.
+- _Elegir_
+  - «¿Dónde queda el coche 01?» → **Jefe de andén** — Al fondo del todo, junto a la locomotora. El coche 01 siempre está al fondo del todo. Es una ley de la física ferroviaria.
+  - «¿No se cansa del frío?» → **Jefe de andén** — ¿Del frío? No. De la gente que corre, sí. El tren no sale antes porque usted corra. Ni después.
+- **Jefe de andén** — Camine tranquila, señorita. Aún tiene tiempo. Pero no tanto como cree.
+- Otra vez → **Jefe de andén** — Vía 7. Al fondo.
 
-**28** **Voz desde la puerta** — ¿Ve? Lo difícil era el primer escalón.
+_Niño del abrigo amarillo · Hablar_
 
-**29** `fx` · Orden interna, sin texto. `view=station` · `shot=9` · `wind=false` · `speed=0` · `track=anden`
+- **Niño del abrigo amarillo** — ¿Tú también te vas en el tren grande?
+- **Cecilia** — Sí. Hasta Sainte-Lyre.
+- **Niño del abrigo amarillo** — Mi papá también se va. Vuelve pasado mañana. Le hice un dibujo del tren, pero le puse demasiadas ventanas.
+- _Elegir_
+  - «Los trenes nunca tienen demasiadas ventanas.» → **Niño del abrigo amarillo** — ¡Eso le dije a mamá!
+  - «A lo mejor es un tren muy largo.» → **Niño del abrigo amarillo** — ¡Sí! Llega hasta la luna.
+- **Mamá del niño** — Perdone. Con los trenes se emociona mucho.
+- **Cecilia** — No se preocupe. Yo también.
+- Otra vez → **Niño del abrigo amarillo** — ¡Adiós, señora del tren!
 
-**30** `depart` · En el pasillo, Cecilia mira al padre junto a la ventanilla y sigue su mirada hasta el andén. Se apaga el viento, se oye el escape de aire y el tren toma velocidad. Un niño de gorro rojo corre saludando, tropieza y cae de rodillas. El padre baja la mano y Cecilia se inclina hacia el cristal. La madre se agacha a ayudarlo. El niño se levanta y los dos vuelven a saludarse. A los 8,3 s empieza el fundido de 1,1 s hacia el coche 01.
+_Pareja que se despide · Mirar_
 
-**31** `fx` · Orden interna, sin texto. `view=coach` · `wind=false` · `speed=1` · `shot=0`
+- **Cecilia · Piensa** — Unos se van y otros se quedan. Yo todavía no sé cuál de las dos soy.
+- Otra vez → **Cecilia · Piensa** — Mejor los dejo tranquilos.
 
-**32** **Coche 01** — Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.
+**05** `fx` · Orden interna, sin texto. `view=station` · `shot=8` · `wind=true` · `speed=0` · `track=anden`
 
-**33** **Coche 01** — En el asiento de al lado, el 12, hay una tarjeta: «Reservado · Zúrich → Sainte-Lyre». Las puertas se cerraron hace rato y no ha venido nadie.
+**06** **Voz desde la puerta** — Cuidado, que el estribo resbala.
+
+**07** **Voz desde la puerta** — ¿Ve? Lo difícil era el primer escalón.
+
+**08** `fx` · Orden interna, sin texto. `view=station` · `shot=9` · `wind=false` · `speed=0` · `track=anden`
+
+**09** `depart` · En el pasillo, Cecilia mira al padre junto a la ventanilla y sigue su mirada hasta el andén. Se apaga el viento, se oye el escape de aire y el tren toma velocidad. Un niño de gorro rojo corre saludando, tropieza y cae de rodillas. El padre baja la mano y Cecilia se inclina hacia el cristal. La madre se agacha a ayudarlo. El niño se levanta y los dos vuelven a saludarse. A los 8,3 s empieza el fundido de 1,1 s hacia el coche 01.
+
+**10** `fx` · Orden interna, sin texto. `view=coach` · `wind=false` · `speed=1` · `shot=0`
+
+**11** **Coche 01** — Zúrich se queda atrás, llena de luces. Cecilia se sienta en el 11, junto a la ventanilla.
+
+**12** **Coche 01** — En el asiento de al lado, el 12, hay una tarjeta: «Reservado · Zúrich → Sainte-Lyre». Las puertas se cerraron hace rato y no ha venido nadie.
 
 <a id="esc-sobre"></a>
 

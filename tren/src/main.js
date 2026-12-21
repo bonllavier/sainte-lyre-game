@@ -17,13 +17,14 @@ import {snowfall,illustrationSnow} from './snow.js'
 import {player,coverTheme} from './ost.js'
 import {railway} from './sound.js'
 import {startCrossing} from './opening.js'
+import {platformWalk} from './platformWalk.js'
 
 const $=id=>document.getElementById(id)
 const world=$('world'),story=$('story'),menu=$('menu')
 const key='sainte-lyre-1'
 const localPreview=import.meta.env.DEV || ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
 const debugging=localPreview && new URLSearchParams(location.search).get('debug')==='1'
-const initial=()=>({version:3,revision:42,lights:[],chapter:0,stop:0,done:[],photos:{},aurora:[],active:'intro',line:0,music:.61,sound:true,notes:[],low:false})
+const initial=()=>({version:3,revision:43,lights:[],chapter:0,stop:0,done:[],photos:{},aurora:[],active:'intro',line:0,music:.61,sound:true,notes:[],low:false})
 const places=Object.fromEntries(rooms.flatMap(c=>[...(c.arrive?[c.arrive]:[]),...c.stops.flat()]).map(p=>[p.id,p]))
 Object.assign(places,{papa:dadScene,paneton:mystery,balcon:{id:'balcon',name:'Las luces del valle',entry:log,lines:[{type:'balcon'}]}})
 places.intro={lines:prologue,id:'intro'}
@@ -83,6 +84,14 @@ if(s.revision<42){
   // The removed window shot at index 74 now resumes on the empty chair.
   if(s.active==='caja'&&s.line>74)s.line--
   s.revision=42
+}
+if(s.revision<43){
+  // The platform became playable: lines 2 to 24 of the prologue are now one walk.
+  if(s.active==='intro'){
+    if(s.line>=25)s.line-=21
+    else if(s.line>=2)s.line=3
+  }
+  s.revision=43
 }
 function save(){
   if(debugging)return
@@ -551,6 +560,15 @@ function line(){
       return
     }
     return advanceLine()
+  }
+  if(part.type==='platform'){
+    // Cecilia is played here, from the end of the crane to the door of coach 01.
+    const st=cues(p)
+    audio.wind(st.wind,st.windLevel)
+    shot=0
+    game=platformWalk({s,scene,audio,story,add,button,panel,sound,save,next,
+      voicenote:done=>activity({type:'voicenote'},{s,scene,audio,story,button,add,panel,next:done,save,background,sound,base})})
+    return
   }
   const st=cues(p)
   const cinema=p.id==='intro'&&st.shot
@@ -1109,6 +1127,8 @@ import('./cover.js').then(({mountCover})=>mountCover($('cover'))).catch(error=>{
   console.warn('Portada ilustrada',error)
 })
 
+// Read-only probe for automated playthroughs on a local server. Never on the published site.
+if(localPreview)globalThis.__qa={get s(){return s},places,get running(){return running},get boarding(){return !!boarding},get passage(){return !!passage},get scene(){return scene}}
 if(debugging){
   $('gift')?.remove()
   $('cover').inert=false

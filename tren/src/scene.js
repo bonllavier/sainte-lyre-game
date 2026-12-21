@@ -369,7 +369,7 @@ export function createScene(canvas){
     }
     if(state.film&&["rack","box"].includes(state.film.type)){desk??=workshop();return desk(renderer,camera.aspect,state.film,elapsed)}
     if(state.film){walk??=procession(aurora);return walk(renderer,camera.aspect,state.film)}
-    if(state.room==='station')return platform(renderer,camera.aspect,state.shot||1,state.travel||0,dt,state.low,state.memo)
+    if(state.room==='station')return platform(renderer,camera.aspect,state.shot||1,state.travel||0,dt,state.low,state.memo,state.walk)
     time+=dt*state.speed
     if(state.entry!=null||state.tunnel)bore??=tunnel(scene)
     bore?.update(state,dt)

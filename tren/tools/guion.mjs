@@ -1,6 +1,6 @@
 // Ejecutar desde tren con node tools/guion.mjs [--check]. No lee partidas.
 import {readFileSync,writeFileSync} from 'node:fs'
-import {rooms,prologue,dadScene,mystery,seen,chorus} from '../src/story.js'
+import {rooms,prologue,dadScene,mystery,seen,chorus,platformScript} from '../src/story.js'
 import {scripts,thoughts,log} from '../src/valleyStory.js'
 import {papers} from '../src/events.js'
 import {flood,tablon,carta,titles,real} from '../src/thendones.js'
@@ -104,6 +104,21 @@ function action(x,p){
       'Mateo entra tarde y una octava por debajo. La foto se revela delante de la escena mientras Odenht todavía está con Cecilia. Cuando se retira la foto, quedan los tres a solas. En el último verso la voz y la figura de Odenht se desvanecen juntas. La silla queda vacía durante la resonancia. Solo en el taller acompañan a Cecilia las voces de Mateo y Odenht.'
     ].join('\n\n')
     case 'postcards':return 'El amanecer se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.\n\n'+list(cards)
+    case 'platform':{
+      const P=platformScript
+      const talk=lines=>lines.map(l=>typeof l==='string'?'- '+dialogue(l):'- _Elegir_\n'+l.choose.map((c,i)=>'  - «'+c+'» → '+l.then[i].map(dialogue).join(' · ')).join('\n')).join('\n')
+      return ['Andén jugable en tercera persona, desde el final de la grúa hasta la puerta del coche 01. WASD o flechas, Mayús para correr, arrastrar para mirar y E para hablar. En pantalla táctil, el lado izquierdo es un joystick. Cecilia no puede salir del andén: la línea amarilla, el fondo del vestíbulo y la locomotora tienen su propio pensamiento. El guion avanza por distancia o por tiempo, y espera mientras dura una conversación.',
+        '**1 · Al empezar** — '+dialogue(P.start),
+        '**2 · Por el camino** (al alejarse del vestíbulo o a los 7 s)\n\n'+list(P.thoughts.map(dialogue)),
+        '**3 · Mensajes** — El móvil vibra pasados los 38 m o a los 16 s y repite cada 14 s. «📱 Leer el mensaje de Mateo». Cecilia camina con el móvil a media velocidad.\n\n'+list(P.messages.map(dialogue)),
+        '**4 · Nota de voz** — Automática pasados los 88 m o a los 20 s. Usa el evento '+code('voicenote')+' con el encuadre del plano 5 y después: '+dialogue(P.memo),
+        '**5 · Aviso** — Pasados los 148 m o a los 32 s. Campanilla y tablero.\n\n'+list(P.announcement.map(dialogue)),
+        '**6 · La duda** — La primera vez que vuelve hacia el vestíbulo, o al llegar a la puerta si nunca lo hizo.\n\n'+list(P.doubt.map(dialogue)),
+        '**Límites** — Vestíbulo después de la duda: '+P.back.map(dialogue).join(' / ')+'\n\nLínea amarilla: '+P.edge.map(dialogue).join(' / ')+'\n\nLocomotora: '+dialogue(P.far),
+        '**Puerta** — A menos de 1,7 m de la puerta del coche 01: «Subir al coche 01». Cecilia camina sola hasta el estribo, se gira hacia la puerta, sube el primer peldaño y alza la mano hacia la puerta. A los 2,25 s de la subida termina el control y sigue el plano 8, la mano de la revisora.',
+        '**Pasajeros opcionales**. La segunda visita repite solo la última línea.\n\n'+P.people.map(w=>'_'+w.name+' · '+w.verb+'_\n\n'+talk(w.lines)+'\n- Otra vez → '+dialogue(w.after)).join('\n\n')
+      ].join('\n\n')
+    }
     case 'thanks':return 'Créditos y carta.\n\n'+titles.join('\n\n')+'\n\n'+carta+'\n\n**Tablón** · '+(real?'Firmas activadas':'Mensajes de ficción')+'\n\n'+list(tablon.map(n=>n.texto+' — '+(n.firma||'Un Thendon')))
     default:throw Error('Evento sin documentar '+t)
   }

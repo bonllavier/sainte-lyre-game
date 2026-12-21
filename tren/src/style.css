@@ -73,7 +73,7 @@ h1{font-size:min(9.4vw,14vh);line-height:.94}
 #ride header{top:3%;gap:7px}
 #phase{text-align:center}
 #story{display:flex;align-items:end;justify-content:center;padding:0 3vw 5vh}
-article{width:min(810px,100%);max-height:80dvh;overflow:auto;padding:24px 28px;color:#f7efdf;background:linear-gradient(120deg,#142433fa,#060f1bef);border:1px solid #daba8659;box-shadow:0 12px 55px #03071288;animation:show .22s}
+article{width:min(810px,100%);max-height:min(80dvh,calc(94dvh - 112px));overflow:auto;padding:24px 28px;color:#f7efdf;background:linear-gradient(120deg,#142433fa,#060f1bef);border:1px solid #daba8659;box-shadow:0 12px 55px #03071288;animation:show .22s}
 article p,#menu p{white-space:pre-line;line-height:1.48;font-size:clamp(18px,1.55vw,24px);margin:.55em 0}
 article b{display:block}
 article button,#menu button{margin:4px 6px 4px 0;text-transform:none;font:17px Georgia;letter-spacing:.01em}
@@ -88,6 +88,8 @@ article button,#menu button{margin:4px 6px 4px 0;text-transform:none;font:17px G
 .paper{background:linear-gradient(120deg,#fff1d5,#dfc59c);color:#382719;text-align:left;transform:rotate(-.6deg);border:7px double #855b3a}
 .paper b{color:#76412c}
 .paper p{font-size:clamp(16px,1.45vw,22px)}
+/* Short laptop windows: Mateo's and Odenht's whole letters and their button fit below the header. */
+@media(max-height:700px){.paper{padding:14px 24px}.paper p{font-size:clamp(15px,2.55dvh,19px);line-height:1.36;margin:.4em 0}.letter38 p{line-height:1.2}}
 .paper button{background:#472e24;color:#fff}
 .finder{background:#0a1a2555;border:1px solid #ffffffb8;box-shadow:0 0 0 100vmax #061021a6;padding:10vh 0}
 .finder p{font:italic clamp(22px,3vw,44px) Georgia;text-shadow:0 0 10px #0e2a38;color:#e2f8ff}
@@ -244,6 +246,19 @@ button:disabled{opacity:.45;cursor:default}
 .cinema .dialogue p,.caption p{font-size:clamp(18px,1.85vw,30px);line-height:1.33}
 .cinema .advance,.caption .advance{float:none;min-height:36px;font:13px monospace;letter-spacing:.08em;border:0;background:#0005}
 .thinking p{font-style:italic}
+/* Cecilia's inner voice: cool and soft, in a thought bubble with its trail, so it never reads as speech. */
+:root{--thought:#e2e9ff;--thoughtEdge:#9fb4ff}
+.dialogue.thinking b,.walkLine.thinking b,.walkTalk b.thought{color:#b4c4ff;letter-spacing:.22em}
+.cinema .dialogue.thinking b:empty::before{content:'Cecilia piensa';font-size:12px}
+.cinema .dialogue.thinking p,.walkLine.thinking p{position:relative;display:inline-block;max-width:100%;color:var(--thought);background:radial-gradient(130% 150% at 50% 40%,#0e1a3ce6,#0a1431c2 72%);border:1px solid #9fb4ff55;border-radius:28px;padding:.36em 1.15em .46em;margin-bottom:22px;box-shadow:0 0 32px #6f8dff30,inset 0 0 20px #8aa2ff18;backdrop-filter:blur(3px);text-shadow:0 1px 3px #000;animation:thought .8s ease-out}
+.cinema .dialogue.thinking p::before,.cinema .dialogue.thinking p::after,.walkLine.thinking p::before,.walkLine.thinking p::after{content:'';position:absolute;border-radius:50%;background:#0c1636e0;border:1px solid #9fb4ff55}
+.cinema .dialogue.thinking p::before,.walkLine.thinking p::before{width:13px;height:13px;left:22px;bottom:-16px}
+.cinema .dialogue.thinking p::after,.walkLine.thinking p::after{width:7px;height:7px;left:12px;bottom:-27px}
+article.dialogue.thinking{border-left:3px dashed var(--thoughtEdge);background:linear-gradient(120deg,#18213df8,#0a1022ef)}
+.cinema article.dialogue.thinking{border:none;background:none}
+article.dialogue.thinking p{color:var(--thought)}
+@keyframes thought{from{opacity:0;filter:blur(5px);transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.cinema .dialogue.thinking p,.walkLine.thinking p{animation:none}}
 .dialogue small{display:block;color:var(--gold);font:15px monospace}
 .cinema .bubble{align-self:center;background:#132d3ae8;border-radius:19px 19px 19px 1px;padding:18px;width:min(440px,90%);margin-top:21vh}
 .boardSign,.stationClock,.ticketStub{position:absolute;top:18%;left:50%;transform:translateX(-50%);z-index:3;background:#0f1d2cef;color:#ffde9d;padding:13px 22px;letter-spacing:.07em;text-align:center;font:600 clamp(12px,1.7vw,24px) monospace;border:1px solid #cead73;width:max-content;max-width:94%;pointer-events:none}
@@ -444,3 +459,44 @@ article.dock{align-self:end;padding:12px 18px;background:#071322e3}
 }
 #ride.platformReveal>canvas,#ride.platformReveal #view,#ride.platformReveal #story{animation:platformLight 1.1s ease-out both}
 @keyframes platformLight{from{opacity:0}to{opacity:1}}
+
+/* The playable platform. Only the prompt, the conversation and the phone take input. */
+#ride.walking{touch-action:none}
+#ride.walking #story:empty{pointer-events:none}
+.walkHud{position:absolute;inset:0;z-index:2;pointer-events:none;font-family:Georgia,serif}
+.walkHud button,.walkTalk,.walkPhone.shown{pointer-events:auto}
+#ride.memo .walkHud{display:none}
+.walkLine{position:absolute;left:50%;bottom:6dvh;transform:translate(-50%,8px);width:min(900px,92vw);text-align:center;opacity:0;transition:opacity .5s,transform .5s;text-shadow:0 2px 6px #000,0 0 14px #000}
+.walkLine.shown{opacity:1;transform:translate(-50%,0)}
+.walkLine b{display:block;font-size:12px;letter-spacing:.2em;margin-bottom:.4em}
+.walkLine b:empty{display:none}
+.walkLine.thinking b{display:block}
+.walkLine p{font-size:clamp(17px,1.75vw,28px);line-height:1.34;text-wrap:balance}
+.walkLine.speaker p{font-family:'Trebuchet MS',sans-serif;letter-spacing:.02em;color:#ffe7bd}
+.walkPrompt{position:absolute;left:50%;bottom:20dvh;transform:translateX(-50%);background:#071223d8;border:1px solid #f3c68e88;color:#ffe7c2;border-radius:999px;padding:11px 20px;font:15px Georgia,serif;box-shadow:0 4px 18px #0008;animation:walkPrompt .45s ease-out}
+.walkPrompt[hidden]{display:none}
+@keyframes walkPrompt{from{opacity:0;transform:translate(-50%,6px)}}
+.walkHelp{position:absolute;left:50%;top:calc(5.5% + 44px);transform:translateX(-50%);font:12px monospace;letter-spacing:.06em;color:#ffebccb0;background:#04091470;padding:7px 14px;border-radius:999px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;transition:opacity 1.2s}
+.walkHelp.gone{opacity:0}
+.walkTalk{position:absolute;left:50%;bottom:4dvh;transform:translate(-50%,12px);width:min(820px,94vw);background:linear-gradient(#08121fd0,#08121ff0);border:1px solid #f5ddba30;border-left:3px solid var(--gold);border-radius:4px 14px 14px 4px;padding:16px 20px 14px;opacity:0;visibility:hidden;transition:opacity .35s,transform .35s,visibility .35s}
+.walkTalk.shown{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.walkTalk b{display:block;font-size:12px;letter-spacing:.18em;margin-bottom:.45em}
+.walkTalk p{font-size:clamp(16px,1.55vw,24px);line-height:1.38}
+.walkTalk p.thinking{font-style:italic;color:var(--thought);border-left:2px dashed #9fb4ff99;padding-left:12px}
+.walkNext{float:right;margin-top:10px;color:var(--gold);font:13px monospace;letter-spacing:.08em}
+.walkChoices{display:grid;gap:8px}
+.walkChoices button{text-align:left;font-size:clamp(15px,1.35vw,20px);padding:11px 14px}
+.walkPhone{position:absolute;right:4vw;bottom:15dvh;width:min(300px,78vw);background:#0d1a29f2;border:1px solid #9cc4ff2e;border-radius:24px;padding:14px 14px 18px;box-shadow:0 10px 40px #000a;opacity:0;transform:translateY(24px) rotate(2deg);transition:opacity .45s,transform .45s}
+.walkPhone.shown{opacity:1;transform:none}
+.walkPhone header{text-align:center;font:13px 'Trebuchet MS',sans-serif;color:#cfe2ff;margin-bottom:10px;letter-spacing:.06em}
+.walkPhone p{font:15px/1.38 'Trebuchet MS',sans-serif;padding:9px 12px;border-radius:16px;margin:7px 0;max-width:86%;animation:bubble .35s ease-out}
+.walkPhone p.theirs{background:#243a52;color:#eaf2ff;border-bottom-left-radius:4px}
+.walkPhone p.mine{background:#8b2a35;color:#fff2ea;margin-left:auto;border-bottom-right-radius:4px}
+@keyframes bubble{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.walkStick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff12}
+.walkStick i{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:#ffe7c255}
+@media(max-width:700px){
+  .walkPhone{bottom:auto;top:12dvh;right:50%;transform:translate(50%,24px)}
+  .walkPhone.shown{transform:translate(50%,0)}
+  .walkPrompt{bottom:24dvh}
+}

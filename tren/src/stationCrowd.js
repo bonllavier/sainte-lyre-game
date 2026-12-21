@@ -19,6 +19,10 @@ const palette=[
 export function stationCrowd(scene){
   const {actor,finish}=walkingCast(scene,true)
   const scenes=[]
+  // Where everyone stands, so the playable Cecilia walks round them. Walkers move theirs.
+  const spots=[]
+  // Who is looking at Cecilia, keyed by talker id: {near 0..1, talk, speaking}.
+  const attend={},her={x:0,z:0}
   const frustum=new T.Frustum(),vp=new T.Matrix4()
   const bounds=new T.Sphere(new T.Vector3(),1.45)
   let reach,eye
@@ -28,6 +32,8 @@ export function stationCrowd(scene){
   }
   function extra(index,x,z,yaw,role,offset){
     const play=actor(...palette[index],role)
+    const spot={x,z,r:role==='hug'?.3:.34}
+    spots.push(spot)
     scenes.push(time=>{
       const t=time+offset
       // The two lanes of foot traffic are separate from fixed groups.
@@ -35,6 +41,8 @@ export function stationCrowd(scene){
       const speed=role==='case'?1.07:.81
       const distance=walking?time*speed:0
       const place=walking?26-T.MathUtils.euclideanModulo(26-z-cos(yaw)*distance,244):z
+      spot.z=place
+      if(role==='case')spot.x=x+.58*pulse(-place,185,189,198,202)
       if(!visible(x,place))return play(null)
       const nod=sin(4.2*t)*pulse(t%7,.3,1,2.1,2.75)
       let turn=.22*sin(t*.78),tilt=.08*nod,wave=0,pose
@@ -78,6 +86,7 @@ export function stationCrowd(scene){
   function pair(x,z,seed){
     const adult=actor(...palette[seed%2?3:1],'mother')
     const child=actor(5,.695,seed%2?0xb63834:0x378690,0x253957,0xffce79,0x3c211b,'child')
+    spots.push({x,z:z-.326,r:.34},{x,z:z+.326,r:.28})
     scenes.push(time=>{
       if(!visible(x,z)){adult(null);child(null);return}
       const t=time+seed,point=pulse(t%8,1,1.7,3.7,4.5)
@@ -106,9 +115,56 @@ export function stationCrowd(scene){
     extra([0,2,4][i%3],3.89,5-24*i,PI,'case',i)
     extra([3,5,1][i%3],7.42,-5-24*i,0,'gift',i*1.7)
   }
-  const family=farewell(actor)
+  // People Cecilia can talk to. Faces in rail/viajeros: 0 young man, 1 older woman,
+  // 2 man with a moustache, 3 and 5 young women, 4 older man. Ages match their lines.
+  // They turn their head to her when she comes close,
+  // and their shoulders too while they talk.
+  const talkers=[]
+  function talker(id,look,x,z,yaw,pose,head=1.5){
+    const play=actor(...look)
+    const spot={x,z,r:.36}
+    spots.push(spot)
+    talkers.push({id,x,z,head})
+    let turn=0,eyes=0
+    scenes.push(time=>{
+      const a=attend[id]
+      const toHer=Math.atan2(her.x-x,her.z-z)
+      const off=T.MathUtils.euclideanModulo(toHer-yaw+PI,2*PI)-PI
+      const near=a?.near??0
+      eyes=lerp(eyes,Math.max(-1.1,Math.min(1.1,off))*near,.08)
+      turn=lerp(turn,a?.talk?off*.6:0,.05)
+      if(!visible(x,z))return play(null)
+      const speaking=a?.speaking?1:0
+      const nod=.05*sin(4.4*time)*speaking
+      play(x,z,yaw+turn,0,0,time,eyes-turn,.04+nod,0,pose(time,speaking))
+    })
+  }
+  const gesture=(time,speaking,rest)=>({arm(hand,k){
+    const tell=k===1?speaking*(.55+.45*sin(time*1.7)):0
+    if(tell>.02)hand(k*(.24+.1*tell),-.15+tell*(.42+.08*sin(5*time)),.08+.3*tell)
+    else rest(hand,k)
+  }})
+  talker('paquete',[2,1.04,0x3d4a5c,0x2a2630,0x9b3a2e,0x4a3b33,'talk'],2.75,-16.5,-PI/2+.35,
+    (time,speaking)=>({arm(hand,k){hand(k*.149,.149+(speaking?.03*sin(time*3):0),.285)}}),1.55)
+  talker('chica',[3,.9,0x2f6d73,0xe0b54a,0xd8d2c6,0x1c1210,'mum'],2.6,-57,-PI/2-.25,
+    (time,speaking)=>gesture(time,speaking,(hand,k)=>hand(k*.2,k===1?.05:-.16,k===1?.27:.09)),1.37)
+  talker('termo',[1,.97,0x6b3f5a,0x3b2f3a,0xe8c58a,0xd4cfc8,'mum'],6.69,-89,-PI/2,
+    (time,speaking)=>({
+      body({body}){body.position.y=.6/.97;body.rotation.x=.12+.02*sin(time)},
+      foot(ankle){ankle.position.z=.398},
+      arm(hand,k){
+        const tell=k===1?speaking*(.5+.5*sin(time*1.4)):0
+        hand(k*(.118+.1*tell),-.055+.3*tell,.35+.05*tell)
+      }
+    }),1.05)
+  talker('jefe',[4,1.03,0x1f3346,0xb1222c,0xd9772a,0xcfc8bf,'talk'],2.45,-127,PI/2-.2,
+    (time,speaking)=>gesture(time,speaking,(hand,k)=>hand(k*.21,-.12,-.02)),1.6)
+  talkers.push({id:'nino',x:2.64,z:-190.72,head:1.05},{id:'pareja',x:5.12,z:-44.75,head:1.55,watch:true})
+  spots.push({x:2.64,z:-190.72,r:.3},{x:3.44,z:-189.84,r:.34})
+  const family=farewell(actor,attend,her)
   const draw=finish()
-  return (cam,time,shot,u,low)=>{
+  const update=(cam,time,shot,u,low,cecilia)=>{
+    if(cecilia){her.x=cecilia.x;her.z=cecilia.z}
     cam.updateMatrixWorld()
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
     eye=cam.position.z
@@ -117,6 +173,7 @@ export function stationCrowd(scene){
     family(shot,u,visible,time)
     draw()
   }
+  return Object.assign(update,{spots,talkers,attend})
 }
 
 const start=-191.8
@@ -179,7 +236,7 @@ function trip(t,begin,end,ramp,speed){
   return speed*(integrate(t-begin)-integrate(t-end))
 }
 
-function farewell(actor){
+function farewell(actor,attend,her){
   const father=actor(2,1.02,0x263b52,0x602339,0xee9a38,0x251815,'father')
   const boy=actor(5,.725,0xe88c22,0xb92033,0xffdd9b,0x371f17,'boy')
   const mum=actor(3,.98,0x186262,0x542139,0xd78842,0x291718,'mum')
@@ -197,7 +254,11 @@ function farewell(actor){
     const wave=leaving?1-smooth(t,4.5,4.79)+smooth(t,6.45,6.92):.15+.85*pulse(clock%5,.22,1.07,3.35,4.12)
     const stride=advance/(.725*1.1)
     const lean=1.07*fall+.16*run*(1-fall)
-    boy(2.64,z,-PI/2-1.42*(run+(1-run)*fall),advance,run,clock,.87*run*(1-fall),-.21+.48*fall,wave,{
+    // Before the train leaves he can look up at Cecilia, and wave at her instead.
+    const a=leaving?null:attend.nino
+    const toHer=Math.atan2(her.x-2.64,her.z-z)+PI/2
+    const eyes=a?Math.max(-1.1,Math.min(1.1,T.MathUtils.euclideanModulo(toHer+PI,2*PI)-PI))*a.near:0
+    boy(2.64,z,-PI/2-1.42*(run+(1-run)*fall),advance,run,clock,.87*run*(1-fall)+eyes,-.21+.48*fall-.12*(a?.near??0),wave,{
       body({body,head}){
         body.position.y+=.074*run*sin(stride*2*PI)**2-.52*fall
         body.rotation.x=lean

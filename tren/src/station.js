@@ -4,6 +4,8 @@ import * as T from 'three'
 import {stationHall} from './stationHall.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {person} from './people.js'
+import {gait} from './stride.js'
+import {scarfCloth} from './scarf.js'
 import {halo} from './materials.js'
 import {kit,texture,paving,skyPanel,enamel} from './railwayArt.js'
 
@@ -333,8 +335,80 @@ export function station(){
   scene.add(footprints)
   const people=stationCrowd(scene),windowShot=trainWindow(scene),phone=stationPhone(girl)
   let t=0
-  return (renderer,aspect,shot,u,dt,low,memo)=>{
+  // The playable platform: the controller (platformWalk.js) moves Cecilia and the camera.
+  const stride=gait(girl),wool=scarfCloth(girl)
+  const prints=[]
+  let printIndex=0
+  function walkFrame(renderer,aspect,dt,low,memo,walk){
+    const {x,z,yaw}=walk
+    const cecilia=girl.group
+    // Her head turns towards whatever the controller asks her to look at.
+    let look=null
+    if(walk.look){
+      const [lx,ly,lz]=walk.look
+      const angle=Math.atan2(lx-x,lz-z)
+      const yawOff=T.MathUtils.euclideanModulo(angle-yaw+Math.PI,2*Math.PI)-Math.PI
+      look={yaw:yawOff,pitch:-Math.atan2(ly-1.5,Math.hypot(lx-x,lz-z))}
+    }
+    const phoneMemo=memo||walk.phone
+    const step=stride(dt,{speed:walk.speed,turn:walk.turn,time:t,look,busy:!!phoneMemo||!!walk.talking,climb:walk.climb})
+    cecilia.visible=true
+    // While she climbs the steps of coach 01 her body moves ahead of the controller.
+    const fx=Math.sin(yaw),fz=Math.cos(yaw)
+    cecilia.position.set(x+fx*step.advance,-step.drop,z+fz*step.advance)
+    cecilia.rotation.y=yaw
+    phone(phoneMemo)
+    stride.show(true,!phoneMemo)
+    if(step.footfall&&walk.climb!=null)walk.onStep?.(step.footfall)
+    else if(step.footfall){
+      // A print in the snow under the foot that just landed.
+      const side=step.footfall
+      walk.onStep?.(side)
+      prints[printIndex]=[x-Math.cos(yaw)*.09*side,z+Math.sin(yaw)*.09*side,yaw]
+      printIndex=(printIndex+1)%24
+    }
+    girl.group.updateMatrixWorld(true)
+    wool(dt,{breeze:.3+.12*walk.speed,time:t,move:[fx*walk.speed,fz*walk.speed]})
+    shadows.visible=true
+    shadows.position.set(cecilia.position.x,.02,cecilia.position.z)
+    footprints.visible=true
+    for(let i=0;i<24;i++){
+      const mark=prints[i]
+      dummy.position.set(mark?.[0]??0,mark?.024:-5,mark?.[1]??0)
+      dummy.rotation.set(0,mark?.[2]??0,0)
+      dummy.scale.set(.096,.005,.176);dummy.updateMatrix();footprints.setMatrixAt(i,dummy.matrix)
+    }
+    footprints.instanceMatrix.needsUpdate=true
+    lamp.position.z=-194+Math.sin(3*t)*.13
+    const gust=Math.pow(Math.max(0,Math.cos(t*.73)),8)
+    scene.fog.far=79-gust*10
+    cam.aspect=aspect
+    cam.fov=walk.view.fov+(aspect<1?20:0)
+    cam.updateProjectionMatrix()
+    cam.position.set(...walk.view.from)
+    cam.lookAt(...walk.view.at)
+    carriages.visible=true
+    windowShot(cam,3,0,girl)
+    people(cam,t,3,0,low,walk)
+    if(!walk.spots){walk.spots=people.spots;walk.talkers=people.talkers;walk.attend=people.attend}
+    fill.position.set(x+.6,2.04,z-1.29)
+    pool.position.set(2.5,3.55,z-.88)
+    accent.position.set(x+.8,2.26,z+1.26)
+    snowfield.position.copy(cam.position).subScalar(16)
+    for(let i=0;i<coords.length;i+=3){
+      coords[i]=(coords[i]+dt*(.87+gust*3))%32
+      coords[i+1]=(coords[i+1]+32-dt*(1.1+i%7*.19))%32
+    }
+    flakes.attributes.position.needsUpdate=true
+    backdrop.position.set(0,-3,cam.position.z-62)
+    for(const sprite of halos)sprite.visible=Math.abs(sprite.position.z-cam.position.z)<scene.fog.far
+    cull(cam.position.z,low,true)
+    cullCars(cam.position.z,low,true)
+    renderer.render(scene,cam)
+  }
+  return (renderer,aspect,shot,u,dt,low,memo,walk)=>{
     t+=dt
+    if(walk)return walkFrame(renderer,aspect,dt,low,memo,walk)
     const ease=u*u*(3-2*u)
     const distances=[12,8,-4,-78,-146,-146,-193,-193,-194,-194]
     const z=T.MathUtils.lerp(distances[shot-1],distances[shot],u)
@@ -344,6 +418,9 @@ export function station(){
     girl.animate(t*(shot===6?1.45:1),walking,shot===7?'step':'')
     girl.body.rotation.x=0;girl.head.rotation.z=0
     phone(shot===5?memo:null)
+    stride.show(false)
+    girl.group.updateMatrixWorld(true)
+    wool(dt,{breeze:shot===9?0:.35,time:t})
     girl.group.visible=shot<8
     shadows.visible=girl.group.visible
     shadows.position.set(girl.group.position.x,.02,z)

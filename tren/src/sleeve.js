@@ -2,12 +2,12 @@ import * as T from 'three'
 
 // Short, local two-link sleeves. The hands can touch a fixed point on the glass
 // or hold an object while the elbow folds, without changing the shared portraits.
-export function sleeve(actor,side,color,mitten,parent=actor.body){
+export function sleeve(actor,side,color,mitten,parent=actor.body,glove=null){
   const arm=actor.arms[side<0?0:1],shoulder=arm.position
   arm.visible=false
   const wool=new T.MeshLambertMaterial({color})
   const trim=new T.MeshLambertMaterial({color:0x462927})
-  const hand=new T.MeshLambertMaterial({color:mitten?0xf2d7ad:0xd59d77})
+  const hand=new T.MeshLambertMaterial({color:glove??(mitten?0xf2d7ad:0xd59d77)})
   const part=(geometry,material)=>{
     const mesh=new T.Mesh(geometry,material)
     parent.add(mesh)
