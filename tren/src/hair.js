@@ -21,6 +21,79 @@ function fibres(){
 }
 const surface=new T.MeshStandardMaterial({map:fibres(),vertexColors:true,roughness:.59})
 
+// Cecilia's hair moves on the GPU: one spring offset (head space, metres) bends every lock,
+// nothing at the scalp and fully at the ends, plus a fine flutter in the wind. The roots
+// never move, and the locks over her chest and back cannot sink into the coat or the bag.
+function swayingHair(){
+  const uniforms={hairSway:{value:new T.Vector3()},hairFlutter:{value:0},hairTime:{value:0}}
+  const material=surface.clone()
+  material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,uniforms)
+    shader.vertexShader='uniform vec3 hairSway;uniform float hairFlutter;uniform float hairTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      float hang=smoothstep(.13,-.2,position.y);
+      float bend=hang*hang;
+      vec3 sway=hairSway*bend;
+      // A lock swept back rises on its arc instead of stretching.
+      sway.y+=max(0.,-sway.z)*.9*hang+abs(sway.x)*.35*hang;
+      float phase=hairTime*6.3+position.x*47.+position.y*29.+position.z*21.;
+      sway+=hairFlutter*hang*vec3(.011*sin(phase),.004*sin(phase*1.7+1.),.008*cos(phase*1.3));
+      if(position.z>.07)sway.z=max(sway.z,-.012);
+      if(position.z<-.02&&position.y<-.1)sway.z=max(sway.z,-.022-.25*max(0.,sway.y));
+      if(position.z<-.02)sway.z=min(sway.z,.004);
+      transformed+=sway;`)
+  }
+  material.customProgramCacheKey=()=>'swayingHair'
+  return {material,uniforms}
+}
+
+// Drives the spring from the head's real motion: inertia when she starts, stops, turns or
+// bounces on each step, gravity when she tilts her head, and drag against the air she
+// moves through. A few vector operations per frame.
+export function hairMotion(head){
+  const u=head.userData.hair
+  if(!u)return ()=>{}
+  const pos=new T.Vector3(),last=new T.Vector3(),vel=new T.Vector3(),lastVel=new T.Vector3()
+  const acc=new T.Vector3(),force=new T.Vector3(),air=new T.Vector3(),grav=new T.Vector3(),drag=new T.Vector3()
+  const quat=new T.Quaternion(),inv=new T.Quaternion()
+  const offset=new T.Vector3(),speed=new T.Vector3()
+  let ready=false,time=0
+  return (dt,{breeze=.3,wind=[1.6,0,.8],gust=1}={})=>{
+    if(!(dt>0))return
+    head.updateWorldMatrix(true,false)
+    head.matrixWorld.decompose(pos,quat,air)
+    // A camera cut can teleport her: start from rest instead of feeling a 30 m jump.
+    if(!ready||pos.distanceToSquared(last)>.25){last.copy(pos);lastVel.set(0,0,0);ready=true}
+    const h=Math.min(dt,.05)
+    vel.subVectors(pos,last).divideScalar(h)
+    acc.subVectors(vel,lastVel).divideScalar(h).clampLength(0,14)
+    last.copy(pos);lastVel.copy(vel)
+    time+=dt
+    // Relative air: the breeze minus her own velocity. Drag grows with its square.
+    air.set(wind[0],wind[1],wind[2]).normalize().multiplyScalar(breeze*gust).sub(vel)
+    const rel=air.length()
+    inv.copy(quat).invert()
+    force.copy(acc).multiplyScalar(-.42).applyQuaternion(inv)
+    // The air streams the hair back; it hardly pulls it down when she leans into a run.
+    drag.copy(air).multiplyScalar(.24*rel).applyQuaternion(inv)
+    drag.y*=.3
+    force.add(drag)
+    // Gravity seen from the head, compared with the upright pose the hair was styled in.
+    grav.set(0,-9.8,0).applyQuaternion(inv);grav.y+=9.8
+    force.addScaledVector(grav,.55)
+    for(let n=Math.ceil(h/.0167),i=0;i<n;i++){
+      const k=h/n
+      speed.addScaledVector(offset,-46*k).addScaledVector(speed,-5.2*k).addScaledVector(force,k)
+      offset.addScaledVector(speed,k)
+    }
+    offset.x=T.MathUtils.clamp(offset.x,-.06,.06)
+    offset.y=T.MathUtils.clamp(offset.y,-.035,.035)
+    offset.z=T.MathUtils.clamp(offset.z,-.075,.04)
+    u.hairSway.value.copy(offset)
+    u.hairFlutter.value+=(T.MathUtils.clamp(.25+rel/3.2,0,1.25)-u.hairFlutter.value)*Math.min(1,dt*3)
+    u.hairTime.value=time
+  }
+}
+
 // One indexed mesh per hairstyle. Paths are measured in mm from the neck pivot.
 export function styleHair(head,kind,base,accent){
   const player=kind==='player',mary=kind==='author',vale=kind==='child'
@@ -193,8 +266,14 @@ export function styleHair(head,kind,base,accent){
   const simple=new T.BufferGeometry()
   for(const [name,attr] of Object.entries(g.attributes))simple.setAttribute(name,attr)
   simple.setIndex(distant)
+  let material=surface
+  if(player){
+    const sway=swayingHair()
+    material=sway.material
+    head.userData.hair=sway.uniforms
+  }
   const lod=new T.LOD()
-  lod.addLevel(new T.Mesh(g,surface),0)
-  lod.addLevel(new T.Mesh(simple,surface),2.85,.09)
+  lod.addLevel(new T.Mesh(g,material),0)
+  lod.addLevel(new T.Mesh(simple,material),2.85,.09)
   head.add(lod)
 }

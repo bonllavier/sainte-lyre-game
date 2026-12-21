@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {person} from './people.js'
 import {ribbon} from './scarf.js'
+import {hairMotion} from './hair.js'
 import {kit,firs,texture,skyPanel} from './railwayArt.js'
 import {arcade} from './stationHall.js'
 import {vehicle,cabLength,carLength} from './railVehicle.js'
@@ -329,6 +330,9 @@ function traveller(world){
     map:halo,color:0x060a14,transparent:true,depthWrite:false,opacity:.95
   }),0,.04,0)
   shadow.rotation.x=-half
+  // Her hair follows her steps and, while the train goes by, its slipstream.
+  const locks=hairMotion(girl.head)
+  let before=null
   return ({t,distance,pace,passing})=>{
     const z=13.31-distance
     const phase=distance*Math.PI/.68
@@ -361,6 +365,9 @@ function traveller(world){
         -.11-.245*Math.sin(1.71*u)-u*(.066+.074*air)+u*.038*Math.cos(t*4-7*u)]
     })
     shadow.position.set(-.23,.041,z+.13)
+    const dt=before==null?0:Math.min(.1,Math.max(0,t-before))
+    before=t
+    locks(dt,{breeze:.35+5.5*passing,wind:[1,0,.15],gust:1+.3*Math.sin(t*1.7)+.2*passing*Math.sin(7*t)})
     return {z,yaw:yaw*(.72+.28*(1-pace)),pitch}
   }
 }

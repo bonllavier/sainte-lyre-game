@@ -6,6 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {person} from './people.js'
 import {gait} from './stride.js'
 import {scarfCloth} from './scarf.js'
+import {hairMotion} from './hair.js'
 import {halo} from './materials.js'
 import {kit,texture,paving,skyPanel,enamel} from './railwayArt.js'
 
@@ -336,7 +337,7 @@ export function station(){
   const people=stationCrowd(scene),windowShot=trainWindow(scene),phone=stationPhone(girl)
   let t=0
   // The playable platform: the controller (platformWalk.js) moves Cecilia and the camera.
-  const stride=gait(girl),wool=scarfCloth(girl)
+  const stride=gait(girl),wool=scarfCloth(girl),locks=hairMotion(girl.head)
   const prints=[]
   let printIndex=0
   function walkFrame(renderer,aspect,dt,low,memo,walk){
@@ -369,6 +370,7 @@ export function station(){
     }
     girl.group.updateMatrixWorld(true)
     wool(dt,{breeze:.3+.12*walk.speed,time:t,move:[fx*walk.speed,fz*walk.speed]})
+    locks(dt,{breeze:.5,gust:1+.45*Math.sin(t*1.7)+.3*Math.sin(t*4.3)})
     shadows.visible=true
     shadows.position.set(cecilia.position.x,.02,cecilia.position.z)
     footprints.visible=true
@@ -421,6 +423,7 @@ export function station(){
     stride.show(false)
     girl.group.updateMatrixWorld(true)
     wool(dt,{breeze:shot===9?0:.35,time:t})
+    locks(dt,{breeze:shot===9?0:.5,gust:1+.45*Math.sin(t*1.7)})
     girl.group.visible=shot<8
     shadows.visible=girl.group.visible
     shadows.position.set(girl.group.position.x,.02,z)
