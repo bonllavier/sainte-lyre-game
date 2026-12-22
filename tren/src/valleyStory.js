@@ -201,6 +201,69 @@ export const scripts={
     "Cecilia|Siempre. Aunque esté en directo. El chat ya la saluda: «¡Hola, abuelita!». Ella no los ve, pero yo le paso los saludos.",
     "Cecilia · Piensa|Hay voces que no se dejan para después."
   ],
+  "nubes": [
+    {
+      "type": "cue",
+      "cue": "fog",
+      "caption": "El tren entra en una curva muy larga y empieza a subir. Desde el fondo del valle sube también la niebla, y va tapando las luces una a una."
+    },
+    "Cecilia|Pronto no se va a ver ni una luz. Si mi abuelita vuelve a llamar, ni me encuentra.",
+    "Revisora|Por poco tiempo. La vía da una vuelta entera a la montaña para ganar altura. Arriba hay un viaducto, y la niebla no llega tan alto.",
+    "Cecilia|¿Y qué se ve desde el viaducto?",
+    "Revisora|Las nubes, desde arriba. Y la cuarta parada, otra vez, al otro lado de la curva.",
+    {
+      "type": "reply",
+      "key": "termo",
+      "options": [
+        "Cecilia|En Zúrich le prometí a una señora que miraría el valle entero. Y llevo media noche mirando una barra.",
+        "Cecilia|Y yo llevo media noche mirando una barra."
+      ]
+    },
+    {
+      "type": "look"
+    },
+    {
+      "type": "sky",
+      "shot": "film",
+      "seconds": 34
+    },
+    "Cecilia|Mi abuelita me preguntó dónde estaba y solo vio negro. Nos faltaron cinco minutos.",
+    "Revisora|La luna va hacia allá. Llegará en unas horas.",
+    "Cecilia|Entonces esta misma noche se la enseño.",
+    "Revisora|(señala hacia atrás con el farol) Mire. Por esa ladera hemos subido.",
+    "Valle|Abajo, la vía sale de un túnel y pasa por la cuarta parada. En el andén quedan dos personas, abrazadas junto a una linterna.",
+    {
+      "type": "reply",
+      "key": "termo",
+      "options": [
+        "Cecilia|La señora del termo. Su hermana sí estaba.",
+        "Cecilia|Siguen abrazadas. Con este frío."
+      ]
+    },
+    "Revisora|En esa parada hay farolas desde hace años. La linterna la trae igual.",
+    "Cecilia|¿Cuántas veces ha visto esto?",
+    "Revisora|Pasar por aquí, todas las Nochebuenas. Mirarlo, esta.",
+    {
+      "type": "pause",
+      "seconds": 2
+    },
+    "Revisora|Tantos años en este tren, y siempre iba mirando el reloj.",
+    {
+      "type": "pause",
+      "seconds": 3
+    },
+    "Cecilia|Pues hoy no hay prisa. Seguimos encerradas.",
+    {
+      "type": "sky",
+      "shot": "out",
+      "seconds": 3.6
+    },
+    {
+      "type": "cue",
+      "cue": "clear",
+      "caption": "El viaducto queda atrás. El tren cruza otra vez la niebla y, poco a poco, vuelven las luces del valle."
+    }
+  ],
   "salida": [
     {
       "type": "cue",

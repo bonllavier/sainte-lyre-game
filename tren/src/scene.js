@@ -11,6 +11,9 @@ import {levelCrossing} from './levelCrossing.js'
 import {staging} from './blocking.js'
 import {views,details} from './details.js'
 import {winterScenes} from './winterScenes.js'
+import {cloudSea} from './cloudSea.js'
+import {patioFilm} from './patio.js'
+import {daybreak} from './daybreak.js'
 import {person} from './people.js'
 import * as T from 'three'
 import {coach,spacing,length} from './coach.js'
@@ -353,8 +356,51 @@ export function createScene(canvas){
     targetPitch=T.MathUtils.clamp(targetPitch+pitch,-.12,.62)
   }
   state.view=()=>({yaw:targetYaw,pitch:targetPitch})
+  // Three large sets. Each is built once and gives its pictures back when the film ends.
+  const sets={sky:cloudSea,patio:patioFilm,moon:patioFilm,dawn:daybreak},built=new Map()
+  const stageFor=type=>{const make=sets[type];if(!built.has(make))built.set(make,make());return built.get(make)}
+  let onStage=null,reel=null
+  // Keep one clock while several lines share the same shot.
+  state.roll=(type,shot)=>{
+    if(reel?.type!==type||reel.shot!==shot)reel={type,shot,t:0}
+    return state.film=reel
+  }
+  // Build during a still moment and leave the shaders to the driver, so the page keeps
+  // answering. Then draw each view once on a picture of one corner, one per frame.
+  state.warm=async type=>{
+    if(built.has(sets[type]))return
+    const draw=stageFor(type)
+    const views={sky:[{shot:'film',t:3},{shot:'film',t:16},{shot:'back',t:1}],patio:[{melt:.5,k:.5,t:0},{type:'moon',t:0}],dawn:[{shot:'open',t:8},{shot:'cups',t:5}]}[type]
+    const small=new T.WebGLRenderTarget(16,16)
+    const free=()=>onStage!==draw
+    const play=film=>{
+      renderer.setRenderTarget(small)
+      draw(renderer,camera.aspect,{type,...film},.016,state.low)
+      renderer.setRenderTarget(null)
+    }
+    const render=renderer.render,jobs=[]
+    renderer.render=(world,cam)=>jobs.push(renderer.compileAsync(world,cam))
+    try{views.forEach(play)}
+    finally{renderer.render=render}
+    await Promise.all(jobs)
+    for(const film of views){
+      await new Promise(requestAnimationFrame)
+      if(!free())break
+      play(film)
+    }
+    small.dispose()
+    if(free())draw.release()
+  }
   state.update=(dt,interest)=>{
     elapsed+=dt
+    const grand=!state.balcony&&sets[state.film?.type]?stageFor(state.film.type):null
+    if(onStage&&onStage!==grand)onStage.release()
+    onStage=grand
+    if(reel&&state.film!==reel)reel=null
+    if(grand){
+      state.film.t+=dt
+      return grand(renderer,camera.aspect,state.film,dt,state.low)
+    }
     if(state.film?.type==='crossing'){
       approach??=levelCrossing()
       return approach(renderer,camera.aspect,state.film,state.low)

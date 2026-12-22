@@ -348,14 +348,24 @@ export function platformWalk({s,scene,audio,story,add,button,panel,sound,save,ne
     const m=hypot(ix,iy)
     return m>1?[ix/m,iy/m]:[ix,iy]
   }
+  // Two people and a wall can close round her. If she keeps trying to leave and cannot,
+  // the travellers let her through until she is clear of all of them.
+  let contacts=0,yielding=false,tight=false,trying=0,mark=[0,0]
   function collide(dt){
+    contacts=0
     for(const p of pillars)push(p.x,p.z,p.r,dt)
-    for(const spot of walk.spots||[])push(spot.x,spot.z,spot.r,dt)
+    let among=false
+    for(const spot of walk.spots||[]){
+      if(!yielding)push(spot.x,spot.z,spot.r,dt)
+      else if(hypot(me.x-spot.x,me.z-spot.z)<spot.r+RADIUS+.12)among=true
+    }
+    if(!among)yielding=false
     for(const b of benches){
       if(me.z<b.z0-RADIUS||me.z>b.z1+RADIUS||me.x<b.x0-RADIUS||me.x>b.x1+RADIUS)continue
       const px=clamp(me.x,b.x0,b.x1),pz=clamp(me.z,b.z0,b.z1)
       const dx=me.x-px,dz=me.z-pz,d=hypot(dx,dz)
       if(d<RADIUS){
+        contacts++
         if(d>1e-4){me.x=px+dx/d*RADIUS;me.z=pz+dz/d*RADIUS}
         else me.x=b.x0-RADIUS
       }
@@ -364,6 +374,7 @@ export function platformWalk({s,scene,audio,story,add,button,panel,sound,save,ne
   function push(x,z,r,dt){
     const dx=me.x-x,dz=me.z-z,d=hypot(dx,dz),limit=r+RADIUS
     if(d<limit&&d>1e-4){
+      contacts++
       me.x=x+dx/d*limit;me.z=z+dz/d*limit
       // Head-on into someone: step round them, towards the middle of the platform.
       const tx=-dz/d,tz=dx/d,along=tx*sin(me.yaw)+tz*cos(me.yaw)
@@ -403,7 +414,7 @@ export function platformWalk({s,scene,audio,story,add,button,panel,sound,save,ne
     collide(dt)
     // The edges of the platform, each with its own thought the first time.
     if(me.x<bounds.edge){me.x=bounds.edge;if(fx<-.3&&me.speed>.3)remark('edge',script.edge,22)}
-    if(me.x>bounds.wall)me.x=bounds.wall
+    if(me.x>bounds.wall){me.x=bounds.wall;contacts++}
     if(me.z>bounds.back){
       me.z=bounds.back
       if(fz>.3&&me.speed>.2){
@@ -414,6 +425,14 @@ export function platformWalk({s,scene,audio,story,add,button,panel,sound,save,ne
     if(me.z<bounds.far){me.z=bounds.far;if(fz<-.3&&me.speed>.2)remark('far',[script.far],20)}
     // A blocked step must not keep her walking into the wall.
     const moved=hypot(me.x-ox,me.z-oz)
+    if(mag<=.08||mode!=='free'||!trying){trying=mag>.08?1e-6:0;tight=false;mark=[me.x,me.z]}
+    else{
+      tight||=contacts>1
+      if((trying+=dt)>.7){
+        if(tight&&hypot(me.x-mark[0],me.z-mark[1])<.3)yielding=true
+        trying=0
+      }
+    }
     if(me.speed>0&&moved<me.speed*dt*.35)me.speed=approach(me.speed,moved/dt,8,dt)
   }
   let remarkIndex={edge:0,back:0,far:0}

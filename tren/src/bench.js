@@ -27,7 +27,7 @@ function snowfall(root){
 
 // Only Cecilia's breath condenses. Attach the origin to her mouth so the
 // puffs stay in place as she leans forward or turns towards her companion.
-function breathe(actor){
+export function breathe(actor){
   const c=document.createElement('canvas')
   c.width=c.height=64
   const ctx=c.getContext('2d'),gradient=ctx.createRadialGradient(32,32,0,32,32,32)

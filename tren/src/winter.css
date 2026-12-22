@@ -16,6 +16,11 @@
 .upload,.receipt,.callWindow{position:absolute;top:14%;right:5%;background:#081120e8;border:1px solid #e7cc9f66;border-radius:15px;padding:16px;box-shadow:0 4px 26px #06111a88;font:15px monospace}
 .upload i{display:block;height:3px;background:#8ddabc;margin-top:9px}
 .upload{transition:transform .5s ease-out}
+.upload.pocket{transform:translateY(5vh);opacity:0;transition:transform .9s ease-in,opacity .9s ease-in}
+.valleyFog{position:absolute;inset:0;background:linear-gradient(#5f7ba400,#6d8ab4 72%);opacity:0;transition:opacity 4s ease}
+.valleyFog.closing{opacity:1!important;background-color:#8ba6ce}
+.valleyFog.parting{animation:part35 7s ease forwards}
+@keyframes part35{from{opacity:1}to{opacity:0}}
 .upload.dropped{transform:translateY(90vh) rotate(42deg);transition-timing-function:ease-in}
 .callWindow,.receipt{right:50%;translate:50%;text-align:center}
 .callWindow{
@@ -118,3 +123,20 @@
  .valleyLights .beacon{padding:6px 9px}
  #ride:has(#story .valleyLights) #view .upload{top:auto;bottom:28%}
 }
+/* The bench in the morning: two choices and nothing to win. */
+.lingering{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;background:none!important;border-color:transparent!important;box-shadow:none!important;animation:lingerIn 1.6s ease both}
+.lingering button{margin:0}
+@keyframes lingerIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.lingering{animation:none}}
+/* Pictures that speak for themselves: the frame steps back, the menu stays within reach. */
+#ride header{transition:opacity 1.2s}
+#ride.wordless header{opacity:.16}
+#ride.wordless header:is(:hover,:focus-within){opacity:1}
+#ride.wordless:after{opacity:.35}
+
+/* Without WebGL the painted village is a night picture. Lift it to a quarter past eight. */
+#view.morningLight{filter:brightness(1.75) contrast(.82) saturate(.8)}
+#view.morningLight::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffd9c466,#f3b9b03d 45%,#c4d5f02e);mix-blend-mode:screen}
+/* The words have to stay readable under the filling bar. */
+.songLines .holdSing i{background:linear-gradient(90deg,#8a4f1d88,#c67f3399)}
+.songLines .holdSing span{color:#ffe9c8;text-shadow:0 1px 3px #1a0d05}

@@ -30,6 +30,7 @@ Las pistas citan la canción y se paran en esa misma nota, y cada una le da otro
 | 11 | Luz en el viaducto | Portada | La noche entera en pequeño | ver abajo |
 | 12 | La misma pregunta | Atar cabos | La revisora y Cecilia tocan la misma frase y se paran en el mismo sitio. Todas las líneas convergen en un solo La | todas las voces a la vez, y luego séptima mayor de Si♭ |
 | 13 | Antes de cruzar | Paso a nivel, antes del andén | Cecilia duda si emprender el viaje. La campana suena en La; el tren pasa con su motivo; la flauta dice «súbela al tren» y el Do♯ cambia de color | campana; luego raíz |
+| 14 | Un ratito más | La mañana en el banco, 08:15 | El sol baja por la montaña y nadie tiene que irse. Cecilia repite las cuatro notas de Odenht y, a la segunda, llega el Re que faltaba | quinta de Re al amanecer; séptima mayor de Si♭ al recordar |
 
 En «La misma pregunta» cada hilo que se une toca una nota de la canción (Fa♯4, La3, Sol4, La3, Mi4, La4, Fa♯4 y Re4, en `src/lastLeg.js`). La música deja libre lo que puede de ese registro y flota alrededor. Son 32 compases de 3/4 a unas 52 negras por minuto, con rubato (124 s):
 
@@ -60,6 +61,27 @@ La película del paso a nivel está montada sobre esta pista: 3/4 a 54 negras, u
 
 Se regenera con `python3 score/pistas.py cruce`.
 
+### 14 · Un ratito más
+
+Vals en Re mayor, 3/4 a 54 negras: el pulso de «Antes de cruzar». Son los mismos pasos, ahora en paz. 44 compases, 154 s, en bucle sin costura. No hay piano ni guitarra. Las cuerdas van con sordina y muy atrás; mandan las voces sin palabras y los pads, y un arpa muy baja camina por debajo: el bajo en el 1 y terceras en el 2 y el 3. Ese gesto y el paso de mayor a menor paralelo vienen de los valses lentos de Metheny («Tell Her You Saw Me», estudio 1101 del cuaderno). La melodía y la progresión son propias.
+
+En la nieve hay huellas de dos. La melodía es Cecilia: voces y violas, con los violines como un reflejo lejano una octava arriba. El violonchelo es Odenht, por debajo, como en «La misma pregunta». Su frase, Si, La, Fa♯ y Mi, siempre se paraba ahí: «Nunca me lo supe».
+
+| Compases | Tiempo | Escena | Qué pasa |
+|---|---|---|---|
+| 1–6 | 0:00 | El sol toca el pico | Niebla sobre Re, un La5 lejano en los violines. El violonchelo dice Si, La, Fa♯ y Mi, y se para |
+| 7–8 | 0:20 | El tren se aleja | Sol lidio y espacio. Aquí suenan las cuatro notas que eligió la jugadora, una por pulso: cualquier nota de la escala cabe |
+| 9–16 | 0:27 | La luz le llega a la cara (0:30) | Entra la melodía. Baja de Fa♯ a Si, vuelve a subir y se queda en Mi |
+| 17–24 | 0:54 | | La melodía sube al Do♯, la nota de «tren», y resuelve en Re en el pulso siguiente. Cecilia repite las cuatro notas de Odenht sobre Sol y Sol menor, y se para también en Mi |
+| 25–30 | 1:23 | | Los colores del túnel: Si♭, Fa/La, Solm9, Mi♭ lidio. El La es séptima mayor de Si♭. Cecilia y Odenht van juntas por el recuerdo |
+| 31–32 | 1:42 | | Vuelve el Si natural y todo se abre, hasta el Mi5 |
+| 33–40 | 1:50 | | La melodía entera, con el violonchelo al unísono. Si, La, Fa♯, Mi… y esta vez el Re |
+| 41–44 | 2:20 | | El violonchelo, solo, termina también su frase en Re. La celesta recuerda «gira, gira» y vuelve la niebla |
+
+Los compases 1 a 10 van a tempo fijo porque la escena depende de ellos (`noteAt` y `beat` en `src/morning.js`). Si cambia el tempo, hay que cambiar esas dos cifras. Se regenera con `python3 score/pistas.py ratito`.
+
+Hay tres grados de oscuridad en `ratito(strings=…)`: 1, la melodía en los violines con sordina; 2, una octava más grave, en las violas; 3, terciopelo, con las voces y los pads delante. El juego usa el 3: la imagen ya brilla, y la música no compite con ella.
+
 ## Cómo se hace
 
 Desde `tren`, con Python (NumPy y SciPy), FluidSynth, FFmpeg y Node:
@@ -67,7 +89,7 @@ Desde `tren`, con Python (NumPy y SciPy), FluidSynth, FFmpeg y Node:
 ```sh
 python3 score/song.py                # banco de timbres de la canción
 node score/arrival.mjs               # zumbayllu.mp3 y para-cantar.mp3
-python3 score/pistas.py              # pistas 1 a 8 y 12
+python3 score/pistas.py              # pistas 1 a 8 y 12 a 14
 python3 score/pistas.py cabos        # solo La misma pregunta
 python3 score/viaducto.py            # portada
 ```

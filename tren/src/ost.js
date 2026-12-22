@@ -5,12 +5,13 @@ const tracks = [
   ['vuelta','Sainte-Lyre'], ['llegada','Lo que estaba ahí'],
   ['zumbayllu','Gira, gira · Canción de Cecilia · 35 s'], ['para-cantar','Gira, gira · Para cantar'],
   ['viaducto','Luz en el viaducto · Portada'],
-  ['cabos','La misma pregunta'], ['cruce','Antes de cruzar · Paso a nivel']
+  ['cabos','La misma pregunta'], ['cruce','Antes de cruzar · Paso a nivel'],
+  ['ratito','Un ratito más · La mañana en el banco']
 ]
 
 function url(slug) {
   if (slug==='viaducto') return document.getElementById('opening').src
-  return import.meta.env.BASE_URL + 'ost/' + slug + '.mp3?v=lyre7'
+  return import.meta.env.BASE_URL + 'ost/' + slug + '.mp3?v=lyre8'
 }
 
 export function soundtrack(ctx) {
@@ -97,33 +98,39 @@ export function soundtrack(ctx) {
     current.tau=active ? .42 : .19
     rate.setTargetAtTime(current.target,now,current.tau)
   }
-  function fade() {
+  function fade(seconds=1.15) {
     if (!current) return
     const now = ctx.currentTime
     const { name, source, gain } = current
     offsets.set(name, position(current,now) % source.buffer.duration)
     gain.gain.cancelScheduledValues(now)
     gain.gain.setValueAtTime(gain.gain.value, now)
-    gain.gain.linearRampToValueAtTime(0, now + 1.15)
-    source.stop(now + 1.2)
+    gain.gain.linearRampToValueAtTime(0, now + seconds)
+    source.stop(now + seconds + .05)
     current = null
   }
-  async function switchTo(name) {
+  async function switchTo(name, seconds) {
     if (pending && pending.name === name) return
     if (name) lingering?.stop(1.2)
     pending?.cancel.abort()
     pending = null
     if (!name) {
-      fade()
+      fade(seconds)
       return
     }
     if (current?.name === name) return
     const cancel = new AbortController()
     pending = {name, cancel}
     try {
-      const response = await fetch(url(name), {signal:cancel.signal})
-      if (!response.ok) throw new Error('HTTP '+response.status)
-      const buffer = await ctx.decodeAudioData(await response.arrayBuffer())
+      // A prefetched track starts at once. Its samples are handed over, not kept twice.
+      const ready = await buffers.get(name)
+      buffers.delete(name)
+      async function download(){
+        const response = await fetch(url(name), {signal:cancel.signal})
+        if (!response.ok) throw new Error('HTTP '+response.status)
+        return ctx.decodeAudioData(await response.arrayBuffer())
+      }
+      const buffer = ready || await download()
       if (cancel.signal.aborted) return
       const source = ctx.createBufferSource()
       const gain = ctx.createGain()
@@ -151,7 +158,9 @@ export function soundtrack(ctx) {
   return {
     switchTo,
     cue,
-    prefetch(name){load(name)},
+    prefetch(name){if(current?.name!==name)load(name)},
+    // The next time it plays, it plays from the first bar.
+    rewind(name){if(current?.name!==name)offsets.delete(name)},
     decision,
     duck(amount){focus.gain.setTargetAtTime(amount,ctx.currentTime,.32)},
     level(value) {

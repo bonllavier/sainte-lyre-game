@@ -9,7 +9,9 @@ Each function declares its form, its tunes, and then its layers.
 """
 import sys
 
-from orquesta import Song, midi
+from scipy import signal
+
+from orquesta import RATE, Song, midi
 
 # Cecilia's song, an octave above her voice. WALTZ keeps her rhythm, SONG is in 4/4.
 WALTZ = [
@@ -484,7 +486,112 @@ def cruce():
                              (b(15), 'subela al tren'), (20, 'cola')])
 
 
-TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada, cabos=cabos, cruce=cruce)
+def ratito(strings=3):
+    """Un ratito mas. The bench at 08:15: the sun comes down the mountain, a train that is not
+    there leaves, and nobody has to go anywhere. A waltz at 54, the pulse of 'Antes de cruzar':
+    the same steps, at peace now. No piano and no guitar; strings and pads carry it, and a
+    quiet harp walks underneath (bass on one, thirds on two and three).
+
+    There are two sets of footprints in the snow. The tune is Cecilia (voices and muted
+    violas; violins in version 1) and the cello is Odenht, below her as in 'La misma pregunta'. Her four notes, B A F# E, always
+    stopped there ('nunca me lo supe'). Cecilia repeats them, stops on E as well, crosses the
+    grey keys of the tunnel and says them again; this time the D arrives. Then the cello,
+    alone, finishes them too. The D is all the answer there is: 'Me hizo bien'.
+
+    strings: how dark they are. 1, muted, the tune in place. 2, the tune an octave lower on
+    the violas, with the violins as a faint reflection above. 3, as 2, but the voices and the
+    pad lead and the strings only breathe behind them. The game uses 3.
+
+    src/morning.js starts it with the sunrise. Bars 1-10 keep strict time: the player's own
+    four notes sound over bar 7 (20 s), where every note of D major is at home, and the tune
+    is in full light when the sun reaches her face (30 s)."""
+    s = Song('ratito', 'Un ratito más', 14,
+             'M3 Dsus2|Dsus2|Gmaj9/D|Dsus2|Bm11|A9sus|Gmaj9|Gmaj9/A|'
+             'Dmaj9|A/C#|Bm9|Gmaj9|Em9|D/F#|Gmaj9|A9sus|'
+             'Dmaj9|F#m7|Bm9|D/A|Gmaj9|Gmin6|D/F#|A9sus|'
+             'Bbmaj9|F/A|Gm9|Dm7|Ebmaj7#11|Bbmaj9/D|Gmaj9|A9sus|'
+             'Dmaj9|A/C#|Bm9|F#m7|Gmaj9|Gmin6|A9sus|D69|'
+             'Gmaj9/D|Gmin6/D|D69|Dsus2', 54,
+             [(1, 0, 1), (11, 0, 1), (12, 1, .95), (13, 0, 1), (16, 0, .97), (16, 2.5, .86), (17, 0, 1), (19, 0, .95),
+              (20, 2, .9), (21, 0, .98), (22, 2, .86), (23, 0, .94), (24, 2.5, .82), (25, 0, 1.02), (28, 0, 1.05),
+              (31, 0, 1.02), (32, 1, .9), (32, 2.8, .72), (33, 0, .94), (35, 0, .96), (36, 2, .9), (37, 0, .92),
+              (38, 2.5, .76), (39, 0, .86), (39, 2.8, .7), (40, 0, .9), (41, 0, .95), (43, 0, .9), (44, 2.9, .96)], .006)
+    low = -12 if strings > 1 else 0
+    first = tune(s, 9, 'F#5:2~ E5:1h|A5:2~ F#5:1h|E5:1.5 D5:.5h B4:1|D5:3~|'
+                       'E5:2~ F#5:1h|B5:2~ A5:1h|F#5:1.5 E5:.5h D5:1|E5:3~', low)
+    second = tune(s, 17, 'F#5:2~ E5:1h|A5:1.5 B5:.5h C#6:1h|D6:2~ C#6:1h|B5:1 A5:2~|'
+                         'B5:1.5 A5:.5h F#5:1|E5:3~|r:1 D5:1 F#5:1h|E5:3~', low)
+    away = tune(s, 25, 'A5:2~ F5:1h|C6:2~ A5:1h|Bb5:1.5 A5:.5h F5:1|D5:1 F5:1h A5:1h|'
+                       'A5:1.5 Bb5:.5h G5:1|F5:1 A5:1h C6:1h|D6:1.5 C#6:.5h B5:1|D6:1 E6:2~<', low)
+    home = tune(s, 33, 'F#5:2~ E5:1h|A5:1.5 B5:.5h C#6:1h|D6:2~ E6:1h|C#6:1.5 B5:.5h A5:1|'
+                       'B5:1.5 A5:.5h F#5:1|E5:3~|r:1 F#5:1 E5:1h|D5:3~', low)
+    axis = s.line(1, 'A5:12~') + s.line(41, 'A5:12~')
+    # Odenht: her four notes at dawn, a step behind Cecilia in the pauses, and the end.
+    dawn = tune(s, 3, 'B3:1.5 A3:.5h F#3:1|E3:3~|B3:1 D4:1h F#4:1h|E4:3~')
+    behind = (tune(s, 12, 'r:1 B3:1 D4:1h') + tune(s, 16, 'r:.5 B3:.5 A3:1h G3:1h') + tune(s, 20, 'r:1 F#4:1 D4:1h')
+              + tune(s, 22, 'r:1 Bb3:1 D4:1h') + tune(s, 24, 'r:.5 B3:.5 A3:1h G3:1h'))
+    grey = tune(s, 25, 'D4:2~ C4:1h|A3:2~ C4:1h|D4:2~ Bb3:1h|A3:3~|G3:2~ Bb3:1h|D4:2~ F4:1h')
+    beside = [(p, d, n - 12 - low, m) for p, d, n, m in home]
+    ending = tune(s, 41, 'B3:1.5 A3:.5h F#3:1|E3:3~') + s.line(43, 'D3:6~')
+    spin = tune(s, 43, 'r:1 F#5:1 A4:.5 G5:.5|r:.5 A4:2.5~')
+    rise = tune(s, 31, 'B3:1 D4:2~h|E4:3~<')
+    s.voice(48, 67) if strings == 1 else s.voice(45, 64)
+    # The B flat goes low, so the A above it is its major seventh and not a rub.
+    s.segments(25, 25)[0]['bass'] = 34
+    # In the low voicings the F# of G major sits right under the harp's G. Lift it.
+    for seg in s.segs:
+        if seg['low'] == 7 and 54 in seg['voicing']:
+            seg['voicing'] = sorted({66 if n == 54 else n for n in seg['voicing']})
+
+    # The air: it opens with the sun, never stops, and closes the loop.
+    s.haze([(1, 44)], -23.5, curve=[(1, 0, .95), (8, 3, 1), (9, 0, .85), (24, 3, .85), (25, 0, 1), (31, 0, 1.15), (32, 3, 1.1),
+                                    (33, 0, .95), (40, 0, .9), (41, 0, 1), (44, 3, .95)])
+    s.haze([(1, 44)], -32 if strings == 1 else -36, name='glass', up=12, low=False, floor=57, bright=560, air=0, tail=8, wet=.75,
+           curve=[(1, 0, 1.2), (9, 0, .8), (24, 3, .8), (31, 0, 1.2), (33, 0, .9), (41, 0, 1.2), (44, 3, 1.2)])
+    s.play('axis', 'violins', axis, -33, send=.75, ring=1)
+    # The tune. In the dark versions the violas have it and the violins only reflect it.
+    tunes = first + second + away + home
+    arc = [(1, 0, .8), (9, 0, .8), (17, 0, .9), (24, 3, .85), (25, 0, .85), (31, 0, 1.1), (32, 3, 1.12), (33, 0, 1.05),
+           (37, 0, .95), (40, 3, .8), (44, 3, .8)]
+    if strings == 1:
+        s.play('violins', 'violins', tunes, -20.5, send=.55, ring=1.12, curve=arc)
+        s.play('halo', 'ooh', tunes, -24.5, send=.65, ring=1.05, curve=arc)
+    else:
+        s.play('violins', 'violas', tunes, -20 if strings == 2 else -24, send=.5, ring=1.12, curve=arc)
+        s.play('halo', 'ooh', tunes, -25 if strings == 2 else -20.5, send=.65, ring=1.05, curve=arc)
+        s.play('reflection', 'violins', [(p, d, n + 12, m) for p, d, n, m in tunes], -33 if strings == 2 else -37,
+               send=.9, ring=1.05, curve=arc)
+    if strings == 1:
+        s.play('violas', 'violas', [(p, d, n - 12, m) for p, d, n, m in away], -24, send=.5, ring=1.05)
+    s.play('cello', 'cello', dawn + behind + grey + beside + ending, -22, send=.5, pan=52, ring=1.1,
+           curve=[(1, 0, 1), (8, 3, 1), (9, 0, .8), (24, 3, .8), (25, 0, .85), (33, 0, .85), (40, 3, .85), (41, 0, 1), (44, 3, 1)])
+    s.play('horn', 'horn', rise, -28, send=.65, pan=74, ring=1.1)
+    s.chords('strings', 'strings', [(5, 44)], -25,
+             curve=[(5, 0, .3), (9, 0, .6), (16, 3, .7), (17, 0, .8), (22, 0, .9), (24, 3, .7), (25, 0, .85), (30, 3, 1.15),
+                    (32, 3, 1.3), (33, 0, 1.05), (37, 0, .95), (40, 0, .7), (44, 3, .35)])
+    if strings == 1:
+        s.chords('high strings', 'violins', [(29, 34)], -38, up=12, top=76, curve=[(29, 0, .4), (32, 3, 1.2), (34, 3, .5)])
+    s.low([(9, 40)], 'r:3', -25, 'celli', name='celli',
+          curve=[(9, 0, .55), (17, 0, .7), (25, 0, .8), (31, 0, 1.15), (33, 0, 1), (38, 3, .8), (40, 3, .6)])
+    # The walk: harp, one step and two thirds. It stops whenever somebody stands still.
+    s.arpeggio('walk', [(9, 23), (25, 31), (33, 38)], 'b 1,2 2,3', 1, 'harp', -30, .5, vel=.32, ring=3.2,
+               curve=[(9, 0, .8), (17, 0, 1), (24, 3, .8), (25, 0, 1), (33, 0, 1.05), (38, 3, .7)])
+    s.roll('harp', 'harp', [(1, 0), (7, 0), (17, 0), (33, 0), (40, 0)], -30, send=.6, vel=44, spread=.07, up=12, top=81)
+    s.play('spin', 'celesta', spin, -31, send=.8, pan=80, ring=1.8, lift=-.1)
+    # Mutes on: the bowed layers lose their top, the held chords more than the tune.
+    for name, cut, slope in [('violins', (1500, 1700, 1300)[strings - 1], 2), ('axis', 1500, 2), ('high strings', 1300, 2),
+                             ('reflection', 1700, 2), ('strings', 1150, 2), ('violas', 1300, 2), ('cello', 2200, 1)]:
+        if name in s.stems:
+            x, send = s.stems[name]
+            s.stems[name] = signal.sosfilt(signal.butter(slope, cut, fs=RATE, output='sos'), x, axis=0), send
+    return s, dict(room=3.8, delay=42, loud=-18.8,
+                   master=[(1, 0, 1.02), (8, 3, 1.02), (9, 0, .97), (17, 0, .98), (24, 3, .92), (25, 0, .95), (31, 0, 1.06), (32, 3, 1.08),
+                           (33, 0, 1.04), (38, 3, .95), (41, 0, 1), (44, 3, 1.02)],
+                   sections=[(1, 'antes del sol'), (7, 'sus cuatro notas'), (9, 'la luz'), (17, 'huellas de dos'),
+                             (25, 'lo que fue'), (31, 'vuelve el si'), (33, 'juntas'), (41, 'el re'), (44, 'bucle')])
+
+
+TRACKS = dict(anden=anden, hielo=hielo, gira=gira, foto=foto, martes=martes, puente=puente, vuelta=vuelta, llegada=llegada, cabos=cabos, cruce=cruce, ratito=ratito)
 
 if __name__ == '__main__':
     args = sys.argv[1:]

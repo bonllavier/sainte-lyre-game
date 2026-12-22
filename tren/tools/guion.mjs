@@ -28,7 +28,7 @@ for(const [chapter,r] of rooms.entries()){
 route.push({id:'end',chapter:5,name:'Dedicatoria',lines:[],via:'Después de los créditos',track:null})
 const all=route.flatMap(p=>p.lines)
 const choices=Object.fromEntries(all.filter(x=>x.type==='choose').map(x=>[x.key,x.answers]))
-Object.assign(choices,{stay:['Bajar al andén','Quedarse o agotar el tiempo'],pose:['En el suelo','A medio llegar','En su sitio'],maryLine:['Papel I','Papel II','Papel III','Papel IV','Papel V'],timedOut:['Decide a tiempo','Se agota el reloj']})
+Object.assign(choices,{termo:['Si habló con la señora del termo en Zúrich','Si no habló con ella'],stay:['Bajar al andén','Quedarse o agotar el tiempo'],pose:['En el suelo','A medio llegar','En su sitio'],maryLine:['Papel I','Papel II','Papel III','Papel IV','Papel V'],timedOut:['Decide a tiempo','Se agota el reloj']})
 function variants(fn){
   let key
   fn(new Proxy({},{get:(_,k)=>{key??=k;return 0}}))
@@ -58,6 +58,10 @@ const actions={
  tears:'Taller desenfocado durante 3 s. «Cecilia se tapa la cara. Llora. Nadie le dice que no llore.»',
  sendnote:'Abuelita ❤️ · Nota de voz 13 · 0:35 · «Abuelita: aquí está el luego.». Pulsar «Enviar». El recibo y la respuesta pertenecen a los turnos siguientes.',
  farewell:'Sainte-Lyre · 25 de diciembre · 00:20. Plano de despedida, viento al 32 % del nivel de referencia y botón «Epílogo →». Duración máxima de '+glassLength+' s.',
+ sky:'Pantalla completa, sin texto ni botones.',
+ dawn:'08:15, en el banco. Nadie habla y no hay nada que pulsar durante 38 s. Plano muy abierto: Cecilia, pequeña, con la gorra de Odenht. El valle es un mar de nubes. El sol toca primero el pico más alto y baja por las laderas. Un tren diminuto cruza el viaducto por encima de la niebla, con una luz verde en la cola. No hace ruido. Empieza «Un ratito más», un vals lento de voces, pads y cuerdas con sordina que se queda en bucle hasta las postales. Al alejarse el tren suenan las cuatro notas que eligió la jugadora. A los 30 s la luz le llega a la cara.',
+ linger:'Sin objetivo. «Quedarse un ratito más» o «Volver». Quedarse deja la pantalla limpia 20 s y vuelve a ofrecer las dos opciones, todas las veces que se quiera. Mateo y Cecilia siguen sentados, con sus tazas.',
+ look:'Video de hoy · «Sigue subiendo solo, también desde el bolsillo.» Pulsar «Guardar el móvil y mirar». La niebla cierra el balcón en 4 s y la escena siguiente empieza dentro de ella.',
  lights:'Elegir tres luces distintas para recibir la llamada. Después se pueden explorar las otras dos o esperar.',
  answer:'Videollamada entrante · Abuelita ❤️. Timbre cada 3 s. Desde el tercer timbre, «Ella siempre contesta». Pulsar «Contestar».',
  push:'Empujar la puerta. El hombro y el pestillo se mueven durante 1,25 s.',
@@ -69,6 +73,7 @@ if(cards.length!==6||pairs.length!==8)throw Error('Revisar postales o parejas')
 const credit=read('src/main.js').match(/function ending\(\)[\s\S]*?const text='([^']+)'/)[1]
 function action(x,p){
   const t=x.type
+  if(t==='sky')return actions.sky+' '+(x.shot==='out'?'La niebla vuelve a tapar el balcón en '+x.seconds+' s.':x.seconds+' s en tres planos. La niebla se abre detrás de Cecilia y Odenht, apoyadas en la baranda. Desde lejos, el tren iluminado cruza el viaducto bajo la luna y la sombra de los arcos cae sobre las nubes. De cerca, Cecilia mira el paisaje y Odenht mira a Cecilia. El borrador de la canción suena en notas sueltas.')
   if(actions[t])return actions[t]
   switch(t){
     case 'fx':return 'Orden interna, sin texto. '+Object.entries(x).slice(1).map(([k,v])=>code(k+'='+v)).join(' · ')
@@ -98,12 +103,13 @@ function action(x,p){
       'Gira, gira · '+fullLength+' s de música. Las cuatro notas de la última frase son las de la partida.',
       list(lyrics.map((v,i)=>i*phraseLength+' s · '+v+(i>=4?' — '+chorus[i-4]:''))),
       'A los '+draftLength+' s, en «tren», la canción se corta donde se cortaban las notas de voz. Se retiran la letra y los recuerdos. Queda el zumbido del trompo. A los 3 s aparece «¿Y luego, hijita?» sin voz.',
-      '«Mantén pulsado para seguir cantando». Mantener el botón, Espacio, Intro o ↑ durante 1,8 s. Soltar antes reinicia la barra. La canción continúa desde el corte. Se oyen doce campanadas, una cada 1,9 s.',
-      'Recuerdos antes y después del corte. Las fotos de la aurora ocupan los segundos 10, 12 y 14.',
+      'Con la pregunta se deshiela la ventana del taller. Detrás no está la calle: es el patio, a las seis de la tarde, con la ropa tendida, la cocina encendida, una radio y una niña de espaldas con un trompo.',
+      '«Mantén pulsado para seguir cantando». Mantener el botón, Espacio, Intro o ↑ durante 4,6 s (1,8 s sin 3D). Mientras tanto, la luz del patio cruza la mesa hasta las manos de Cecilia. Al soltar retrocede poco a poco. Cuando canta, vuelve la nieve. La canción continúa desde el corte. Se oyen doce campanadas, una cada 1,9 s.',
+      'Recuerdos antes y después del corte. Las fotos de la aurora ocupan los segundos 12 y 14. Entre el 10 y el 12 sigue la ventana.',
       list(seen.map(([who,v],i)=>who+' — '+(i===3?'Aquí estamos.':v))),
       'Mateo entra tarde y una octava por debajo. La foto se revela delante de la escena mientras Odenht todavía está con Cecilia. Cuando se retira la foto, quedan los tres a solas. En el último verso la voz y la figura de Odenht se desvanecen juntas. La silla queda vacía durante la resonancia. Solo en el taller acompañan a Cecilia las voces de Mateo y Odenht.'
     ].join('\n\n')
-    case 'postcards':return 'El amanecer se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.\n\n'+list(cards)
+    case 'postcards':return 'La mañana en el banco se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.\n\n'+list(cards)
     case 'platform':{
       const P=platformScript
       const talk=lines=>lines.map(l=>typeof l==='string'?'- '+dialogue(l):'- _Elegir_\n'+l.choose.map((c,i)=>'  - «'+c+'» → '+l.then[i].map(dialogue).join(' · ')).join('\n')).join('\n')
@@ -124,7 +130,7 @@ function action(x,p){
   }
 }
 const frame={guide:'Revisora',king:'Herr Baumann',singer:'Inés',author:'Mary',child:'Vale',man:'Estudiante',clerk:'Mamá de Vale'}
-const valleyNames={balcon:'El pestillo',papa:'Ventana azul',comunidad:'Casas',pasitos:'Cocina',montana:'Refugio',llorar:'Destello',abuela:'Videollamada',salida:'Salida'}
+const valleyNames={balcon:'El pestillo',papa:'Ventana azul',comunidad:'Casas',pasitos:'Cocina',montana:'Refugio',llorar:'Destello',abuela:'Videollamada',nubes:'El mar de nubes',salida:'Salida'}
 let count=0,branches=0
 function emit(part,i,p,sub){
   count++

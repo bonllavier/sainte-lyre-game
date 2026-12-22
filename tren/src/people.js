@@ -83,7 +83,7 @@ export function translucent(root,amount){
     m.material.opacity=amount
   })
 }
-export function person(parent,x,z,role){
+export function person(parent,x,z,role,{bag=true}={}){
   const king=role==='king',kid=role==='grandchild'
   const kind=king?'man':kid?'child':role
   const group=joint(parent,x,0,z)
@@ -128,7 +128,7 @@ export function person(parent,x,z,role){
     piece(body,section([[-.167,.108,.046],[-.034,.116,.049],[.004,.104,.037]]),0x673b28,-.173,0,.117)
     oval(body,gold,-.17,-.076,.166,.019,.015,.008)
   }
-  if(kind==='player'){
+  if(kind==='player'&&bag){
     // Oiled leather satchel, overlapping flap, straps and buckle hardware.
     const leather=0x67351e,edge=0x301b19
     piece(body,section([[-.022,.114,.06],[.002,.163,.094],[.31,.168,.097],[.376,.135,.077],[.39,.09,.055]],18),leather,0,.012,-.196)
@@ -190,9 +190,12 @@ export function person(parent,x,z,role){
     if(kind==='guide')finish(head.getObjectByName('cap'))
     if(kind==='player')finish(head.getObjectByName('beret'))
     finish(head)
-    headAssets.set(role,head.clone())
+    // Every copy shares the hair material, so they need the same live uniforms too.
+    headAssets.set(role,{node:head.clone(),hair:head.userData.hair})
   }else{
-    for(const child of headAssets.get(role).children)head.add(child.clone())
+    const {node,hair}=headAssets.get(role)
+    for(const child of node.children)head.add(child.clone())
+    if(hair)head.userData.hair=hair
   }
   if(king){
     const crown=joint(head,0,.217,0)

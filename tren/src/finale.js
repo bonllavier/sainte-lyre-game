@@ -4,6 +4,7 @@ import {lyrics,fullLength,draftLength,phraseLength,glassLength,presence} from '.
 import {epilogue,rainMelons} from './epilogue.js'
 import {flood} from './thendones.js'
 import {seen,grandmaMemory,chorus} from './story.js'
+import {morning} from './morning.js'
 
 export const sequence=['llegada','amigo','banco','calle','caja','end']
 export function timed(seconds,frame,end){
@@ -80,6 +81,17 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     }
     if(type==='farewell')shot='despedida'
     if(i>=dawn&&i<=at('postcards'))shot='amanecer'
+    const moon=cue('Cecilia|Sal al patio'),outside=cue('Sainte-Lyre · 08:15|')
+    if(scene&&type==='compose')setTimeout(()=>scene.warm('patio'),500)
+    // Nothing moves while she waits for the two blue ticks: the best moment to build the morning.
+    if(scene&&(i===send+2||type==='farewell'))setTimeout(()=>scene.warm('dawn'),i===send+2?250:2500)
+    if(i>=moon&&i<=moon+4&&scene){image(null);scene.roll('moon')}
+    else if(i>=outside&&i<=at('postcards')){
+      if(scene)image(null)
+      else{image('sainte-lyre');view.classList.add('morningLight')}
+      const film=morning({s,part,scene,story,add,audio,sound,next,stage:i-outside})
+      if(film)return film
+    }else
     image(shot)
     if(i===at('paper')-1)add(view,'div','Reservado · 12','reserved38')
     if(i===cue('Taller|Clavada encima')||i>=summer&&i<top)view.classList.add('pin')
@@ -218,6 +230,25 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     const caption=add(story,'div','','songLines'),quote=add(caption,'small'),lyric=add(caption,'p')
     play()
     let last=null,t=0,halted=false,resumed=false,waited=0,hold=null,fill,held=0,input=null
+    // Six in the evening behind the glass. It thaws with the question, the light crosses the
+    // room while she holds the note, and the snow comes back when she sings.
+    const holding=scene?4.6:1.8
+    let film=null,melt=0,after=0
+    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+    function patio(dt){
+      if(!film)return
+      if(resumed){
+        after+=dt
+        film.near=after<1.1;film.singing=true
+        film.melt=after<1.1?1:1-ease((after-1.1)/1.5)
+        film.k=after<1.1?1:Math.max(.2,1-ease((after-1.1)/1.2))
+        return
+      }
+      melt=ease((waited-2.6)/3)
+      film.k=held/holding
+      film.melt=melt*(.6+.4*ease(film.k*2.4))
+      film.near=film.k>.64
+    }
     const clear=()=>view.querySelectorAll('.memory').forEach(card=>card.remove())
     function begin(key){
       if(!hold||input!==null)return false
@@ -227,8 +258,6 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     function release(key){
       if(!hold||key!=null&&key!==input)return
       input=null
-      held=0
-      fill.style.transform='scaleX(0)'
     }
     function holdOn(){
       hold=add(caption,'button','','shutter holdSing')
@@ -243,13 +272,19 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
     }
     return {release,press:k=>[' ','Enter','ArrowUp'].includes(k)&&begin(k),tick(dt){
       if(halted&&!resumed){
-        waited+=dt
+        waited+=Math.min(dt,.1)
+        patio(dt)
         if(waited>=3&&!lyric.textContent)lyric.textContent='«¿Y luego, hijita?»'
-        if(waited>=4.8&&!hold)holdOn()
+        if(waited>=(film?6.4:4.8)&&!hold)holdOn()
+        if(hold&&input===null&&held){
+          // Letting go is not a mistake. The light walks back as slowly as it came.
+          held=Math.max(0,held-dt*1.2)
+          fill.style.transform='scaleX('+held/holding+')'
+        }
         if(input!==null){
-          held+=dt
-          fill.style.transform='scaleX('+Math.min(1,held/1.8)+')'
-          if(held>=1.8){
+          held+=Math.min(dt,.1)
+          fill.style.transform='scaleX('+Math.min(1,held/holding)+')'
+          if(held>=holding){
             resumed=true
             hold.remove();hold=null
             caption.classList.remove('halted')
@@ -260,6 +295,7 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
         }
         return
       }
+      if(resumed)patio(Math.min(dt,.1))
       if(!ready)return
       t=Math.max(t,elapsed?.()??t+dt)
       if(!halted&&t>=draftLength){
@@ -268,9 +304,17 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
         clear()
         quote.textContent=lyric.textContent=''
         caption.classList.add('halted')
+        if(scene){
+          image(null)
+          film=scene.roll('patio')
+          document.getElementById('ride').classList.add('wordless')
+          Object.assign(film,{k:0,melt:0,near:false,singing:false})
+        }
         return
       }
       const verse=Math.floor(t/phraseLength)
+      // The next phrase belongs to the room again: three of them round the stove.
+      if(film&&t>=3*phraseLength){film=null;scene.film=null;image('canto');document.getElementById('ride').classList.remove('wordless')}
       const k=verse<4?Math.floor(2*t/phraseLength)-1:verse+3
       if(verse>=7){
         empty.style.opacity=1
@@ -293,7 +337,7 @@ export function direction({s,p,part,story,scene,add,audio,sound,base,background,
         return
       }
       const src=memories[k]
-      if(!src)return
+      if(!src||film)return
       const card=add(view,'div','','memory')
       if(src==='chat'){
         add(card,'b','Thendones')

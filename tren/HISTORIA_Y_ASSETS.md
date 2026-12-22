@@ -71,6 +71,7 @@
 | pasitos y montana | La cocina pide empujar la puerta. El refugio cambia la perspectiva sobre la montaña. Si se omite la cocina se ajustan las frases de salida sobre la puerta y el gimnasio. |
 | llorar | Grito, caída y recogida del teléfono, pañuelo, pérdida de conexión y reintento. El estado fija la subida en 61 %. |
 | abuela | Comienza tras tres luces. Un solo retrato de `src/abuelita.webp` se desplaza en el marco del móvil. Un lienzo de 34 × 34 simula la baja señal en los turnos 11 y 12. Desde el 13 se congela hasta el corte. Si Papá no recibió la contraseña, el turno 11 usa «Tu papá sigue delante de tu computadora. Dice que te la está cuidando» y el clip alternativo. |
+| nubes | Empieza en el balcón: la niebla sube con cada línea (`fog` en [balcony3d.js](src/balcony3d.js)) y tapa las luces. «Guardar el móvil y mirar» cierra la niebla en 4 s; el mismo banco de niebla abre el paisaje. 34 s de [cloudSea.js](src/cloudSea.js) sin texto, con cortes a los 12,5 y 24,5 s: detrás de las dos, el tren sobre el viaducto y las dos de frente. Después, la ladera entera con el túnel, la vía y la cuarta parada (`back`), y un acercamiento lento a las hermanas y la linterna (`halt`). Cecilia nombra a la señora del termo solo si habló con ella en el andén. Un velo de niebla de 3,6 s devuelve al balcón, donde se despeja antes del mapa de luces. Sin WebGL se ve `valle.webp` y la toma dura 6 s. |
 | salida | Después de la llamada se puede esperar o visitar las luces restantes. La estrella, los golpes, Vale en el vidrio y el pestillo conducen al 100 % y a una visualización. La respuesta final de Papá depende de la contraseña. |
 
 Sin WebGL se alternan `interior.webp`, `valle.webp` y `cristal-vale.webp`. El mapa se puede recorrer con los botones. Una partida real vuelve al bloque guardado. F8 entra al inicio del balcón.
@@ -118,11 +119,14 @@ En F8, «Caminar al banco» inicia el recorrido de Mateo, «El banco» muestra e
 | caja 49–61 | Dieciséis mensajes y lluvia de sandías. Los recuerdos de partidas se cuentan sin cifras. El farol pasa a verde en 56. Entre 59 y 61 se vuelve al cajón para el trompo. |
 | caja 62–71 | El lanzamiento inicia el zumbido. La manga se atenúa desde 63. Tras la promesa, Cecilia recuerda el túnel y cierra los ojos. Se eligen el camino y las cuatro notas. |
 | caja 72 | Comienza `canto`. Ver la hoja musical. El reloj de Sainte-Lyre marca las doce. |
+| caja 72, corte | A los diez segundos la imagen pasa a la ventana de [patio.js](src/patio.js). Se deshiela con «¿Y luego, hijita?» a los 3 s y el botón sale a los 6,4 s. Hay que sostenerlo 4,6 s; soltarlo hace retroceder la luz poco a poco, sin castigo. Al retomar la canción vuelve la nieve y en el cuarto verso regresa `canto`. |
 | caja 73–90 | `silla-vacia` durante la pausa y la pregunta inconclusa. Cecilia ve la silla vacía en 75. Tarjeta en 76 y carta en 77. La foto `revelado` vuelve en 86–87 al mencionar la cámara del papá de Mateo. |
 | caja 91–101 | Dos notas de silbato. En `gorra` se ve la primera risa. El farol se vuelve verde y Cecilia le recuerda los coros a Mateo. En 99 vuelve el taller. |
 | caja 102–107 | Envío de la nota 13. Recibo de 0:35, espera de 4 s y doble marca azul al tercer segundo. Aviso, respuesta grabada de 0:05 y felicitación. |
-| caja 108–120 | `despedida` a las 00:20. Se puede saltar a `amanecer`, las 06:00 en Suiza y medianoche en Lima. Mateo duerme con la flauta. En 112 la abuelita canta la nota 13 en la narración. En 113, «Ya llegué, abuelita». |
-| caja 121–122 | El amanecer permanece 1,6 s sin texto. Fundido a oscuro en 1,6 s y entrada de la primera postal con la música en otros 1,6 s. Seis postales de `recuerdos/0` a `recuerdos/5`, 6 s por imagen o avance manual. La cuarta muestra a Mateo adulto practicando con la flauta. La quinta admite la escena 3D de espera. En la sexta, Cecilia juega en Twitch desde su cuarto en Lima y su papá responde en el chat. Después, nieve, carta y tablón. |
+| caja 108–125 | `despedida` a las 00:20. Se puede saltar a `amanecer`, las 06:00 en Suiza y medianoche en Lima. Mateo duerme con la flauta. En 112 la abuelita canta la nota 13 en la narración. En 113, «Ya llegué, abuelita». |
+| caja 115–119 | «Sal al patio, abuelita.» Plano `moon` de [patio.js](src/patio.js): la luna en el teléfono y la misma en la ventana. Sin 3D se mantiene `amanecer`. |
+| caja 126–135 | 08:15, [daybreak.js](src/daybreak.js) dirigido por [morning.js](src/morning.js). Huellas de dos, 38 s sin texto con el tren que se aleja y las cuatro notas elegidas desde el segundo 20, primer plano a los 30 s, Mateo con dos tazas y «Quedarse un ratito más», que vuelve a preguntar cada 20 s. Las huellas van solo con viento; «Un ratito más» entra con el amanecer desde su primer compás, sigue en bucle y se apaga en 3 s al llegar las postales. Sin 3D se usa `sainte-lyre` aclarado con la clase `morningLight`. |
+| caja 136–137 | El banco permanece 1,6 s sin texto. Fundido a oscuro en 1,6 s y entrada de la primera postal con la música en otros 1,6 s. Seis postales de `recuerdos/0` a `recuerdos/5`, 6 s por imagen o avance manual. La cuarta muestra a Mateo adulto practicando con la flauta. La quinta admite la escena 3D de espera. En la sexta, Cecilia juega en Twitch desde su cuarto en Lima y su papá responde en el chat. Después, nieve, carta y tablón. |
 | end | `sainte-lyre`. Volver a escuchar o exportar la canción, abrir «Para un día difícil», descargar fotos o regresar a portada. |
 
 ### Música, ritmo y voces
@@ -143,7 +147,7 @@ En F8, «Caminar al banco» inicia el recorrido de Mateo, «El banco» muestra e
 
 Solo `audio.song('finale')` suma las voces de Mateo y Odenht a la de Cecilia. Las pruebas, la repetición de la canción y ambas exportaciones mantienen la mezcla original.
 
-**Pistas.** [ost.js](src/ost.js) gestiona las posiciones de reproducción y el tema de portada. `viaducto` abre el regalo, `anden` acompaña Zúrich y el primer coche, `gira` el comedor, `hielo` el túnel, `martes` a Mary y los mensajes, `foto` el salón, `puente` el mirador, `vuelta` la llegada y Mateo, `llegada` el banco. El menú ofrece también `zumbayllu` y `para-cantar`. La interpretación personalizada utiliza las notas de la partida. [cylinder.js](src/cylinder.js) contiene la descarga WAV. Los materiales de composición están en [score](score/).
+**Pistas.** [ost.js](src/ost.js) gestiona las posiciones de reproducción y el tema de portada. `viaducto` abre el regalo, `anden` acompaña Zúrich y el primer coche, `gira` el comedor, `hielo` el túnel, `martes` a Mary y los mensajes, `foto` el salón, `puente` el mirador, `vuelta` la llegada y Mateo, `llegada` el banco, `ratito` la mañana de las 08:15. El menú ofrece también `zumbayllu` y `para-cantar`. La interpretación personalizada utiliza las notas de la partida. [cylinder.js](src/cylinder.js) contiene la descarga WAV. Los materiales de composición están en [score](score/).
 
 **Mezcla.** El viento del prólogo usa factores 0,45 y 0,12 durante la nota. El balcón usa un factor de 0,70 para el viento. Durante la llamada aplica 0,38 al viento y 0,32 a la música. En la decisión del coche 03 la pista baja 1,5 semitonos mediante velocidad de reproducción y regresa gradualmente. Las tomas incompletas duran 10 s. Los interludios `sapins`, `legend` y `quai` acompañan las despedidas, la leyenda y la caminata al banco. Las postales usan `glass` y los créditos `credits`.
 
@@ -153,9 +157,13 @@ Solo `audio.song('finale')` suma las voces de Mateo y Odenht a la de Cecilia. La
 
 ## Guardado, pruebas y mantenimiento
 
-La clave normal es `sainte-lyre-1`. El estado usa versión 3 y revisión 43. La revisión 43 lleva las partidas que estaban en el antiguo andén cinematográfico al andén jugable y corrige los índices del prólogo. La revisión 42 ajusta las partidas del taller tras retirar el plano del cristal empañado. Los bloques de migración anteriores a 35, 38, 39, 41 y 43 reconstruyen posiciones y ajustan índices. `chapter`, `stop`, `active`, `line` y `done` describen el recorrido. `photos`, `aurora`, `notes` y `path` alimentan los recuerdos y la melodía. `stay`, `remaining` y `timedOut` pertenecen al reloj. `valley` y `lights` mantienen el balcón. Los ajustes globales de portada y murmullos tienen sus propias claves.
+La clave normal es `sainte-lyre-1`. El estado usa versión 3 y revisión 46. La revisión 46 resta una línea a las partidas del taller guardadas después de los mensajes de Papá. La revisión 45 devuelve al principio de `nubes` las partidas guardadas dentro de esa escena. La revisión 44 recoloca las partidas del taller guardadas después de «Ya llegué, abuelita». La revisión 43 lleva las partidas que estaban en el antiguo andén cinematográfico al andén jugable y corrige los índices del prólogo. La revisión 42 ajusta las partidas del taller tras retirar el plano del cristal empañado. Los bloques de migración anteriores a 35, 38, 39, 41 y 43 reconstruyen posiciones y ajustan índices. `chapter`, `stop`, `active`, `line` y `done` describen el recorrido. `photos`, `aurora`, `notes` y `path` alimentan los recuerdos y la melodía. `stay`, `remaining` y `timedOut` pertenecen al reloj. `valley` y `lights` mantienen el balcón. Los ajustes globales de portada y murmullos tienen sus propias claves.
 
 En [debug.js](src/debug.js) y [debug.css](src/debug.css), F8 permite cambiar de escena y momento. «Explorar los vagones» abre el primer tramo de cualquiera de los cuatro coches antes de elegir una acción. La ruta incluye prólogo, interrupciones, balcón y dedicatoria. Cada salto prepara un estado temporal con los lugares anteriores marcados. Usa datos guardados disponibles y valores de ejemplo. El guardado principal se inhibe durante las pruebas. El selector prepara condiciones generales y no reproduce todas las acciones pasadas. Para revisar una variante concreta, entra antes de la elección y juega hasta su consecuencia.
+
+El navegador no vuelve a pedir un módulo que falló una vez. Si se pierde la petición de una parte 3D, `recovered` en [main.js](src/main.js) recarga la página como mucho dos veces seguidas y conserva la partida. Si el fallo continúa, el juego sigue con las ilustraciones.
+
+En el andén, si dos personas y una pared encierran a Cecilia, tras 0,7 s de intentarlo los viajeros dejan de chocar con ella hasta que sale ([platformWalk.js](src/platformWalk.js), `yielding`).
 
 ### Comprobaciones antes de entregar
 
@@ -450,6 +458,10 @@ Seamless frost texture on window glass, feathery ice crystals growing from the e
 | Salas 3D, luces, aurora (shader), personajes colocados | `src/scene.js` |
 | Construcción del vagón y del mirador | `src/coach.js` |
 | Objetos de detalle (zumbayllu, piano, escarcha, placa del 12) | `src/details.js` |
+| Mar de nubes y paisaje compartido | `src/cloudSea.js`, `src/highCountry.js` |
+| Patio de Lima y la misma luna | `src/patio.js` |
+| Mañana en el banco | `src/daybreak.js`, `src/morning.js` |
+| Luz HDR, resplandor y viñeta de esas escenas | `src/lens.js` |
 | Personajes procedurales actuales | `src/people.js` |
 | Texturas procedurales actuales | `src/materials.js` |
 | Música y reparto por escena | `score/ARMONIA.md` |

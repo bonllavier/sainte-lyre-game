@@ -24,7 +24,7 @@ const world=$('world'),story=$('story'),menu=$('menu')
 const key='sainte-lyre-1'
 const localPreview=import.meta.env.DEV || ['127.0.0.1','localhost','[::1]'].includes(location.hostname)
 const debugging=localPreview && new URLSearchParams(location.search).get('debug')==='1'
-const initial=()=>({version:3,revision:43,lights:[],chapter:0,stop:0,done:[],photos:{},aurora:[],active:'intro',line:0,music:.61,sound:true,notes:[],low:false})
+const initial=()=>({version:3,revision:46,lights:[],chapter:0,stop:0,done:[],photos:{},aurora:[],active:'intro',line:0,music:.61,sound:true,notes:[],low:false})
 const places=Object.fromEntries(rooms.flatMap(c=>[...(c.arrive?[c.arrive]:[]),...c.stops.flat()]).map(p=>[p.id,p]))
 Object.assign(places,{papa:dadScene,paneton:mystery,balcon:{id:'balcon',name:'Las luces del valle',entry:log,lines:[{type:'balcon'}]}})
 places.intro={lines:prologue,id:'intro'}
@@ -92,6 +92,33 @@ if(s.revision<43){
     else if(s.line>=2)s.line=3
   }
   s.revision=43
+}
+const beforeMoon=s.revision<44
+if(s.revision<44){
+  // The moon over both houses, the goodbye on the phone and the morning on the bench.
+  if(s.active==='caja'){
+    const at=text=>places.caja.lines.findIndex(l=>typeof l==='string'&&l.startsWith(text))
+    const moon=at('Cecilia|Sal al patio'),out=at('Sainte-Lyre · 08:15|')
+    const old=s.line
+    if(old>=moon)s.line+=5
+    if(old>=moon+1)s.line+=1
+    if(old>=moon+5)s.line=out
+    if(old>=moon+6)s.line=places.caja.lines.length-(moon+8-old)
+  }
+  s.revision=44
+}
+if(s.revision<45){
+  // The cloud sea now starts on the balcony, before the fog closes.
+  if(s.valley?.id==='nubes')s.valley.i=0
+  s.revision=45
+}
+if(s.revision<46){
+  // The message about the top and the thought after it became one line.
+  if(!beforeMoon&&s.active==='caja'){
+    const moon=places.caja.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Cecilia|Sal al patio'))
+    if(s.line>=moon+8)s.line--
+  }
+  s.revision=46
 }
 function save(){
   if(debugging)return
@@ -409,7 +436,7 @@ function resetInput(deciding=false){
   skyKeys?.release()
   skyKeys=null
   game?.dispose?.()
-  $('ride').classList.remove('platformReveal')
+  $('ride').classList.remove('platformReveal','wordless')
   $('ride').classList.toggle('deciding',deciding)
   audio?.music.decision(deciding)
   audio?.dialogue.stop()
@@ -540,7 +567,8 @@ function line(){
   if(village()||part.type==='walkFilm'){
     if(p.id==='caja'&&s.line>=p.lines.findIndex(x=>x.type==='complete')){
       const dawn=p.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Taller · 06:00|'))
-      const time=part.type==='farewell'?'00:20':dawn>=0&&s.line>=dawn?'06:00':'00:00'
+      const outside=p.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Sainte-Lyre · 08:15|'))
+      const time=part.type==='farewell'?'00:20':s.line>=outside?'08:15':dawn>=0&&s.line>=dawn?'06:00':'00:00'
       $('phase').textContent=part.type==='postcards'?'Epílogo':part.type==='thanks'?'Sainte-Lyre':time+'  ·  Sainte-Lyre'+lima(time)
     }
     game=direction({s,p,part,story,scene,add,audio,sound,base,background,next})
@@ -862,6 +890,22 @@ function home(){
   theme.start()
   coverButtons()
 }
+// A browser never asks again for a module that failed once, so one dropped request would
+// leave the whole trip without 3D. Load the page again instead, at most twice in a row.
+const retryKey='lyre-retry'
+async function recovered(error,boarding=false){
+  if(!/import(ed|ing)|loading dynamically|preload/i.test(error?.message||''))return false
+  try{
+    const tries=Number(sessionStorage.getItem(retryKey)?.split('|')[0])||0
+    if(tries>=2)return false
+    // Without a connection a reload would only lose the page.
+    const answer=await fetch(location.href,{method:'HEAD',cache:'no-store',signal:AbortSignal.timeout(4000)})
+    if(!answer.ok)return false
+    sessionStorage.setItem(retryKey,tries+1+(boarding?'|cover':''))
+  }catch{return false}
+  location.reload()
+  return true
+}
 let waitingForDeparture=!debugging
 
 function scheduleDeparture(){
@@ -1021,7 +1065,11 @@ $('board').onclick=async()=>{
       const {createScene}=await import('./scene.js')
       scene=createScene(document.querySelector('#ride canvas'))
       scene.quality(s.low)
-    }catch(err){console.warn('Vista ilustrada',err);$('ride').classList.add('flat')}
+      try{sessionStorage.removeItem(retryKey)}catch{}
+    }catch(err){
+      if(await recovered(err,true))return
+      console.warn('Vista ilustrada',err);$('ride').classList.add('flat')
+    }
   }
   running=true;redraw();$('board').disabled=false
 }
@@ -1125,7 +1173,18 @@ requestAnimationFrame(frame)
 // The original painted cover stays visible until the first complete frame.
 import('./cover.js').then(({mountCover})=>mountCover($('cover'))).catch(error=>{
   console.warn('Portada ilustrada',error)
+  // Only while the envelope is closed. Later on, boarding takes care of it.
+  if($('gift')&&!$('gift').classList.contains('unsealed'))recovered(error)
 })
+// She had already opened the envelope before the page had to load again.
+try{
+  const again=sessionStorage.getItem(retryKey)
+  if(again?.endsWith('|cover')){
+    sessionStorage.setItem(retryKey,again.split('|')[0])
+    $('gift')?.remove()
+    $('cover').inert=false
+  }
+}catch{}
 
 // Read-only probe for automated playthroughs on a local server. Never on the published site.
 if(localPreview)globalThis.__qa={get s(){return s},places,get running(){return running},get boarding(){return !!boarding},get passage(){return !!passage},get scene(){return scene}}

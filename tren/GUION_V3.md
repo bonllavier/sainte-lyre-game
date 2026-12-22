@@ -1,5 +1,35 @@
 # El tren de Sainte-Lyre · Guion v3
 
+## 25. Revisión 4.2 · El mar de nubes, el patio y la mañana que faltaba
+
+**22 de diciembre de 2026 · Implementada.** Esta sección manda sobre las anteriores donde no coincidan. El texto exacto está en `src/story.js` y `src/valleyStory.js`; después de cambiarlo hay que ejecutar `node tools/guion.mjs`.
+
+Las tres escenas comparten una idea: **el momento importante no se explica, se mira**. Tienen pocas palabras, silencio y una luz que cambia sola. No hay ningún objetivo en pantalla mientras duran.
+
+| Escena | Dónde | Qué pasa | Qué recoge |
+|---|---|---|---|
+| **El mar de nubes** | Balcón, justo después de la llamada de Abuelita (bloque `nubes`) | La niebla sube y tapa el valle. La revisora explica adónde va la vía y Cecilia guarda el móvil para mirar. El tren sale por encima y cruza un viaducto con luna: 34 s sin texto. Cecilia piensa en enseñarle esa luna a su abuelita. Luego, en la ladera por la que han subido, dos personas se abrazan en la cuarta parada junto a una linterna. | El «se ve todo negro» de la llamada, que se resuelve a las 06:00 con «¿La ves?». La señora del termo del andén: su hermana la espera cada año con una linterna aunque ya haya farolas. Si Cecilia habló con ella, la reconoce. |
+| **El patio a las seis** | Taller, silencio de los diez segundos en `complete` | La ventana del taller se deshiela con «¿Y luego, hijita?» y deja ver un patio de Lima a las seis de la tarde: ropa tendida, buganvilla, una radio, la cocina encendida y una niña de espaldas mirando bailar un trompo. La luz avanza mientras Cecilia sostiene la nota. | El trompo, el «¿Y luego?» y las seis horas de diferencia. |
+| **La misma luna** | Taller, 06:00, después de «Ya llegué, abuelita» | «Sal al patio, abuelita. ¿La ves?» La misma luna en el teléfono y en la ventana. «Yo también.» | La videollamada del balcón. |
+| **La mañana que faltaba** | Banco, 08:15, antes de las postales | Huellas de dos en la nieve, 38 s de amanecer sin texto, el tren nocturno que se aleja con una luz verde y las cuatro notas elegidas. Mateo llega con dos tazas. «Quedarse un ratito más» no tiene límite. | «¿Y te hizo bien?», las dos tazas, el farol verde, la placa del banco. |
+
+**Reglas de estas escenas**
+
+1. **El patio está siempre habitado.** Se nota gente en casa (la cocina encendida, el vapor, la radio) y la niña no está sola. No añadir sillas vacías ni nada que se lea como una ausencia.
+2. No se dibuja a la abuelita ni al papá en 3D. No se les pone nombre.
+3. En la nieve hay huellas de dos. Es la única mención a que Odenht ya no está, y Cecilia la dice sin pena.
+4. La mañana tiene música propia, «Un ratito más» ([partitura](score/ARMONIA.md)): sin piano ni guitarra, y las cuatro notas de Odenht por fin llegan al Re. No entra hasta que amanece.
+5. Durante los planos sin texto el menú se atenúa y vuelve al acercar el ratón o el foco.
+
+6. **El mar de nubes nunca entra por sorpresa.** Se anuncia, se explica y empieza cuando la jugadora pulsa «Guardar el móvil y mirar». La niebla del balcón es la misma que abre y cierra el paisaje, sin ningún corte.
+7. **La cuarta parada está en la ladera, no en una cumbre.** Se ven el túnel, la vía sobre su muro y la montaña a la que llega el viaducto. El tren ha dado la vuelta a esa montaña para subir; por eso la ven otra vez, y desde arriba.
+
+**Un recorte.** En [la leyenda](GUION_JUGABLE.md) desaparece «Es la persona en la que te convertirías», y también su traducción al alemán y la frase del cuaderno. El jugador ya lo sabe; el banco lo confirma mejor.
+
+**La familia no vive nada mágico.** Lo fantástico pertenece a Odenht y termina con ella. Se retiró un mensaje de Papá sobre un trompo que sonaba solo en el patio: repetía el momento de la nota 13 y restaba fuerza a su confesión. Ahora cuelgan la videollamada («Se despiden tres veces antes de colgar») y al minuto llega «Hija, una confesión de Navidad».
+
+**Tratamiento.** Herr Baumann habla siempre de «usted» a Cecilia, también en la leyenda. El cuaderno está siempre en primera persona.
+
 ## 24. Revisión 4.1 · Con mimo: quién es Cecilia por dentro
 
 **17 de diciembre de 2026 · Revisión 4.1 implementada.** Esta sección manda sobre la 23 donde no coincidan. Todos los cambios indican la escena, la línea de anclaje que ya existe en `src/story.js` (o en `thendones.js`) y el texto exacto. Después de implementarlos, regenerar [GUION_JUGABLE.md](GUION_JUGABLE.md) con `node tools/guion.mjs`. **No editar GUION_JUGABLE.md a mano**: es una transcripción del código.

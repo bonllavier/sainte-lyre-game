@@ -1,5 +1,6 @@
 import {firs,textureView,skyPanel} from './railwayArt.js'
 import * as T from 'three'
+import {grain,fogBank,fogTint,fogClock} from './highCountry.js'
 import {coach,length} from './coach.js'
 import {person,translucent} from './people.js'
 import {halo} from './materials.js'
@@ -258,6 +259,37 @@ export function makeBalcony(){
   snow.setAttribute('position',new T.BufferAttribute(dots,3))
   const flakes=new T.Points(snow,new T.PointsMaterial({size:.023,color:0xdcf4ff,opacity:.83,transparent:true,depthWrite:false}))
   flakes.frustumCulled=false;world.add(flakes)
+  // Fog. `rise` climbs from the valley floor and puts the lights out from the bottom up. It
+  // stays outside the rail. `shut` is the bank that finally closes over the lens.
+  const fogUniforms={grain:{value:grain()},rise:{value:0},shut:{value:0},clock:{value:0},shift:{value:0},wide:{value:1},tint:{value:new T.Color(fogTint)}}
+  const fogEnd=`
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`
+  const rising=mesh(world,new T.PlaneGeometry(64,30),new T.ShaderMaterial({uniforms:fogUniforms,transparent:true,depthWrite:false,
+    vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`varying vec2 vP;uniform sampler2D grain;uniform float rise,clock,shift;uniform vec3 tint;
+      void main(){
+        vec2 p=vP+vec2(-shift,0.);
+        float broad=texture2D(grain,p*vec2(.011,.02)+vec2(0.,-clock*.004)).r;
+        float puff=texture2D(grain,p*vec2(.034,.055)+vec2(0.,-clock*.011)).g;
+        float fine=texture2D(grain,p*.13+vec2(0.,-clock*.02)).g;
+        float height=vP.y+7.-rise*17.-broad*5.-puff*3.4;
+        float a=smoothstep(3.2,-2.6,height)*smoothstep(0.,.14,rise);
+        a=clamp(a*(.8+.35*puff)+.12*fine*a,0.,1.)*(.93+.07*rise);
+        vec3 c=tint*mix(.2,.46,smoothstep(-9.,2.,height))*(.72+.4*puff+.2*fine);
+        gl_FragColor=vec4(c,a);`+fogEnd}),0,1.5,-4.6)
+  const closing=mesh(world,new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:fogUniforms,transparent:true,depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`varying vec2 vUv;uniform sampler2D grain;uniform float shut,clock;uniform vec3 tint;${fogBank}
+      void main(){
+        // bank() blends towards the fog; asked for black and white, it gives its own mask.
+        float a=bank(vec3(0.),vUv,shut,clock,vec3(1.)).r;
+        vec3 full=bank(vec3(0.),vUv,1.,clock,tint);
+        float n=full.b/tint.b;
+        gl_FragColor=vec4(full,clamp(a/max(n,.01),0.,1.));`+fogEnd}),0,0,0)
+  closing.frustumCulled=false;closing.renderOrder=20;rising.renderOrder=10
+  let rise=0,shut=0
   const aim=new T.Vector3(),marker=new T.Vector3()
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   let time=0,doorTime=0,force=0,distance=0
@@ -341,6 +373,14 @@ export function makeBalcony(){
       b.style.left=T.MathUtils.clamp(50+marker.x*50,10,90)+'%'
       b.style.top=T.MathUtils.clamp(50-marker.y*50,26,60)+'%'
     }
+    // It gathers slowly and never jumps, except on the way back, when it starts closed.
+    if(state.parting&&!state.met){state.met=true;rise=1;shut=1}
+    const goal=state.fog||0
+    rise=reduced?goal:rise+T.MathUtils.clamp(goal-rise,-dt/5.5,dt/13)
+    shut=T.MathUtils.clamp(shut+(state.closing?dt/3.6:-dt/4.2),0,1)
+    fogUniforms.rise.value=rise;fogUniforms.shut.value=shut*shut*(3-2*shut)
+    fogUniforms.clock.value=fogClock();fogUniforms.shift.value=distance*.12%800
+    rising.visible=rise>.001;closing.visible=shut>0
     renderer.render(world,camera)
   }
 }

@@ -2,7 +2,7 @@
 
 [Guion de diseño](GUION_V3.md) · [Dirección y continuidad](HISTORIA_Y_ASSETS.md) · [Abrir panel local](http://127.0.0.1:8261/?debug=1)
 
-40 accesos · 648 turnos principales · 141 turnos del balcón · 24 turnos condicionales del guion principal
+40 accesos · 663 turnos principales · 164 turnos del balcón · 24 turnos condicionales del guion principal
 
 **Contiene la revelación y las soluciones.** Para leer la historia sigue los números en negrita. Cada grupo de variantes se lee por separado. La lista sigue el orden del selector de pruebas. Durante la exploración puedes elegir otro orden si se cumplen los requisitos.
 
@@ -54,7 +54,7 @@ Documento generado con `node tools/guion.mjs`. Para corregir el texto edita las 
 | Sainte-Lyre | [Mateo](#esc-amigo) | Secuencia automática | 26 |
 | Sainte-Lyre | [El banco](#esc-banco) | Secuencia automática | 67 |
 | Sainte-Lyre | [Camino al taller](#esc-calle) | Secuencia automática | 1 |
-| Sainte-Lyre | [La caja de música](#esc-caja) | Secuencia automática | 122 |
+| Sainte-Lyre | [La caja de música](#esc-caja) | Secuencia automática | 137 |
 | Sainte-Lyre | [Dedicatoria](#esc-end) | Después de los créditos | Pantalla |
 
 <a id="esc-intro"></a>
@@ -1253,6 +1253,60 @@ _Si Papá sigue sin contraseña_ — Tu papá sigue delante de tu computadora. D
 
 **Reflexión** — Hay voces que no se dejan para después.
 
+### El mar de nubes · `valley.nubes`
+
+**01** `cue` · `fog` · El tren entra en una curva muy larga y empieza a subir. Desde el fondo del valle sube también la niebla, y va tapando las luces una a una.
+
+**02** **Cecilia** — Pronto no se va a ver ni una luz. Si mi abuelita vuelve a llamar, ni me encuentra.
+
+**03** **Revisora** — Por poco tiempo. La vía da una vuelta entera a la montaña para ganar altura. Arriba hay un viaducto, y la niebla no llega tan alto.
+
+**04** **Cecilia** — ¿Y qué se ve desde el viaducto?
+
+**05** **Revisora** — Las nubes, desde arriba. Y la cuarta parada, otra vez, al otro lado de la curva.
+
+**06** `reply` · `termo`
+
+- Si habló con la señora del termo en Zúrich → **Cecilia** — En Zúrich le prometí a una señora que miraría el valle entero. Y llevo media noche mirando una barra.
+- Si no habló con ella → **Cecilia** — Y yo llevo media noche mirando una barra.
+
+**07** `look` · Video de hoy · «Sigue subiendo solo, también desde el bolsillo.» Pulsar «Guardar el móvil y mirar». La niebla cierra el balcón en 4 s y la escena siguiente empieza dentro de ella.
+
+**08** `sky` · Pantalla completa, sin texto ni botones. 34 s en tres planos. La niebla se abre detrás de Cecilia y Odenht, apoyadas en la baranda. Desde lejos, el tren iluminado cruza el viaducto bajo la luna y la sombra de los arcos cae sobre las nubes. De cerca, Cecilia mira el paisaje y Odenht mira a Cecilia. El borrador de la canción suena en notas sueltas.
+
+**09** **Cecilia** — Mi abuelita me preguntó dónde estaba y solo vio negro. Nos faltaron cinco minutos.
+
+**10** **Revisora** — La luna va hacia allá. Llegará en unas horas.
+
+**11** **Cecilia** — Entonces esta misma noche se la enseño.
+
+**12** **Revisora** — (señala hacia atrás con el farol) Mire. Por esa ladera hemos subido.
+
+**13** **Valle** — Abajo, la vía sale de un túnel y pasa por la cuarta parada. En el andén quedan dos personas, abrazadas junto a una linterna.
+
+**14** `reply` · `termo`
+
+- Si habló con la señora del termo en Zúrich → **Cecilia** — La señora del termo. Su hermana sí estaba.
+- Si no habló con ella → **Cecilia** — Siguen abrazadas. Con este frío.
+
+**15** **Revisora** — En esa parada hay farolas desde hace años. La linterna la trae igual.
+
+**16** **Cecilia** — ¿Cuántas veces ha visto esto?
+
+**17** **Revisora** — Pasar por aquí, todas las Nochebuenas. Mirarlo, esta.
+
+**18** `pause` · Silencio visual de 2 s.
+
+**19** **Revisora** — Tantos años en este tren, y siempre iba mirando el reloj.
+
+**20** `pause` · Silencio visual de 3 s.
+
+**21** **Cecilia** — Pues hoy no hay prisa. Seguimos encerradas.
+
+**22** `sky` · Pantalla completa, sin texto ni botones. La niebla vuelve a tapar el balcón en 3.6 s.
+
+**23** `cue` · `clear` · El viaducto queda atrás. El tren cruza otra vez la niebla y, poco a poco, vuelven las luces del valle.
+
 ### Salida · `valley.salida`
 
 **01** `cue` · `star` · Las nubes se abren sobre la cresta. Aparece una sola estrella, muy blanca, por encima de todo.
@@ -1702,7 +1756,7 @@ Secuencia automática · El último tramo · Requiere [despedidas](#esc-despedid
 
 **06** **Señor de la corona** — En Sainte-Lyre se cuenta que viene de una Navidad que todavía no ha pasado. Acompaña a quien está a punto de bajarse antes de tiempo.  [In Sainte-Lyre erzählt man, dass sie aus einer Weihnacht kommt, die noch nicht war. Sie begleitet den, der zu früh aussteigen will.]
 
-**07** **Señor de la corona** — Tiene su misma cara, con más años. Es la persona en la que te convertirías. No viene a asustarte. Viene a darte la mano.  [Sie hat dasselbe Gesicht, nur älter. Sie ist der Mensch, der Sie würden. Sie kommt nicht, um Ihnen Angst zu machen. Sie reicht Ihnen die Hand.]
+**07** **Señor de la corona** — Tiene la misma cara que usted, con más años. No viene a asustarla. Viene a darle la mano.  [Sie hat Ihr Gesicht, nur älter. Sie kommt nicht, um Ihnen Angst zu machen. Sie reicht Ihnen die Hand.]
 
 **08** **Señor de la corona** — Llega hasta Sainte-Lyre, mira el andén desde la puerta y nunca baja. Se sabe el viaje de memoria. Cada curva.  [Sie fährt bis Sainte-Lyre, schaut von der Tür auf den Bahnsteig und steigt nie aus. Sie kennt die Strecke auswendig. Jede Kurve.]
 
@@ -1724,7 +1778,7 @@ Secuencia automática · El último tramo · Requiere [despedidas](#esc-despedid
 
 **17** **Cecilia · Piensa** — «Me sé este viaje de memoria», me dijo en el comedor. Y lo primero que me dijo al subir fue: «Que nadie se quede en el andén».
 
-**Cuaderno** — Herr Baumann dice que en Nochebuena viaja una revisora de más, que viene de una Navidad que todavía no ha pasado. Tiene tu cara, con más años: es la persona que serías si te bajaras antes de tiempo.
+**Cuaderno** — Herr Baumann dice que en Nochebuena viaja una revisora de más, que viene de una Navidad que todavía no ha pasado. Dice que tiene mi cara, con más años, y que no viene a asustarme.
 
 <a id="esc-cabos"></a>
 
@@ -2249,9 +2303,11 @@ Secuencia automática · Sainte-Lyre · Requiere [calle](#esc-calle) · Objetivo
 
 A los 10 s, en «tren», la canción se corta donde se cortaban las notas de voz. Se retiran la letra y los recuerdos. Queda el zumbido del trompo. A los 3 s aparece «¿Y luego, hijita?» sin voz.
 
-«Mantén pulsado para seguir cantando». Mantener el botón, Espacio, Intro o ↑ durante 1,8 s. Soltar antes reinicia la barra. La canción continúa desde el corte. Se oyen doce campanadas, una cada 1,9 s.
+Con la pregunta se deshiela la ventana del taller. Detrás no está la calle: es el patio, a las seis de la tarde, con la ropa tendida, la cocina encendida, una radio y una niña de espaldas con un trompo.
 
-Recuerdos antes y después del corte. Las fotos de la aurora ocupan los segundos 10, 12 y 14.
+«Mantén pulsado para seguir cantando». Mantener el botón, Espacio, Intro o ↑ durante 4,6 s (1,8 s sin 3D). Mientras tanto, la luz del patio cruza la mesa hasta las manos de Cecilia. Al soltar retrocede poco a poco. Cuando canta, vuelve la nieve. La canción continúa desde el corte. Se oyen doce campanadas, una cada 1,9 s.
+
+Recuerdos antes y después del corte. Las fotos de la aurora ocupan los segundos 12 y 14. Entre el 10 y el 12 sigue la ventana.
 
 - Inés — «Esa cosa inútil me acaba de salvar.»
 - Vale — «Lo bonito de esconderse es que te encuentren.»
@@ -2364,19 +2420,49 @@ Mateo entra tarde y una octava por debajo. La foto se revela delante de la escen
 
 **114** `pause` · Silencio visual de 3 s.
 
-**115** **Taller · 06:00** — Alguien acerca el teléfono al nacimiento. El Niño ya está en su sitio. Al lado, en un plato, han dejado un trozo de panetón con una servilleta encima. En la servilleta pone «Ceci».
+**115** **Cecilia** — Sal al patio, abuelita. ¿La ves?
 
-**116** **Papá · Mensaje** — Hija, una confesión de Navidad. Nunca necesité la contraseña: tus directos se ven sin ella.
+**116** `pause` · Silencio visual de 4 s.
 
-**117** **Papá · Mensaje** — Solo quería sentarme un rato en tu silla. Desde ahí se te escucha más cerca.
+**117** **Taller · 06:00** — En el teléfono, la luna sobre el patio. En la ventana del taller, la misma luna sobre la nieve.
 
-**118** **Cecilia · Piensa** — «Para cuidártela». Me estaba cuidando a mí.
+**118** **Cecilia** — Yo también.
 
-**119** **Cecilia · Piensa** — Este año tuve dos Navidades. Una a las doce de aquí y otra a las doce de allá.
+**119** `pause` · Silencio visual de 3 s.
 
-**120** **Cecilia · Piensa** — «¿Y te hizo bien?», me preguntó Odenht en el banco. Sí. Me hizo bien.
+**120** **Taller · 06:00** — De vuelta en la sala, alguien acerca el teléfono al nacimiento. El Niño ya está en su sitio. Al lado, en un plato, han dejado un trozo de panetón con una servilleta encima. En la servilleta pone «Ceci».
 
-**121** `postcards` · El amanecer se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.
+**121** **Taller · 06:00** — Se despiden tres veces antes de colgar. Al minuto, vibra el móvil.
+
+**122** **Papá · Mensaje** — Hija, una confesión de Navidad. Nunca necesité la contraseña: tus directos se ven sin ella.
+
+**123** **Papá · Mensaje** — Solo quería sentarme un rato en tu silla. Desde ahí se te escucha más cerca.
+
+**124** **Cecilia · Piensa** — «Para cuidártela». Me estaba cuidando a mí.
+
+**125** **Cecilia · Piensa** — Este año tuve dos Navidades. Una a las doce de aquí y otra a las doce de allá.
+
+**126** **Sainte-Lyre · 08:15** — Mateo sigue dormido. Cecilia sale sin hacer ruido, con la gorra puesta, y se sienta en el banco.
+
+**127** **Cecilia · Piensa** — Anoche vinimos tres por esta calle. En la nieve hay huellas de dos.
+
+**128** `dawn` · 08:15, en el banco. Nadie habla y no hay nada que pulsar durante 38 s. Plano muy abierto: Cecilia, pequeña, con la gorra de Odenht. El valle es un mar de nubes. El sol toca primero el pico más alto y baja por las laderas. Un tren diminuto cruza el viaducto por encima de la niebla, con una luz verde en la cola. No hace ruido. Empieza «Un ratito más», un vals lento de voces, pads y cuerdas con sordina que se queda en bucle hasta las postales. Al alejarse el tren suenan las cuatro notas que eligió la jugadora. A los 30 s la luz le llega a la cara.
+
+**129** **Mateo** — (con dos tazas) ¿Qué miras?
+
+**130** **Cecilia** — Un tren.
+
+**131** **Mateo** — A esta hora no pasa ninguno.
+
+**132** **Cecilia** — Ya lo sé.
+
+**133** `pause` · Silencio visual de 3 s.
+
+**134** **Cecilia · Piensa** — «¿Y te hizo bien?», me preguntó Odenht en este banco. Sí. Me hizo bien.
+
+**135** `linger` · Sin objetivo. «Quedarse un ratito más» o «Volver». Quedarse deja la pantalla limpia 20 s y vuelve a ofrecer las dos opciones, todas las veces que se quiera. Mateo y Cecilia siguen sentados, con sus tazas.
+
+**136** `postcards` · La mañana en el banco se mantiene 1,6 s. Fundido de salida y entrada de 1,6 s cada uno. Un año después · 6 s por postal o avance manual.
 
 - Le estoy tejiendo otro. Con dos puntos mal, para que haga juego con el primero. — Inés
 - Ya me sé la canción entera. Ahora inventa otra. ¿Y luego? — Vale (7 años y medio)
@@ -2385,7 +2471,7 @@ Mateo entra tarde y una octava por debajo. La foto se revela delante de la escen
 - Una chica perdió el último tren. Le da cuerda a una caja que dice «Para quien viaje con una duda. 🍉» En un banco duerme Herr Baumann. La corona nueva está un poco más torcida. La hizo su nieta, un año mayor. Debajo de la placa del banco ya no está la carta de Odenht.
 - Nochebuena en Lima, Perú · Cecilia, en directo en Twitch desde su cuarto. / «Papá, ¿se me oye?» / 🍉 Papá · HIJA SE ESCUCHA BIEN
 
-**122** `thanks` · Créditos y carta.
+**137** `thanks` · Créditos y carta.
 
 Esta parte ya no es ficción.
 

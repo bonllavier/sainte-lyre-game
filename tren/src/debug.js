@@ -7,7 +7,7 @@ const labels={
   timer:"Decisión",voicenote:"Nota de voz",platform:"Andén jugable",threads:"Atar cabos",walkFilm:"Camino al mirador",fx:"Cambio de escena",
   aurora:"Fotografiar la aurora",selfie:"Foto de grupo",tunnelEntry:"Entrada al túnel",photo:"Fotografía",
   motif:"Melodía",choose:"Elección",quiz:"Acertijo",title:"Título",depart:"Salida",pagePhoto:"Foto de Mary",
-  clues:"Pistas",papers:"Páginas",spin:"Trompo",curve:"Curva",rescue:"Rescate",balcon:"Las luces del valle"
+  dawn:"La mañana en el banco",linger:"Quedarse un ratito más",clues:"Pistas",papers:"Páginas",spin:"Trompo",curve:"Curva",rescue:"Rescate",balcon:"Las luces del valle"
 }
 
 // Derive locations from the same route as the game. Optional encounters are
@@ -61,6 +61,8 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
     ['Canción y desaparición','caja',at('caja','complete')],
     ['Silla vacía','caja',at('caja','complete')+1],
     ['Carta','caja',at('caja','paper')],['Despedida','caja',at('caja','farewell')],
+    ['La misma luna','caja',places.caja.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Cecilia|Sal al patio'))],
+    ['La mañana en el banco','caja',places.caja.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Sainte-Lyre · 08:15|'))],
     ['Las doce en Lima','caja',places.caja.lines.findIndex(l=>typeof l==='string'&&l.startsWith('Taller · 06:00|'))],
     ['Postales del epílogo','caja',at('caja','postcards')],['Dedicatoria','end']
   ]
@@ -83,6 +85,7 @@ export function install({rooms,places,initial,add,button,modal,menu,current,susp
     button(station,'Nota de voz',()=>start('intro',at('intro','platform'),false,{walk:{x:2,z:-90,yaw:Math.PI,stage:3,talked:[],doubt:false}}))
     button(station,'Puerta del coche 01',()=>start('intro',at('intro','platform'),false,{walk:{x:1.6,z:-186,yaw:Math.PI,stage:5,talked:[],doubt:true}}))
     button(station,'Despedida en la ventanilla',()=>start('intro',at('intro','depart')))
+    button(cars,'El mar de nubes',()=>start('balcon',0,false,{lights:['papa','comunidad','pasitos'],valley:{id:'nubes',i:0,pct:52,called:true}}))
     add(panel,'h2','Final en Sainte-Lyre')
     const links=add(panel,'div','','debugLinks')
     for(const [name,id,i] of shortcuts)if(i==null||i>=0)button(links,name,()=>start(id,i))
